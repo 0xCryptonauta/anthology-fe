@@ -23,6 +23,7 @@ env:
   VITE_FACTORY_CONTRACT: "0x82fefba6bdcbcc61d691e2b3887741bf05691a43"
   VITE_FACTORY_RPC: "https://arb1.arbitrum.io/rpc"
   VITE_WC_PROJECT_ID: "864607028b5c007ecf45f57347eb1438"
+  VITE_APP_VARIANT: "dev"
 
 jobs:
   build:

@@ -208,7 +208,14 @@ VITE_WC_PROJECT_ID="your WalletConnect project ID"
 VITE_FACTORY_CONTRACT="Factory contract address on Arbitrum"
 VITE_FACTORY_RPC="Arbitrum RPC endpoint"
 VITE_ENV="development"
+VITE_APP_VARIANT="dev"
 ```
+
+### PWA branding
+
+`VITE_APP_VARIANT` selects the installed app identity: `dev` builds the amber **Anthology Dev** name and icons; anything else uses the main **Anthology** set. CI sets `dev` on the GitHub Pages workflow and `prod` on the Cloudflare workflow.
+
+Icon sources live in `public/` (`pwa-*.png`, `apple-touch-icon*.png`, `IB_icon*.png`). Replace the prod/dev 512px sources and regenerate the 192/180/60/maskable sizes when the final artwork is ready.
 
 ### Wallet connection
 

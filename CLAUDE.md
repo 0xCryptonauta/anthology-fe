@@ -77,6 +77,7 @@ bun run lint         # ESLint
 - `VITE_FACTORY_CONTRACT` - Factory contract address
 - `VITE_FACTORY_RPC` - Custom Arbitrum RPC endpoint
 - `VITE_ENV` - Environment mode
+- `VITE_APP_VARIANT` - PWA branding: `dev` (Anthology Dev amber icon/name) or `prod` (Anthology)
 
 ### Release Process
 Uses `standard-version` for conventional commits-based versioning. `bun run release` only allowed on main branch.
