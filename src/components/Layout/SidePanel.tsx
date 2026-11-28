@@ -5,6 +5,7 @@ import { Modal } from "./Modal";
 import { useAppDispatch, useAppSelector } from "@store/utils/hooks";
 import { useConnection } from "wagmi";
 import { LOCAL_USER_PATH } from "@src/utils/constants";
+import { APP } from "@src/utils/appVariant";
 import { updateCurrentPath } from "@src/store/slices/userSlice";
 import { CurrentPaths } from "@src/types/common";
 import { useTranslation } from "@src/i18n/useTranslation";
@@ -82,8 +83,8 @@ export const SidePanel = () => {
           style={{ width: "100%", display: "flex", alignItems: "center" }}
         >
           <img
-            src="/IB_icon-60.png"
-            alt="Logo"
+            src={APP.appIcon60}
+            alt={APP.name}
             width="30"
             height="29"
             className="d-inline-block align-text-top"

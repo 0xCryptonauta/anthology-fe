@@ -3,6 +3,7 @@ import { SidePanel } from "./SidePanel";
 import { WalletConnector } from "./WalletConnector";
 import { useConnection } from "wagmi";
 import { LOCAL_USER_PATH } from "@src/utils/constants";
+import { APP } from "@src/utils/appVariant";
 import { useAppDispatch, useAppSelector } from "@src/store/utils/hooks";
 import { CurrentPaths } from "@src/types/common";
 import { updateCurrentPath } from "@src/store/slices/userSlice";
@@ -46,8 +47,8 @@ export const Header = () => {
           }}
         >
           <img
-            src="/IB_icon-60.png"
-            alt="Logo"
+            src={APP.appIcon60}
+            alt={APP.name}
             width="30"
             height="29"
             className="d-inline-block align-text-top"

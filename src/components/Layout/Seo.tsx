@@ -1,4 +1,5 @@
 import { Helmet } from "react-helmet-async";
+import { APP } from "@src/utils/appVariant";
 
 interface SeoProps {
   title?: string;
@@ -8,11 +9,14 @@ interface SeoProps {
   type?: "website" | "article";
 }
 
-const SITE_NAME = "Anthology";
-const DEFAULT_TITLE = "Anthology";
+const SITE_NAME = APP.name;
+const DEFAULT_TITLE = APP.name;
 const DEFAULT_DESCRIPTION = "A local-first Progressive Web App for capturing, organizing and sharing personal knowledge.";
-const DEFAULT_IMAGE = "https://memory.inbytes.xyz/og-image.png";
-const BASE_URL = "https://memory.inbytes.xyz";
+const BASE_URL =
+  typeof window !== "undefined"
+    ? window.location.origin
+    : "https://memory.inbytes.xyz";
+const DEFAULT_IMAGE = `${BASE_URL}/og-image.png`;
 
 export const Seo = ({
   title = DEFAULT_TITLE,
@@ -35,7 +39,7 @@ export const Seo = ({
       <meta property="og:url" content={url} />
       <meta property="og:type" content={type} />
       <meta property="og:site_name" content={SITE_NAME} />
-      <meta property="og:logo" content="https://memory.inbytes.xyz/IB_icon.png" />
+      <meta property="og:logo" content={`${BASE_URL}${APP.appIcon}`} />
 
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={resolvedTitle} />

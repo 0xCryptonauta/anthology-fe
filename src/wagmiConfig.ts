@@ -9,6 +9,7 @@ import {
 import type { WalletConnectParameters } from "@wagmi/connectors";
 import { arbitrum } from "viem/chains";
 import memoize from "lodash.memoize";
+import { APP } from "@src/utils/appVariant";
 
 const chainRpc =
   import.meta.env.VITE_FACTORY_RPC || arbitrum.rpcUrls.default.http[0];
@@ -28,7 +29,7 @@ const metadata = {
   // WalletConnect metadata requires absolute icon URLs — wallets may not
   // resolve relative paths, and an unverified/unreadable icon shows up as a
   // blank dapp card in the pairing screen.
-  icons: [`${metadataUrl}/IB_icon.png`],
+  icons: [`${metadataUrl}${APP.appIcon}`],
 };
 
 const arbitrumCustom = {
