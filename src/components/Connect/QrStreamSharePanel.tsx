@@ -161,7 +161,7 @@ export const QrStreamSharePanel = ({
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        gap: "10px",
+        gap: "8px",
         width: "100%",
         maxWidth: "300px",
         color: "#1a1a1a",
@@ -243,8 +243,8 @@ export const QrStreamSharePanel = ({
 
           <div
             style={{
-              width: 280,
-              height: 280,
+              width: 260,
+              height: 260,
               maxWidth: "100%",
               borderRadius: "10px",
               backgroundColor: "#fff",

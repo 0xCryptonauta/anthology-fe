@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { QrGifArtState } from "@src/hooks/useQrGifArt";
 import {
   QR_ART_CLAMP_MAX,
@@ -32,10 +32,33 @@ export const QrGifArtControls = ({
 }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
   const clampId = useId();
   const hintId = useId();
   const riskId = useId();
+
+  // The sheet is shorter than the expanded controls on small viewports; bring
+  // them into view without scrolling the page behind the modal.
+  useEffect(() => {
+    if (!open) return;
+
+    const panel = panelRef.current;
+    if (!panel) return;
+
+    let scroller = panel.parentElement;
+    while (scroller) {
+      const { overflowY } = getComputedStyle(scroller);
+      if (overflowY === "auto" || overflowY === "scroll") break;
+      scroller = scroller.parentElement;
+    }
+    if (!scroller) return;
+
+    const panelRect = panel.getBoundingClientRect();
+    const scrollerRect = scroller.getBoundingClientRect();
+    const overflow = panelRect.bottom - scrollerRect.bottom;
+    if (overflow > 0) scroller.scrollTop += overflow + 8;
+  }, [open]);
 
   const statusText =
     artState.status === "error"
@@ -117,6 +140,7 @@ export const QrGifArtControls = ({
           </button>
 
           <div
+            ref={panelRef}
             id={panelId}
             hidden={!open}
             style={{

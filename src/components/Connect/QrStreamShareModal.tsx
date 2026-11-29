@@ -19,7 +19,7 @@ export const QrStreamShareModal = ({
   return (
     <Modal
       trigger={trigger}
-      height="90dvh"
+      height="min(800px, calc(100dvh - 52px))"
       maxWidth="min(362px, calc(100vw - 10px))"
       bodyPadding="0"
       contentPadding="5px"

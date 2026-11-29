@@ -156,6 +156,10 @@ category color.
   typed `ART_*` error.
 - The `/gif` decoder is dynamically imported, cached for one decoded GIF, and
   excluded from the initial bundle.
+- The share sheet uses `min(800px, calc(100dvh - 52px))`; the QR frame is
+  260px around a 250px canvas. On shorter viewports the card scrolls and
+  expanding the controls advances that internal scroll so the controls stay
+  visible.
 
 ### Reading panels (/about, /privacy)
 - Shared `readingPanelStyle` (`src/styles/readingPanelStyles.ts`): solid white

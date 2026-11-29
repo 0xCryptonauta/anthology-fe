@@ -227,6 +227,7 @@ export const Modal = ({
                 maxHeight: "calc(100% - 6px)",
                 overflowY: scrollable ? "auto" : undefined,
                 minHeight: scrollable ? 0 : undefined,
+                overscrollBehavior: scrollable ? "contain" : undefined,
                 WebkitOverflowScrolling: scrollable ? "touch" : undefined,
                 display: "flex",
                 flexDirection: "column",
