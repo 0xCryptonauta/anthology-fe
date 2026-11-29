@@ -1,9 +1,15 @@
 import { describe, expect, test } from "bun:test";
 import {
+  clearQrGifMeta,
   connectSlice,
   ensureDeviceId,
+  resetConnectStore,
   setNametag,
+  setQrArtSettings,
+  setQrGifEnabled,
+  setQrGifMeta,
 } from "../src/store/slices/connectSlice";
+import { QR_ART_DEFAULTS } from "../src/utils/qrArt";
 
 const reducer = connectSlice.reducer;
 const init = { type: "@@INIT" };
@@ -24,5 +30,65 @@ describe("connectSlice", () => {
     expect(state.nametag).toBe("Ana");
     state = reducer(state, setNametag("x".repeat(40)));
     expect(state.nametag).toHaveLength(13);
+  });
+
+  test("starts with QR art enabled and the 70% defaults", () => {
+    const state = reducer(undefined, init);
+    expect(state.qrGif).toBeNull();
+    expect(state.qrGifEnabled).toBe(true);
+    expect(state.qrArtSettings).toEqual(QR_ART_DEFAULTS);
+  });
+
+  test("stores and clears the QR GIF metadata", () => {
+    let state = reducer(undefined, init);
+    state = reducer(
+      state,
+      setQrGifMeta({ name: "art.gif", size: 2048, updatedAt: 100 })
+    );
+    expect(state.qrGif).toEqual({
+      name: "art.gif",
+      size: 2048,
+      updatedAt: 100,
+    });
+    state = reducer(state, clearQrGifMeta());
+    expect(state.qrGif).toBeNull();
+  });
+
+  test("toggles GIF art without touching the stored GIF", () => {
+    let state = reducer(undefined, init);
+    state = reducer(
+      state,
+      setQrGifMeta({ name: "art.gif", size: 2048, updatedAt: 100 })
+    );
+    state = reducer(state, setQrGifEnabled(false));
+    expect(state.qrGifEnabled).toBe(false);
+    expect(state.qrGif?.name).toBe("art.gif");
+  });
+
+  test("merges partial art settings and normalizes the clamp", () => {
+    let state = reducer(undefined, init);
+    state = reducer(state, setQrArtSettings({ clamp: 43, duotone: false }));
+    expect(state.qrArtSettings).toEqual({
+      clamp: 45,
+      duotone: false,
+      keepFunctionPatternsBlack: true,
+    });
+    state = reducer(state, setQrArtSettings({ clamp: 90 }));
+    expect(state.qrArtSettings.clamp).toBe(70);
+    expect(state.qrArtSettings.duotone).toBe(false);
+  });
+
+  test("resetConnectStore clears the GIF and restores defaults", () => {
+    let state = reducer(undefined, init);
+    state = reducer(
+      state,
+      setQrGifMeta({ name: "art.gif", size: 2048, updatedAt: 100 })
+    );
+    state = reducer(state, setQrGifEnabled(false));
+    state = reducer(state, setQrArtSettings({ clamp: 40, duotone: false }));
+    state = reducer(state, resetConnectStore());
+    expect(state.qrGif).toBeNull();
+    expect(state.qrGifEnabled).toBe(true);
+    expect(state.qrArtSettings).toEqual(QR_ART_DEFAULTS);
   });
 });

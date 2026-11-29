@@ -140,6 +140,23 @@ category color.
   Facebook `#1877F2`. `title`/`aria-label` required; opens the platform intent
   link.
 
+### QR GIF art
+- The GIF is uploaded in **Settings → Profile**, stored as a Blob in
+  **IndexedDB** (not Redux: redux-persist writes the whole store to
+  localStorage, and a 5 MiB GIF would blow the quota). Only
+  `{name, size, updatedAt}` lives in `connectSlice`.
+- It applies to every QR share (single and group) when **Enable GIF** is
+  checked in the share panel. `qrGifEnabled` and the mapping settings are
+  persisted in `connectSlice`.
+- Controls are collapsible: dark clamp **40–70%** (default **70%**), duotone
+  **on**, keep finder/timing patterns black **on**. Higher clamp = more colour,
+  lower contrast; >40% shows the risky hint. The GIF stays on the sender and
+  the wire format is unchanged.
+- Art failure never blocks the transfer: fall back to the plain QR and show the
+  typed `ART_*` error.
+- The `/gif` decoder is dynamically imported, cached for one decoded GIF, and
+  excluded from the initial bundle.
+
 ### Reading panels (/about, /privacy)
 - Shared `readingPanelStyle` (`src/styles/readingPanelStyles.ts`): solid white
   (`rgba(255,255,255,1)`), radius 12px, padding 24px, max-width 720px.

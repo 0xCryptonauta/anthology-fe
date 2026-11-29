@@ -7,7 +7,17 @@ import {
   type RenderController,
 } from "@orozcoh/qr-stream/browser";
 import { useAppDispatch, useAppSelector } from "@src/store/utils/hooks";
-import { ensureDeviceId } from "@src/store/slices/connectSlice";
+import {
+  ensureDeviceId,
+  setQrArtSettings,
+  setQrGifEnabled,
+} from "@src/store/slices/connectSlice";
+import { useGifArtSupport, useQrGifArt } from "@src/hooks/useQrGifArt";
+import {
+  resolveQrArtSettings,
+  toArtRasterOptions,
+} from "@src/utils/qrArt";
+import { QrGifArtControls } from "./QrGifArtControls";
 import { buildShareEnvelope } from "@src/utils/shareEnvelope";
 import type { LoadedJson } from "@src/utils/validateJsonContentType";
 import { downloadObjAsJson } from "@src/utils/downloadObjAsJson";
@@ -36,6 +46,15 @@ export const QrStreamSharePanel = ({
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const { deviceId, nametag } = useAppSelector((state) => state.connect);
+  const qrGif = useAppSelector((state) => state.connect.qrGif ?? null);
+  const qrGifEnabled = useAppSelector(
+    (state) => state.connect.qrGifEnabled !== false
+  );
+  const rawArtSettings = useAppSelector((state) => state.connect.qrArtSettings);
+  const artSettings = useMemo(
+    () => resolveQrArtSettings(rawArtSettings),
+    [rawArtSettings]
+  );
 
   const [view, setView] = useState<"share" | "nametag">("share");
   const [fps, setFps] = useState(DEFAULT_STREAM_FPS);
@@ -78,6 +97,19 @@ export const QrStreamSharePanel = ({
     limits: { maxInputBytes: SHARE_INPUT_LIMIT },
   });
 
+  const gifSupport = useGifArtSupport(qrGif !== null);
+  const gifArtState = useQrGifArt({
+    enabled: qrGif !== null && qrGifEnabled && gifSupport !== "none",
+    gif: qrGif,
+    writer,
+    support: gifSupport,
+  });
+  const artOptions = useMemo(
+    () => toArtRasterOptions(artSettings),
+    [artSettings]
+  );
+  const artOptionsRef = useRef(artOptions);
+
   const overBudget =
     tooLarge ||
     writerError?.code === "WIRE_TOO_LARGE" ||
@@ -89,12 +121,20 @@ export const QrStreamSharePanel = ({
   }, [fps]);
 
   useEffect(() => {
+    artOptionsRef.current = artOptions;
+    liveControllerRef.current?.setArtOptions(artOptions);
+  }, [artOptions]);
+
+  useEffect(() => {
     if (view !== "share" || !writer || !canvasRef.current) return;
 
     const controller = renderQrStream({
       writer,
       canvas: canvasRef.current,
       fps: fpsRef.current,
+      ...(gifArtState.art
+        ? { art: gifArtState.art, artOptions: artOptionsRef.current }
+        : {}),
     });
     liveControllerRef.current = controller;
     controller.play();
@@ -103,7 +143,7 @@ export const QrStreamSharePanel = ({
       controller.stop();
       liveControllerRef.current = null;
     };
-  }, [view, writer]);
+  }, [view, writer, gifArtState.art]);
 
   const effectiveFps = quantizeFps(fps);
   const estimate = writer
@@ -282,6 +322,20 @@ export const QrStreamSharePanel = ({
               }}
             />
           </label>
+
+          {qrGif && gifSupport && gifSupport !== "none" && (
+            <QrGifArtControls
+              enabled={qrGifEnabled}
+              onEnabledChange={(enabled) =>
+                dispatch(setQrGifEnabled(enabled))
+              }
+              settings={artSettings}
+              onSettingsChange={(partial) =>
+                dispatch(setQrArtSettings(partial))
+              }
+              artState={gifArtState}
+            />
+          )}
 
           <button
             type="button"
