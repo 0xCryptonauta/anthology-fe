@@ -29,6 +29,7 @@ import {
   type PreviewAnthology,
 } from "@src/utils/previewItems";
 import { useTranslation } from "@src/i18n/useTranslation";
+import { computeCollectedPercent } from "@src/utils/qrStreamProgress";
 
 const zxingDecoder = () => createZXingDecoder({ wasmUrl: zxingWasmUrl });
 
@@ -99,8 +100,7 @@ const ScannerView = ({
     if (readerError) console.error("qr-stream reader:", readerError);
   }, [cameraError, readerError]);
 
-  const percent =
-    progress.k > 0 ? Math.round((progress.solved / progress.k) * 100) : 0;
+  const collectedPercent = computeCollectedPercent(progress);
   const cameraMessage =
     cameraError?.code === "DECODER_FAILED"
       ? t("connect.decoderError")
@@ -156,13 +156,12 @@ const ScannerView = ({
       )}
 
       <progress
-        value={progress.solved}
-        max={Math.max(1, progress.k)}
-        aria-valuetext={t("connect.blocks", {
-          solved: progress.solved,
+        value={collectedPercent}
+        max={100}
+        aria-valuetext={t("connect.scanProgressAria", {
+          received: progress.received,
           total: progress.k,
-          percent,
-          rate: solveRate,
+          percent: collectedPercent,
         })}
         style={{ width: "100%", maxWidth: "300px" }}
       />
@@ -174,7 +173,7 @@ const ScannerView = ({
         {t("connect.blocks", {
           solved: progress.solved,
           total: progress.k,
-          percent,
+          received: progress.received,
           rate: solveRate,
         })}
       </span>
