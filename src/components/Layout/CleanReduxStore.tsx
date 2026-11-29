@@ -9,6 +9,7 @@ import { resetDappStore } from "@src/store/slices/dappSlice";
 import { resetUserStore } from "@src/store/slices/userSlice";
 import { resetLocalAnthologyStore } from "@src/store/slices/localAnthologySlice";
 import { resetConnectStore } from "@src/store/slices/connectSlice";
+import { deleteQrGif } from "@src/utils/qrGifStore";
 import { useTranslation } from "@src/i18n/useTranslation";
 
 export const CleanReduxStore = () => {
@@ -76,6 +77,11 @@ export const CleanReduxStore = () => {
           dispatch(resetUserStore());
           dispatch(resetLocalAnthologyStore());
           dispatch(resetConnectStore());
+          try {
+            await deleteQrGif();
+          } catch {
+            // IndexedDB may be unavailable; the memory wipe must still run.
+          }
           //clear CP timestamps in local storage
           localStorage.clear();
 

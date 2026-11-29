@@ -96,6 +96,11 @@ category color.
   desktop: bottom-anchored. Card capped to the sheet (`calc(100% - 6px)`).
 - **Only inner content scrolls** — the frame (title, actions) stays fixed.
   Give the scrollable region `flex: 1 1 auto; min-height: 0; overflow-y: auto`.
+  The card itself never scrolls, so the pattern and its white `::before` film
+  stay fixed instead of scrolling away and revealing the sheet behind.
+- **Patterned cards are opaque** — the base stays white; the pattern and the
+  `rgba(255,255,255,0.78)` film sit on top. Never make a modal card transparent
+  when it overlaps another panel or its text will ghost through.
 - Closes on `pointerdown` outside (mouse/touch/pen).
 - **Never nest Modals** — use an inline screen toggle (see `DownloadReduxStore`).
 - Closed modals render only their trigger; the `Offcanvas` tree and body mount
@@ -139,6 +144,27 @@ category color.
   (white glyphs): X `#000000` · WhatsApp `#25D366` · Telegram `#26A5E4` ·
   Facebook `#1877F2`. `title`/`aria-label` required; opens the platform intent
   link.
+
+### QR GIF art
+- The GIF is uploaded in **Settings → Profile**, stored as a Blob in
+  **IndexedDB** (not Redux: redux-persist writes the whole store to
+  localStorage, and a 5 MiB GIF would blow the quota). Only
+  `{name, size, updatedAt}` lives in `connectSlice`.
+- It applies to every QR share (single and group) when **Enable GIF** is
+  checked in the share panel. `qrGifEnabled` and the mapping settings are
+  persisted in `connectSlice`.
+- Controls are collapsible: dark clamp **40–70%** (default **70%**), duotone
+  **on**, keep finder/timing patterns black **on**. Higher clamp = more colour,
+  lower contrast; >40% shows the risky hint. The GIF stays on the sender and
+  the wire format is unchanged.
+- Art failure never blocks the transfer: fall back to the plain QR and show the
+  typed `ART_*` error.
+- The `/gif` decoder is dynamically imported, cached for one decoded GIF, and
+  excluded from the initial bundle.
+- The share sheet uses `min(800px, calc(100dvh - 52px))`; the QR frame is
+  260px around a 250px canvas. On shorter viewports the card scrolls and
+  expanding the controls advances that internal scroll so the controls stay
+  visible.
 
 ### Reading panels (/about, /privacy)
 - Shared `readingPanelStyle` (`src/styles/readingPanelStyles.ts`): solid white

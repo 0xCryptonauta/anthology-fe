@@ -283,7 +283,7 @@ export const DownloadReduxStore = ({
       placement="bottom"
       show={show}
       onHide={handleClose}
-      height="90dvh"
+      height={sharePayload ? "min(800px, calc(100dvh - 52px))" : "90dvh"}
       scrollable
       trigger={triggerElement}
     >

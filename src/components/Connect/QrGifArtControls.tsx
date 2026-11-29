@@ -1,0 +1,229 @@
+import { useEffect, useId, useRef, useState } from "react";
+import type { QrGifArtState } from "@src/hooks/useQrGifArt";
+import {
+  QR_ART_CLAMP_MAX,
+  QR_ART_CLAMP_MIN,
+  QR_ART_CLAMP_STEP,
+  type QrArtSettings,
+} from "@src/utils/qrArt";
+import { useTranslation } from "@src/i18n/useTranslation";
+
+const checkboxRow = {
+  display: "flex",
+  alignItems: "center",
+  gap: "6px",
+  fontSize: "12px",
+  color: "#4a5568",
+  cursor: "pointer",
+} as const;
+
+export const QrGifArtControls = ({
+  enabled,
+  onEnabledChange,
+  settings,
+  onSettingsChange,
+  artState,
+}: {
+  enabled: boolean;
+  onEnabledChange: (enabled: boolean) => void;
+  settings: QrArtSettings;
+  onSettingsChange: (partial: Partial<QrArtSettings>) => void;
+  artState: QrGifArtState;
+}) => {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const panelId = useId();
+  const clampId = useId();
+  const hintId = useId();
+  const riskId = useId();
+
+  // The sheet is shorter than the expanded controls on small viewports; bring
+  // them into view without scrolling the page behind the modal.
+  useEffect(() => {
+    if (!open) return;
+
+    const panel = panelRef.current;
+    if (!panel) return;
+
+    let scroller = panel.parentElement;
+    while (scroller) {
+      const { overflowY } = getComputedStyle(scroller);
+      if (overflowY === "auto" || overflowY === "scroll") break;
+      scroller = scroller.parentElement;
+    }
+    if (!scroller) return;
+
+    const panelRect = panel.getBoundingClientRect();
+    const scrollerRect = scroller.getBoundingClientRect();
+    const overflow = panelRect.bottom - scrollerRect.bottom;
+    if (overflow > 0) scroller.scrollTop += overflow + 8;
+  }, [open]);
+
+  const statusText =
+    artState.status === "error"
+      ? t("connect.gifError")
+      : artState.status === "loading"
+      ? t("connect.gifPreparing")
+      : artState.status === "ready" && !artState.animated
+      ? t("connect.gifStatic")
+      : artState.status === "ready" && artState.truncated
+      ? t("connect.gifTruncated", { frames: artState.frameCount })
+      : null;
+
+  const describedBy =
+    settings.clamp > QR_ART_CLAMP_MIN ? `${hintId} ${riskId}` : hintId;
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "6px",
+        width: "100%",
+        color: "#1a1a1a",
+      }}
+    >
+      <label
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "6px",
+          fontSize: "13px",
+          color: "#4a5568",
+          cursor: "pointer",
+        }}
+      >
+        <input
+          type="checkbox"
+          checked={enabled}
+          onChange={(event) => onEnabledChange(event.target.checked)}
+        />
+        {t("connect.enableGif")}
+      </label>
+
+      {enabled && statusText && (
+        <span
+          role={artState.status === "error" ? "alert" : "status"}
+          style={{
+            fontSize: "12px",
+            color: artState.status === "error" ? "#c53030" : "#4a5568",
+          }}
+        >
+          {statusText}
+        </span>
+      )}
+
+      {enabled && artState.status !== "error" && (
+        <>
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-controls={panelId}
+            style={{
+              alignSelf: "flex-start",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "4px",
+              background: "none",
+              border: "none",
+              padding: 0,
+              color: "#2b6cb0",
+              fontSize: "13px",
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            <span aria-hidden="true">{open ? "▾" : "▸"}</span>
+            {t("connect.gifArt")}
+          </button>
+
+          <div
+            ref={panelRef}
+            id={panelId}
+            hidden={!open}
+            style={{
+              display: open ? "flex" : undefined,
+              flexDirection: "column",
+              gap: "8px",
+              width: "100%",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "4px",
+              }}
+            >
+              <label
+                htmlFor={clampId}
+                style={{ fontSize: "12px", color: "#4a5568" }}
+              >
+                {t("connect.gifClamp", { percent: settings.clamp })}
+              </label>
+              <input
+                id={clampId}
+                type="range"
+                min={QR_ART_CLAMP_MIN}
+                max={QR_ART_CLAMP_MAX}
+                step={QR_ART_CLAMP_STEP}
+                value={settings.clamp}
+                onChange={(event) =>
+                  onSettingsChange({ clamp: Number(event.target.value) })
+                }
+                aria-describedby={describedBy}
+                style={{
+                  width: "100%",
+                  accentColor: "#2b6cb0",
+                  cursor: "pointer",
+                }}
+              />
+              <span id={hintId} style={{ fontSize: "11px", color: "#718096" }}>
+                {t("connect.gifClampHint")}
+              </span>
+              {settings.clamp > QR_ART_CLAMP_MIN && (
+                <span
+                  id={riskId}
+                  role="status"
+                  style={{
+                    fontSize: "11px",
+                    color: "#b45309",
+                    fontWeight: 600,
+                  }}
+                >
+                  {t("connect.gifRisky")}
+                </span>
+              )}
+            </div>
+
+            <label style={checkboxRow}>
+              <input
+                type="checkbox"
+                checked={settings.duotone}
+                onChange={(event) =>
+                  onSettingsChange({ duotone: event.target.checked })
+                }
+              />
+              {t("connect.gifDuotone")}
+            </label>
+
+            <label style={checkboxRow}>
+              <input
+                type="checkbox"
+                checked={settings.keepFunctionPatternsBlack}
+                onChange={(event) =>
+                  onSettingsChange({
+                    keepFunctionPatternsBlack: event.target.checked,
+                  })
+                }
+              />
+              {t("connect.gifKeepPatterns")}
+            </label>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};

@@ -12,6 +12,7 @@ import { LoadReduxStore } from "@src/components/Layout/LoadReduxStore";
 import { CategoryBackgroundsToggle } from "@src/components/Layout/CategoryBackgroundsToggle";
 import { LanguageSelector } from "@src/components/Layout/LanguageSelector";
 import { NametagSettings } from "@src/components/Layout/NametagSettings";
+import { QrGifSettings } from "@src/components/Layout/QrGifSettings";
 import { SettingsRow } from "@src/components/Layout/SettingsRow";
 import { SettingsSection } from "@src/components/Layout/SettingsSection";
 import { Seo } from "@components/Layout/Seo";
@@ -90,6 +91,11 @@ export const SettingsView = () => {
                 <NametagSettings compact />
               </div>
             }
+          />
+          <SettingsRow
+            label={t("settings.qrGif")}
+            description={t("settings.qrGifDescription")}
+            control={<QrGifSettings />}
           />
           <SettingsRow
             label={t("language.title")}
