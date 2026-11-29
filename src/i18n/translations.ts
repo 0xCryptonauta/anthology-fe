@@ -708,7 +708,10 @@ export const en = {
   "connect.receiveTitle": "Scan to connect",
   "connect.scanningHint": "Point the camera at the other device's code.",
   "connect.cameraPreview": "Camera preview for scanning a connection QR",
-  "connect.blocks": "{solved} / {total} blocks · {percent}% · {rate} frames/s",
+  "connect.blocks":
+    "{solved} / {total} blocks solved · {received} / {total} collected · {rate} frames/s",
+  "connect.scanProgressAria":
+    "Scanning — {received} of {total} blocks collected, {percent} percent",
   "connect.cameraSwitch": "Switch camera",
   "connect.switching": "Switching…",
   "connect.cameraError": "Camera unavailable. Check permissions and try again.",
@@ -1470,7 +1473,9 @@ export const es: Record<TranslationKey, string> = {
   "connect.scanningHint": "Apunta la cámara al código del otro dispositivo.",
   "connect.cameraPreview": "Vista de la cámara para escanear un QR de conexión",
   "connect.blocks":
-    "{solved} / {total} bloques · {percent}% · {rate} fotogramas/s",
+    "{solved} / {total} bloques resueltos · {received} / {total} recopilados · {rate} fotogramas/s",
+  "connect.scanProgressAria":
+    "Escaneando: {received} de {total} bloques recopilados, {percent} por ciento",
   "connect.cameraSwitch": "Cambiar cámara",
   "connect.switching": "Cambiando…",
   "connect.cameraError":
