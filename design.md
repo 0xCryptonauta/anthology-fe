@@ -96,6 +96,11 @@ category color.
   desktop: bottom-anchored. Card capped to the sheet (`calc(100% - 6px)`).
 - **Only inner content scrolls** — the frame (title, actions) stays fixed.
   Give the scrollable region `flex: 1 1 auto; min-height: 0; overflow-y: auto`.
+  The card itself never scrolls, so the pattern and its white `::before` film
+  stay fixed instead of scrolling away and revealing the sheet behind.
+- **Patterned cards are opaque** — the base stays white; the pattern and the
+  `rgba(255,255,255,0.78)` film sit on top. Never make a modal card transparent
+  when it overlaps another panel or its text will ghost through.
 - Closes on `pointerdown` outside (mouse/touch/pen).
 - **Never nest Modals** — use an inline screen toggle (see `DownloadReduxStore`).
 - Closed modals render only their trigger; the `Offcanvas` tree and body mount

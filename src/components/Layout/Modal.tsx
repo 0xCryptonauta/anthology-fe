@@ -203,8 +203,6 @@ export const Modal = ({
                     ? "transparent"
                     : isDark
                     ? "#0d1117"
-                    : patterned
-                    ? "transparent"
                     : "white",
                 color:
                   isSidePanel || transparent
@@ -225,16 +223,32 @@ export const Modal = ({
                 height: isSidePanel ? "100%" : "unset",
                 maxWidth: isSidePanel || transparent ? "100%" : maxWidth,
                 maxHeight: "calc(100% - 6px)",
-                overflowY: scrollable ? "auto" : undefined,
+                overflow: scrollable ? "hidden" : undefined,
                 minHeight: scrollable ? 0 : undefined,
-                overscrollBehavior: scrollable ? "contain" : undefined,
-                WebkitOverflowScrolling: scrollable ? "touch" : undefined,
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
               }}
             >
-              {children}
+              {scrollable ? (
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    width: "100%",
+                    flex: "1 1 auto",
+                    minHeight: 0,
+                    overflowY: "auto",
+                    overscrollBehavior: "contain",
+                    WebkitOverflowScrolling: "touch",
+                  }}
+                >
+                  {children}
+                </div>
+              ) : (
+                children
+              )}
             </div>
           </Offcanvas.Body>
         </Offcanvas>
