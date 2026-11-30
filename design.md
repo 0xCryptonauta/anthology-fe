@@ -171,9 +171,14 @@ category color.
   Random scratch, ASCII bloom. Default: **Ink bloom**.
 - The receiver scan modal overlays a decorative WebGL2 canvas on the camera
   preview, driven by the collected 0–1 receiver progress. The raw `<video>` is
-  still the decoder input; the overlay never affects scanning.
+  still the decoder input; the overlay never affects scanning. The camera
+  preview is a **square 1:1 frame**, not 4:3.
 - The overlay canvas is **10% transparent** (90% opacity) so the camera stays
   faintly visible through dark coatings for aiming.
+- The visual overlay progress is stretched to at least **one second** from the
+  first collected block. If the transfer finishes sooner, the scanner holds
+  the review transition until the animation reaches 100%; the transfer itself
+  is already complete. Turning the animation off removes the delay.
 - Ink bloom normalises its radius to the frame's farthest corner, so the frame
   is fully covered at 100% rather than at ~80%.
 - Scratch card reveals diagonally from the top-left. Random scratch uses fully
@@ -184,7 +189,8 @@ category color.
   selected animation name is shown beside the checkbox.
 - **Settings → QR** also has a **Scan progress bar** switch (default on). When
   off, the receiver hides the bar and the blocks/frames readout; the camera
-  hint stays visible. The bar is 7px tall and the readout sits 4px below it.
+  hint stays visible. The bar is 7px tall and the centered readout sits 4px
+  below it.
 - WebGL2 or shader failure is silent: the canvas stays transparent and the raw
   camera remains visible. The canvas is `aria-hidden` and pointer-events-free.
 - ASCII bloom uses a fixed 56-column grid; glyphs and the dim cell background

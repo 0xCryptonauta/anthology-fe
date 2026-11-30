@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type CSSProperties,
 } from "react";
@@ -32,6 +33,7 @@ import { useTranslation } from "@src/i18n/useTranslation";
 import {
   computeCollectedFraction,
   computeCollectedPercent,
+  computeDisplayedProgress,
 } from "@src/utils/qrStreamProgress";
 import { QrLoadingOverlay } from "./QrLoadingOverlay";
 import { setQrLoadingAnimationEnabled } from "@src/store/slices/connectSlice";
@@ -111,16 +113,68 @@ const ScannerView = ({
   });
 
   useEffect(() => {
-    if (result) onDecoded(result.data);
-  }, [result, onDecoded]);
-
-  useEffect(() => {
     if (cameraError) console.error("qr-stream camera:", cameraError);
     if (readerError) console.error("qr-stream reader:", readerError);
   }, [cameraError, readerError]);
 
   const collectedPercent = computeCollectedPercent(progress);
-  const collectedFraction = computeCollectedFraction(progress);
+  const actualFraction = computeCollectedFraction(progress);
+  const targetFraction = result ? 1 : actualFraction;
+  const [displayProgress, setDisplayProgress] = useState(0);
+  const animationStartRef = useRef<number | null>(null);
+
+  // Start the visual clock on the first collected block (or the result, if
+  // the first update is already the final one).
+  useEffect(() => {
+    if (!loadingEnabled) return;
+    if (animationStartRef.current === null && targetFraction > 0) {
+      animationStartRef.current = performance.now();
+    }
+  }, [loadingEnabled, targetFraction]);
+
+  // Let the overlay run a 0-100 sweep over at least one second. Actual
+  // progress is never sped up, so slow transfers are unchanged.
+  useEffect(() => {
+    if (!loadingEnabled) {
+      setDisplayProgress(targetFraction);
+      return;
+    }
+    if (animationStartRef.current === null) return;
+
+    let raf = 0;
+    let lastUpdate = 0;
+
+    const tick = (now: number) => {
+      const start = animationStartRef.current;
+      const elapsedMs = start === null ? 0 : now - start;
+      const next = computeDisplayedProgress(targetFraction, elapsedMs);
+
+      if (now - lastUpdate >= 1000 / 30) {
+        lastUpdate = now;
+        setDisplayProgress(next);
+      }
+
+      // Caught up with the real progress: stop until progress moves.
+      if (next >= targetFraction) {
+        setDisplayProgress(targetFraction);
+        return;
+      }
+
+      raf = requestAnimationFrame(tick);
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [loadingEnabled, targetFraction]);
+
+  // Keep the scanner open long enough to see the minimum sweep. The data is
+  // already decoded; this only delays the cosmetic transition to review.
+  useEffect(() => {
+    if (!result) return;
+    if (!loadingEnabled || displayProgress >= 1) {
+      onDecoded(result.data);
+    }
+  }, [displayProgress, loadingEnabled, onDecoded, result]);
   const cameraMessage =
     cameraError?.code === "DECODER_FAILED"
       ? t("connect.decoderError")
@@ -148,7 +202,7 @@ const ScannerView = ({
           position: "relative",
           width: "100%",
           maxWidth: "300px",
-          aspectRatio: "4 / 3",
+          aspectRatio: "1 / 1",
           borderRadius: "10px",
           overflow: "hidden",
           backgroundColor: "#000",
@@ -172,7 +226,7 @@ const ScannerView = ({
           <QrLoadingOverlay
             videoRef={videoRef}
             animation={loadingAnimation}
-            progress={collectedFraction}
+            progress={displayProgress}
           />
         )}
       </div>
@@ -245,7 +299,11 @@ const ScannerView = ({
           <span
             role="status"
             aria-live="polite"
-            style={{ fontSize: "11px", color: "#4a5568" }}
+            style={{
+              fontSize: "11px",
+              color: "#4a5568",
+              textAlign: "center",
+            }}
           >
             {t("connect.blocks", {
               solved: progress.solved,
