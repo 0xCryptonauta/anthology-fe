@@ -1,6 +1,5 @@
 import { useId, useState } from "react";
 import { useTranslation } from "@src/i18n/useTranslation";
-
 const linkButtonStyle = {
   background: "none",
   border: "none",
@@ -36,7 +35,6 @@ export const QrStreamPasswordControl = ({
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(passphrase);
   const panelId = useId();
-  const inputId = useId();
 
   const toggle = () => {
     if (!open) setDraft(passphrase);
@@ -84,18 +82,12 @@ export const QrStreamPasswordControl = ({
             width: "100%",
           }}
         >
-          <label
-            htmlFor={inputId}
-            style={{ fontSize: "12px", color: "#4a5568" }}
-          >
-            {t("connect.passwordLabel")}
-          </label>
           <input
-            id={inputId}
             type="password"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             placeholder={t("connect.passwordPlaceholder")}
+            aria-label={t("connect.passwordLabel")}
             autoComplete="off"
             spellCheck={false}
             style={{

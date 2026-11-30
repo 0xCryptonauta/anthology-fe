@@ -734,7 +734,6 @@ export const en = {
   "connect.unlock": "Unlock",
   "connect.unlocking": "Unlocking…",
   "connect.wrongPassword": "That password doesn't match.",
-  "connect.estimated": "~{seconds} s · {size} KB",
   "connect.streamSpeed": "Stream speed",
   "connect.tooLarge":
     "This share is {size} KB. QR streaming is limited to 1 MB; download the share file instead.",
@@ -1551,7 +1550,6 @@ export const es: Record<TranslationKey, string> = {
   "connect.unlock": "Desbloquear",
   "connect.unlocking": "Desbloqueando…",
   "connect.wrongPassword": "Esa contraseña no coincide.",
-  "connect.estimated": "~{seconds} s · {size} KB",
   "connect.streamSpeed": "Velocidad de transmisión",
   "connect.tooLarge":
     "Esta compartición ocupa {size} KB. La transmisión QR está limitada a 1 MB; descarga el archivo para compartir.",

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQrStreamWriter } from "@orozcoh/qr-stream/react";
 import {
-  estimateTransferSeconds,
   quantizeFps,
   renderQrStream,
   type RenderController,
@@ -149,9 +148,6 @@ export const QrStreamSharePanel = ({
   }, [view, writer, gifArtState.art]);
 
   const effectiveFps = quantizeFps(fps);
-  const estimate = writer
-    ? estimateTransferSeconds(writer.k, effectiveFps)
-    : null;
 
   const handleDownloadShareFile = () => {
     if (!sharedBy) return;
@@ -287,15 +283,6 @@ export const QrStreamSharePanel = ({
               passphrase={passphrase}
               onPassphraseChange={setPassphrase}
             />
-          )}
-
-          {!overBudget && !writerError && estimate !== null && (
-            <span style={{ fontSize: "12px", color: "#4a5568" }}>
-              {t("connect.estimated", {
-                seconds: estimate,
-                size: sizeKb,
-              })}
-            </span>
           )}
 
           <label
