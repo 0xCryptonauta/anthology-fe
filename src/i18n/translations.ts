@@ -723,18 +723,19 @@ export const en = {
   "connect.stop": "Stop stream",
   "connect.preparing": "Preparing…",
   "connect.readyToStream": "Ready to stream",
-  "connect.addPassword": "Add Password",
-  "connect.passwordSet": "Password set",
-  "connect.passwordLabel": "Password",
+  "connect.addPassword": "Add Passphrase",
+  "connect.passwordSet": "Passphrase set",
+  "connect.passwordLabel": "Passphrase",
   "connect.passwordPlaceholder": "(optional)",
   "connect.passwordApply": "Set",
   "connect.passwordHint":
     "Say it aloud; type it on the other device. Changing it restarts the code.",
-  "connect.passwordRequired": "This stream is password protected.",
-  "connect.passwordInput": "Password",
+  "connect.passwordRequired":
+    "This transfer is protected. Enter its passphrase.",
   "connect.unlock": "Unlock",
   "connect.unlocking": "Unlocking…",
-  "connect.wrongPassword": "That password doesn't match.",
+  "connect.wrongPassword":
+    "That passphrase doesn't match. Try again — no need to rescan.",
   "connect.streamSpeed": "Stream speed",
   "connect.tooLarge":
     "This share is {size} KB. QR streaming is limited to 1 MB. Download it as JSON from Settings.",
@@ -1548,12 +1549,13 @@ export const es: Record<TranslationKey, string> = {
   "connect.passwordPlaceholder": "(opcional)",
   "connect.passwordApply": "Establecer",
   "connect.passwordHint":
-    "Dilo en voz alta; escríbelo en el otro dispositivo. Cambiarlo reinicia el código.",
-  "connect.passwordRequired": "Esta transmisión está protegida con contraseña.",
-  "connect.passwordInput": "Contraseña",
+    "Dila en voz alta; escríbela en el otro dispositivo. Cambiarla reinicia el código.",
+  "connect.passwordRequired":
+    "Esta transferencia está protegida. Introduce su contraseña.",
   "connect.unlock": "Desbloquear",
   "connect.unlocking": "Desbloqueando…",
-  "connect.wrongPassword": "Esa contraseña no coincide.",
+  "connect.wrongPassword":
+    "Esa contraseña no coincide. Inténtalo de nuevo; no hace falta volver a escanear.",
   "connect.streamSpeed": "Velocidad de transmisión",
   "connect.tooLarge":
     "Esta compartición ocupa {size} KB. La transmisión QR está limitada a 1 MB. Descárgala como JSON desde Ajustes.",

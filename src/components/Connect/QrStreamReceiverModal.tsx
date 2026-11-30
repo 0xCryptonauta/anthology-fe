@@ -36,6 +36,7 @@ import {
   computeDisplayedProgress,
 } from "@src/utils/qrStreamProgress";
 import { QrLoadingOverlay } from "./QrLoadingOverlay";
+import { QrStreamReceiverPassphrase } from "./QrStreamReceiverPassphrase";
 import { setQrLoadingAnimationEnabled } from "@src/store/slices/connectSlice";
 import {
   qrLoadingAnimationLabelKey,
@@ -93,16 +94,22 @@ const ScannerView = ({
   const progressBarEnabled = useAppSelector(
     (state) => state.connect.qrScanProgressBarEnabled !== false
   );
+  const [unlockPassword, setUnlockPassword] = useState("");
+  const [unlocking, setUnlocking] = useState(false);
+
   const {
     progress,
     solveRate,
     result,
+    needsPassphrase,
     wrongKey,
     retryKey,
     stale,
     error: readerError,
     add,
-  } = useQrStreamReader({});
+  } = useQrStreamReader({
+    passphrase: unlockPassword.trim() || undefined,
+  });
   const {
     videoRef,
     devices,
@@ -124,14 +131,10 @@ const ScannerView = ({
   const targetFraction = result ? 1 : actualFraction;
   const [displayProgress, setDisplayProgress] = useState(0);
   const animationStartRef = useRef<number | null>(null);
-  const [unlockPassword, setUnlockPassword] = useState("");
-  const [unlocking, setUnlocking] = useState(false);
-  const [unlockAttempted, setUnlockAttempted] = useState(false);
 
   const handleUnlock = async () => {
-    if (!unlockPassword) return;
+    if (!unlockPassword.trim()) return;
     setUnlocking(true);
-    setUnlockAttempted(true);
     try {
       await retryKey(unlockPassword);
     } catch {
@@ -332,80 +335,16 @@ const ScannerView = ({
           </span>
         </div>
       )}
-      {wrongKey ? (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            void handleUnlock();
-          }}
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "6px",
-            width: "100%",
-            maxWidth: "300px",
-          }}
-        >
-          <span
-            role="alert"
-            style={{
-              fontSize: "12px",
-              color: "#b45309",
-              fontWeight: 600,
-              textAlign: "center",
-            }}
-          >
-            {t("connect.passwordRequired")}
-          </span>
-          <input
-            type="password"
-            value={unlockPassword}
-            onChange={(event) => {
-              setUnlockPassword(event.target.value);
-              setUnlockAttempted(false);
-            }}
-            placeholder={t("connect.passwordInput")}
-            aria-label={t("connect.passwordLabel")}
-            autoComplete="off"
-            spellCheck={false}
-            style={{
-              width: "100%",
-              minHeight: "40px",
-              padding: "8px 10px",
-              borderRadius: "8px",
-              border: "1px solid #cbd5e1",
-              backgroundColor: "#ffffff",
-              color: "#1a1a1a",
-              fontSize: "14px",
-              boxSizing: "border-box",
-            }}
-          />
-          <button
-            type="submit"
-            disabled={!unlockPassword || unlocking}
-            style={{
-              minHeight: "40px",
-              padding: "8px 12px",
-              borderRadius: "8px",
-              border: "none",
-              backgroundColor: "#2b6cb0",
-              color: "#ffffff",
-              fontSize: "13px",
-              fontWeight: 600,
-              cursor:
-                !unlockPassword || unlocking ? "not-allowed" : "pointer",
-              opacity: !unlockPassword || unlocking ? 0.6 : 1,
-            }}
-          >
-            {unlocking ? t("connect.unlocking") : t("connect.unlock")}
-          </button>
-          {unlockAttempted && !unlocking && (
-            <span role="alert" style={{ fontSize: "11px", color: "#c53030" }}>
-              {t("connect.wrongPassword")}
-            </span>
-          )}
-        </form>
-      ) : (
+      <QrStreamReceiverPassphrase
+        needsPassphrase={needsPassphrase}
+        wrongKey={wrongKey}
+        unlocking={unlocking}
+        value={unlockPassword}
+        onChange={setUnlockPassword}
+        onUnlock={() => void handleUnlock()}
+      />
+
+      {!needsPassphrase && !wrongKey && (
         <span
           style={{ fontSize: "12px", color: "#718096", textAlign: "center" }}
         >
