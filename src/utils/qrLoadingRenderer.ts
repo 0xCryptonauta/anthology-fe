@@ -5,7 +5,7 @@ import {
 } from "./qrLoadingShaders";
 import {
   getAsciiAtlasSource,
-  getMyceliumTextureSource,
+  getRandomScratchTextureSource,
   getScratchTextureSource,
 } from "./qrLoadingTextures";
 
@@ -96,10 +96,10 @@ const getAnimationTextureSource = (
   animation: QrLoadingAnimation
 ): HTMLCanvasElement | null => {
   switch (animation) {
-    case "mycelium":
-      return getMyceliumTextureSource();
     case "scratch":
       return getScratchTextureSource();
+    case "random-scratch":
+      return getRandomScratchTextureSource();
     case "ascii-bloom":
       return getAsciiAtlasSource();
     case "ink-bloom":
@@ -224,7 +224,6 @@ export const createQrLoadingRenderer = ({
 
     const uniforms = {
       video: gl.getUniformLocation(program, "u_video"),
-      mycelium: gl.getUniformLocation(program, "u_mycelium"),
       scratch: gl.getUniformLocation(program, "u_scratch"),
       ascii: gl.getUniformLocation(program, "u_ascii"),
       resolution: gl.getUniformLocation(program, "u_resolution"),
@@ -284,7 +283,6 @@ export const createQrLoadingRenderer = ({
       if (animationTexture) {
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, animationTexture);
-        gl.uniform1i(uniforms.mycelium, 1);
         gl.uniform1i(uniforms.scratch, 1);
         gl.uniform1i(uniforms.ascii, 1);
       }

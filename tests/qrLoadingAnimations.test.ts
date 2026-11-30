@@ -8,11 +8,11 @@ import {
 } from "../src/utils/qrLoadingAnimations";
 
 describe("qrLoadingAnimations", () => {
-  test("ships exactly the four spike finalists", () => {
+  test("ships exactly the four kept effects", () => {
     expect(QR_LOADING_ANIMATIONS.map((animation) => animation.id)).toEqual([
-      "mycelium",
       "ink-bloom",
       "scratch",
+      "random-scratch",
       "ascii-bloom",
     ]);
   });
@@ -23,14 +23,17 @@ describe("qrLoadingAnimations", () => {
 
   test("repairs missing or unknown persisted values", () => {
     expect(resolveQrLoadingAnimation(undefined)).toBe("ink-bloom");
+    expect(resolveQrLoadingAnimation("mycelium")).toBe("ink-bloom");
     expect(resolveQrLoadingAnimation("unknown")).toBe("ink-bloom");
     expect(resolveQrLoadingAnimation(42)).toBe("ink-bloom");
-    expect(resolveQrLoadingAnimation("scratch")).toBe("scratch");
+    expect(resolveQrLoadingAnimation("random-scratch")).toBe("random-scratch");
   });
 
   test("guards the animation id", () => {
-    expect(isQrLoadingAnimation("mycelium")).toBe(true);
+    expect(isQrLoadingAnimation("scratch")).toBe(true);
+    expect(isQrLoadingAnimation("random-scratch")).toBe(true);
     expect(isQrLoadingAnimation("ascii-bloom")).toBe(true);
+    expect(isQrLoadingAnimation("mycelium")).toBe(false);
     expect(isQrLoadingAnimation("")).toBe(false);
     expect(isQrLoadingAnimation(null)).toBe(false);
   });

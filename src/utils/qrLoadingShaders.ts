@@ -1,7 +1,7 @@
 import type { QrLoadingAnimation } from "./qrLoadingAnimations";
 
 /**
- * Fragment prelude shared by the four scan loading animations.
+ * Fragment prelude shared by the scan loading animations.
  *
  * The preview canvas is the same size as the camera element, whose video is
  * rendered with object-fit: cover. `coverUv` mirrors that crop so the overlay
@@ -78,47 +78,36 @@ vec3 cameraColor(vec2 uv) {
 }
 `;
 
-export const QR_LOADING_SHADERS: Record<QrLoadingAnimation, string> = {
-  mycelium: `
-uniform sampler2D u_mycelium;
+/**
+ * Scratch card rendering. The baked mask decides whether the reveal order is
+ * diagonal (Scratch card) or uniformly random (Random scratch).
+ */
+const SCRATCH_SHADER = `
+uniform sampler2D u_scratch;
 
 void main() {
   vec3 cam = cameraColor(v_uv);
-  vec2 p = v_uv - 0.5;
 
-  // Warp the lookup slightly so the CPU segments read as organic threads.
-  vec2 warp = vec2(
-    fbm(p * 5.0 + vec2(3.1, 1.4)),
-    fbm(p * 5.0 + vec2(8.7, 5.2))
-  ) - 0.5;
-  vec4 net = texture(u_mycelium, v_uv + warp * 0.0035);
+  vec4 scratch = texture(u_scratch, v_uv);
+  float order = scratch.r;
+  float mask = smoothstep(0.25, 0.75, scratch.g);
+  float visible = smoothstep(order, order + 0.015, u_progress);
+  float coverage = mask * visible;
 
-  float mask = smoothstep(0.20, 0.70, net.g);
-  float depth = net.b;
-  float born = net.r;
-  float grown = smoothstep(born, born + 0.02, u_progress);
-  float front =
-    max(0.0, 1.0 - abs(born + 0.01 - u_progress) * 8.0) * grown;
+  float coat = fbm(v_uv * 52.0 + vec2(3.7, 8.1));
+  vec3 dark = vec3(0.010, 0.014, 0.017) * (0.55 + 0.9 * coat);
+  vec3 base = mix(dark, cam, coverage);
 
-  float threads = mask * grown;
-  float coverage = max(threads * 0.95, u_progress);
-
-  vec3 base = reveal(cam, coverage);
-  vec3 oldTint = mix(
-    vec3(0.02, 0.20, 0.14),
-    vec3(0.10, 0.62, 0.42),
-    depth
-  );
-  vec3 newTint = vec3(0.55, 1.0, 0.78);
-  vec3 tint = mix(oldTint, newTint, front);
-
-  base += tint * threads * (0.26 + 0.95 * front) * (0.55 + 0.65 * depth);
-  base += vec3(0.82, 1.0, 0.62) * front * mask * 0.72;
-  base += vec3(0.08, 0.55, 0.34) * mask * grown * 0.06;
+  float fresh =
+    max(0.0, 1.0 - abs(order - u_progress) * 18.0) * mask * visible;
+  fresh *= 1.0 - smoothstep(0.96, 1.0, u_progress);
+  base += vec3(0.55, 0.66, 0.60) * fresh * 0.18;
 
   outColor = vec4(base, 1.0);
 }
-`,
+`;
+
+export const QR_LOADING_SHADERS: Record<QrLoadingAnimation, string> = {
   "ink-bloom": `
 void main() {
   vec3 cam = cameraColor(v_uv);
@@ -149,30 +138,8 @@ void main() {
   outColor = vec4(base, 1.0);
 }
 `,
-  scratch: `
-uniform sampler2D u_scratch;
-
-void main() {
-  vec3 cam = cameraColor(v_uv);
-
-  vec4 scratch = texture(u_scratch, v_uv);
-  float order = scratch.r;
-  float mask = smoothstep(0.25, 0.75, scratch.g);
-  float visible = smoothstep(order, order + 0.015, u_progress);
-  float coverage = mask * visible;
-
-  float coat = fbm(v_uv * 52.0 + vec2(3.7, 8.1));
-  vec3 dark = vec3(0.010, 0.014, 0.017) * (0.55 + 0.9 * coat);
-  vec3 base = mix(dark, cam, coverage);
-
-  float fresh =
-    max(0.0, 1.0 - abs(order - u_progress) * 18.0) * mask * visible;
-  fresh *= 1.0 - smoothstep(0.96, 1.0, u_progress);
-  base += vec3(0.55, 0.66, 0.60) * fresh * 0.18;
-
-  outColor = vec4(base, 1.0);
-}
-`,
+  scratch: SCRATCH_SHADER,
+  "random-scratch": SCRATCH_SHADER,
   "ascii-bloom": `
 uniform sampler2D u_ascii;
 

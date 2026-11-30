@@ -235,9 +235,9 @@ export const en = {
   "settings.qrLoadingAnimation": "Scan loading animation",
   "settings.qrLoadingAnimationDescription":
     "Shown over the camera while receiving a QR stream. You can turn it off in the scanner.",
-  "settings.qrAnimationMycelium": "Mycelium",
   "settings.qrAnimationInkBloom": "Ink bloom",
   "settings.qrAnimationScratch": "Scratch card",
+  "settings.qrAnimationRandomScratch": "Random scratch",
   "settings.qrAnimationAsciiBloom": "ASCII bloom",
   "settings.appearance": "Appearance",
   "settings.appearanceDescription": "How the app looks and reads.",
@@ -1031,9 +1031,9 @@ export const es: Record<TranslationKey, string> = {
   "settings.qrLoadingAnimation": "Animación de carga al escanear",
   "settings.qrLoadingAnimationDescription":
     "Se muestra sobre la cámara al recibir una transmisión QR. Puedes desactivarla en el escáner.",
-  "settings.qrAnimationMycelium": "Micelio",
   "settings.qrAnimationInkBloom": "Flor de tinta",
   "settings.qrAnimationScratch": "Tarjeta raspada",
+  "settings.qrAnimationRandomScratch": "Raspado aleatorio",
   "settings.qrAnimationAsciiBloom": "Flor ASCII",
   "settings.appearance": "Apariencia",
   "settings.appearanceDescription": "Cómo se ve y se lee la app.",

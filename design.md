@@ -167,11 +167,16 @@ category color.
   visible.
 
 ### QR loading animation
-- **Settings → QR** selects one of four GLSL effects: Mycelium, Ink bloom,
-  Scratch card, ASCII bloom. Default: **Ink bloom**.
+- **Settings → QR** selects one of four GLSL effects: Ink bloom, Scratch card,
+  Random scratch, ASCII bloom. Default: **Ink bloom**.
 - The receiver scan modal overlays a decorative WebGL2 canvas on the camera
   preview, driven by the collected 0–1 receiver progress. The raw `<video>` is
   still the decoder input; the overlay never affects scanning.
+- The overlay canvas is **20% transparent** (80% opacity) so the camera stays
+  faintly visible through dark coatings for aiming.
+- Scratch card reveals diagonally from the top-left. Random scratch uses fully
+  random stroke directions and a random reveal order, so scratches appear all
+  over the frame.
 - The scanner has a persisted **Loading animation** checkbox (default on).
   Turning it off exposes the raw camera. The overlay starts at 0% and the
   selected animation name is shown beside the checkbox.
