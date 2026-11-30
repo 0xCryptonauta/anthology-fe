@@ -222,16 +222,16 @@ const ScannerView = ({
         </span>
       )}
 
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "4px",
-          width: "100%",
-          maxWidth: "300px",
-        }}
-      >
-        {progressBarEnabled && (
+      {progressBarEnabled && (
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "4px",
+            width: "100%",
+            maxWidth: "300px",
+          }}
+        >
           <progress
             value={collectedPercent}
             max={100}
@@ -242,20 +242,20 @@ const ScannerView = ({
             })}
             style={{ width: "100%", height: "7px" }}
           />
-        )}
-        <span
-          role="status"
-          aria-live="polite"
-          style={{ fontSize: "11px", color: "#4a5568" }}
-        >
-          {t("connect.blocks", {
-            solved: progress.solved,
-            total: progress.k,
-            received: progress.received,
-            rate: solveRate,
-          })}
-        </span>
-      </div>
+          <span
+            role="status"
+            aria-live="polite"
+            style={{ fontSize: "11px", color: "#4a5568" }}
+          >
+            {t("connect.blocks", {
+              solved: progress.solved,
+              total: progress.k,
+              received: progress.received,
+              rate: solveRate,
+            })}
+          </span>
+        </div>
+      )}
       <span
         style={{ fontSize: "12px", color: "#718096", textAlign: "center" }}
       >

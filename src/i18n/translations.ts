@@ -237,7 +237,7 @@ export const en = {
     "Shown over the camera while receiving a QR stream. You can turn it off in the scanner.",
   "settings.qrProgressBar": "Scan progress bar",
   "settings.qrProgressBarDescription":
-    "Show the loading bar while receiving a QR stream.",
+    "Show the loading bar and block/frame readout while receiving a QR stream.",
   "settings.qrAnimationInkBloom": "Ink bloom",
   "settings.qrAnimationScratch": "Scratch card",
   "settings.qrAnimationRandomScratch": "Random scratch",
@@ -1036,7 +1036,7 @@ export const es: Record<TranslationKey, string> = {
     "Se muestra sobre la cámara al recibir una transmisión QR. Puedes desactivarla en el escáner.",
   "settings.qrProgressBar": "Barra de progreso al escanear",
   "settings.qrProgressBarDescription":
-    "Muestra la barra de carga al recibir una transmisión QR.",
+    "Muestra la barra de carga y el texto de bloques/fotogramas al recibir una transmisión QR.",
   "settings.qrAnimationInkBloom": "Flor de tinta",
   "settings.qrAnimationScratch": "Tarjeta raspada",
   "settings.qrAnimationRandomScratch": "Raspado aleatorio",
