@@ -63,12 +63,12 @@ export const QrStreamReceiverPassphrase = ({
   const forced = prompt !== "none";
 
   // rc.4 solves the fountain before it knows a key is missing. Open the field
-  // as soon as that happens so a 100% bar never becomes a dead end.
+  // as soon as that happens so a 100% bar never becomes a dead end, but do not
+  // steal focus from whatever the user is doing.
   useEffect(() => {
     if (forced && !wasForcedRef.current) {
       wasForcedRef.current = true;
       setOpen(true);
-      requestAnimationFrame(() => inputRef.current?.focus());
     }
     if (!forced) wasForcedRef.current = false;
   }, [forced]);

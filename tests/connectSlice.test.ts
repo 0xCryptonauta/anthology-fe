@@ -11,6 +11,7 @@ import {
   setQrLoadingAnimation,
   setQrLoadingAnimationEnabled,
   setQrScanProgressBarEnabled,
+  setQrStreamPassphrase,
 } from "../src/store/slices/connectSlice";
 import { QR_ART_DEFAULTS } from "../src/utils/qrArt";
 import { DEFAULT_QR_LOADING_ANIMATION } from "../src/utils/qrLoadingAnimations";
@@ -52,6 +53,17 @@ describe("connectSlice", () => {
     state = reducer(state, setQrLoadingAnimationEnabled(false));
     expect(state.qrLoadingAnimation).toBe("ascii-bloom");
     expect(state.qrLoadingAnimationEnabled).toBe(false);
+  });
+
+  test("stores, trims, and clears the QR stream passphrase", () => {
+    let state = reducer(undefined, init);
+    expect(state.qrStreamPassphrase).toBe("");
+
+    state = reducer(state, setQrStreamPassphrase("  hunter2  "));
+    expect(state.qrStreamPassphrase).toBe("hunter2");
+
+    state = reducer(state, setQrStreamPassphrase(""));
+    expect(state.qrStreamPassphrase).toBe("");
   });
 
   test("stores the scan progress bar toggle", () => {
@@ -112,9 +124,11 @@ describe("connectSlice", () => {
     state = reducer(state, setQrLoadingAnimation("scratch"));
     state = reducer(state, setQrLoadingAnimationEnabled(false));
     state = reducer(state, setQrScanProgressBarEnabled(false));
+    state = reducer(state, setQrStreamPassphrase("hunter2"));
     state = reducer(state, resetConnectStore());
     expect(state.qrGif).toBeNull();
     expect(state.qrGifEnabled).toBe(true);
+    expect(state.qrStreamPassphrase).toBe("");
     expect(state.qrArtSettings).toEqual(QR_ART_DEFAULTS);
     expect(state.qrLoadingAnimation).toBe(DEFAULT_QR_LOADING_ANIMATION);
     expect(state.qrLoadingAnimationEnabled).toBe(true);

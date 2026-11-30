@@ -52,49 +52,52 @@ describe("shared date formatting", () => {
   });
 });
 
+const label = (name: string) =>
+  `Shared by "${name}" on "2026/11/30" • Connect at: ${SHARE_URL}`;
+const padded = (name: string, dots: number, dash = false) =>
+  `${label(name)}${"·".repeat(dots)}${dash ? "-" : ""}`;
+
 describe("buildFrameText", () => {
-  test("builds the fixed public label with the nametag and date", () => {
-    expect(buildFrameText("Ana", NOV_30_2026)).toBe(
-      `Shared by: Ana at 2026/11/30 -> Connect at: ${SHARE_URL}`
-    );
+  test("builds the quoted public label and pads it with dots", () => {
+    expect(buildFrameText("Ana", NOV_30_2026)).toBe(padded("Ana", 13));
+    expect(bytes(buildFrameText("Ana", NOV_30_2026))).toBe(100);
   });
 
   test("trims whitespace from the nametag", () => {
-    expect(buildFrameText("  Ana  ", NOV_30_2026)).toBe(
-      `Shared by: Ana at 2026/11/30 -> Connect at: ${SHARE_URL}`
+    expect(buildFrameText("  Ana  ", NOV_30_2026)).toBe(padded("Ana", 13));
+  });
+
+  test("pads a 13-character ASCII nametag to exactly 100 bytes", () => {
+    expect(buildFrameText("a".repeat(13), NOV_30_2026)).toBe(
+      padded("a".repeat(13), 8)
     );
   });
 
-  test("stays within 100 UTF-8 bytes for a 13-character ASCII nametag", () => {
-    const text = buildFrameText("a".repeat(13), NOV_30_2026);
-
-    expect(bytes(text)).toBe(80);
-    expect(text).toBe(
-      `Shared by: ${"a".repeat(13)} at 2026/11/30 -> Connect at: ${SHARE_URL}`
+  test("uses a single dash when the dot padding leaves one byte", () => {
+    expect(buildFrameText("Alex", NOV_30_2026)).toBe(
+      padded("Alex", 12, true)
     );
   });
 
-  test("stays within 100 UTF-8 bytes for a legacy 32-character nametag", () => {
+  test("trims a legacy 32-character nametag to fit the byte cap", () => {
     const text = buildFrameText("a".repeat(32), NOV_30_2026);
 
-    expect(bytes(text)).toBe(99);
-    expect(text.endsWith(`-> Connect at: ${SHARE_URL}`)).toBe(true);
+    expect(bytes(text)).toBe(100);
+    expect(text).toBe(label("a".repeat(29)));
   });
 
-  test("shortens non-ASCII nametags so the URL survives the byte cap", () => {
+  test("trims non-ASCII nametags and keeps the URL", () => {
     const text = buildFrameText("記".repeat(13), NOV_30_2026);
 
     expect(bytes(text)).toBe(100);
-    expect(text).toBe(
-      `Shared by: ${"記".repeat(11)} at 2026/11/30 -> Connect at: ${SHARE_URL}`
-    );
+    expect(text).toBe(`${label("記".repeat(9))}·`);
   });
 
   test("never splits an emoji in half while trimming", () => {
     const text = buildFrameText("😀".repeat(13), NOV_30_2026);
 
-    expect(bytes(text)).toBeLessThanOrEqual(100);
-    expect(text.endsWith(`-> Connect at: ${SHARE_URL}`)).toBe(true);
+    expect(bytes(text)).toBe(100);
+    expect(text).toBe(`${label("😀".repeat(7))}-`);
     expect(text).not.toContain("\uFFFD");
   });
 });
