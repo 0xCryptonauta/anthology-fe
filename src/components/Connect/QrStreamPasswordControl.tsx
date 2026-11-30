@@ -102,7 +102,14 @@ export const QrStreamPasswordControl = ({
               boxSizing: "border-box",
             }}
           />
-          <div style={{ display: "flex", gap: "8px" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              gap: "8px",
+            }}
+          >
             <button type="button" onClick={apply} style={actionButtonStyle}>
               {t("connect.passwordApply")}
             </button>
