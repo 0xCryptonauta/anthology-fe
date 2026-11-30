@@ -201,6 +201,22 @@ category color.
 - The spike's per-effect sliders (Threads, ASCII size) are not part of the app;
   the app uses tuned defaults.
 
+### QR passphrase
+- The share sheet replaces the old **Streaming…** line with **Add Password**
+  (or **Password set** when active). The collapsible form has an optional
+  password input, **Set**, and **Remove**.
+- The password is local component state only — never Redux, localStorage, or
+  the share envelope. It is passed to `useQrStreamWriter`; applying or removing
+  it rebuilds the writer and restarts the QR stream, so the receiver must
+  rescan.
+- An empty password means a clear transfer.
+- The receiver uses `wrongKey`/`retryKey` from `useQrStreamReader`. When a
+  stream is locked, the scan modal shows a password field and **Unlock**;
+  wrong keys can be retried without rescanning.
+- While a password is set, the plaintext **Download share file instead** link
+  is hidden. The planned rc.4 **Download anthology GIF** can replace that
+  fallback in a follow-up.
+
 ### Reading panels (/about, /privacy)
 - Shared `readingPanelStyle` (`src/styles/readingPanelStyles.ts`): solid white
   (`rgba(255,255,255,1)`), radius 12px, padding 24px, max-width 720px.

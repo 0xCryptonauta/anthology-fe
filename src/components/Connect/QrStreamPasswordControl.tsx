@@ -1,0 +1,139 @@
+import { useId, useState } from "react";
+import { useTranslation } from "@src/i18n/useTranslation";
+
+const linkButtonStyle = {
+  background: "none",
+  border: "none",
+  padding: 0,
+  minHeight: "32px",
+  color: "#2b6cb0",
+  fontSize: "13px",
+  fontWeight: 600,
+  textDecoration: "underline",
+  cursor: "pointer",
+} as const;
+
+const actionButtonStyle = {
+  minHeight: "36px",
+  padding: "6px 12px",
+  borderRadius: "8px",
+  border: "1px solid #cbd5e1",
+  backgroundColor: "#edf2f7",
+  color: "#1a1a1a",
+  fontSize: "12px",
+  fontWeight: 600,
+  cursor: "pointer",
+} as const;
+
+export const QrStreamPasswordControl = ({
+  passphrase,
+  onPassphraseChange,
+}: {
+  passphrase: string;
+  onPassphraseChange: (value: string) => void;
+}) => {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState(passphrase);
+  const panelId = useId();
+  const inputId = useId();
+
+  const toggle = () => {
+    if (!open) setDraft(passphrase);
+    setOpen((value) => !value);
+  };
+
+  const apply = () => {
+    onPassphraseChange(draft);
+    setOpen(false);
+  };
+
+  const remove = () => {
+    onPassphraseChange("");
+    setDraft("");
+    setOpen(false);
+  };
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: "6px",
+        width: "100%",
+      }}
+    >
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={open}
+        aria-controls={panelId}
+        style={linkButtonStyle}
+      >
+        {passphrase ? t("connect.passwordSet") : t("connect.addPassword")}
+      </button>
+
+      {open && (
+        <div
+          id={panelId}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "6px",
+            width: "100%",
+          }}
+        >
+          <label
+            htmlFor={inputId}
+            style={{ fontSize: "12px", color: "#4a5568" }}
+          >
+            {t("connect.passwordLabel")}
+          </label>
+          <input
+            id={inputId}
+            type="password"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            placeholder={t("connect.passwordPlaceholder")}
+            autoComplete="off"
+            spellCheck={false}
+            style={{
+              width: "100%",
+              minHeight: "40px",
+              padding: "8px 10px",
+              borderRadius: "8px",
+              border: "1px solid #cbd5e1",
+              backgroundColor: "#ffffff",
+              color: "#1a1a1a",
+              fontSize: "14px",
+              boxSizing: "border-box",
+            }}
+          />
+          <div style={{ display: "flex", gap: "8px" }}>
+            <button type="button" onClick={apply} style={actionButtonStyle}>
+              {t("connect.passwordApply")}
+            </button>
+            {passphrase && (
+              <button
+                type="button"
+                onClick={remove}
+                style={{
+                  ...actionButtonStyle,
+                  backgroundColor: "#fef2f2",
+                  border: "1px solid #fecaca",
+                  color: "#b91c1c",
+                }}
+              >
+                {t("common.remove")}
+              </button>
+            )}
+          </div>
+          <span style={{ fontSize: "11px", color: "#718096", lineHeight: 1.3 }}>
+            {t("connect.passwordHint")}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+};

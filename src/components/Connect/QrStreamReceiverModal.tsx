@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -97,6 +98,8 @@ const ScannerView = ({
     progress,
     solveRate,
     result,
+    wrongKey,
+    retryKey,
     stale,
     error: readerError,
     add,
@@ -122,6 +125,23 @@ const ScannerView = ({
   const targetFraction = result ? 1 : actualFraction;
   const [displayProgress, setDisplayProgress] = useState(0);
   const animationStartRef = useRef<number | null>(null);
+  const [unlockPassword, setUnlockPassword] = useState("");
+  const [unlocking, setUnlocking] = useState(false);
+  const [unlockAttempted, setUnlockAttempted] = useState(false);
+  const unlockInputId = useId();
+
+  const handleUnlock = async () => {
+    if (!unlockPassword) return;
+    setUnlocking(true);
+    setUnlockAttempted(true);
+    try {
+      await retryKey(unlockPassword);
+    } catch {
+      // The hook surfaces a bad key through `wrongKey`.
+    } finally {
+      setUnlocking(false);
+    }
+  };
 
   // Start the visual clock on the first collected block (or the result, if
   // the first update is already the final one).
@@ -265,7 +285,7 @@ const ScannerView = ({
           {cameraMessage}
         </span>
       )}
-      {readerError && (
+      {readerError && !wrongKey && (
         <span role="alert" style={{ color: "#c53030", fontSize: "12px" }}>
           {t("connect.readerError")}
         </span>
@@ -314,11 +334,87 @@ const ScannerView = ({
           </span>
         </div>
       )}
-      <span
-        style={{ fontSize: "12px", color: "#718096", textAlign: "center" }}
-      >
-        {t("connect.scanningHint")}
-      </span>
+      {wrongKey ? (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleUnlock();
+          }}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "6px",
+            width: "100%",
+            maxWidth: "300px",
+          }}
+        >
+          <span
+            role="alert"
+            style={{ fontSize: "12px", color: "#b45309", fontWeight: 600 }}
+          >
+            {t("connect.passwordRequired")}
+          </span>
+          <label
+            htmlFor={unlockInputId}
+            style={{ fontSize: "12px", color: "#4a5568" }}
+          >
+            {t("connect.passwordLabel")}
+          </label>
+          <input
+            id={unlockInputId}
+            type="password"
+            value={unlockPassword}
+            onChange={(event) => {
+              setUnlockPassword(event.target.value);
+              setUnlockAttempted(false);
+            }}
+            placeholder={t("connect.passwordInput")}
+            autoComplete="off"
+            spellCheck={false}
+            style={{
+              width: "100%",
+              minHeight: "40px",
+              padding: "8px 10px",
+              borderRadius: "8px",
+              border: "1px solid #cbd5e1",
+              backgroundColor: "#ffffff",
+              color: "#1a1a1a",
+              fontSize: "14px",
+              boxSizing: "border-box",
+            }}
+          />
+          <button
+            type="submit"
+            disabled={!unlockPassword || unlocking}
+            style={{
+              minHeight: "40px",
+              padding: "8px 12px",
+              borderRadius: "8px",
+              border: "none",
+              backgroundColor: "#2b6cb0",
+              color: "#ffffff",
+              fontSize: "13px",
+              fontWeight: 600,
+              cursor:
+                !unlockPassword || unlocking ? "not-allowed" : "pointer",
+              opacity: !unlockPassword || unlocking ? 0.6 : 1,
+            }}
+          >
+            {unlocking ? t("connect.unlocking") : t("connect.unlock")}
+          </button>
+          {unlockAttempted && !unlocking && (
+            <span role="alert" style={{ fontSize: "11px", color: "#c53030" }}>
+              {t("connect.wrongPassword")}
+            </span>
+          )}
+        </form>
+      ) : (
+        <span
+          style={{ fontSize: "12px", color: "#718096", textAlign: "center" }}
+        >
+          {t("connect.scanningHint")}
+        </span>
+      )}
 
       {devices.length > 1 && (
         <button
@@ -440,6 +536,7 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
       bodyPadding="0"
       contentPadding="5px"
       contentMargin="0"
+      scrollable
     >
       {phase === "scanning" ? (
         <ScannerView onDecoded={handleDecoded} onClose={onClose} />

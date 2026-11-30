@@ -18,6 +18,7 @@ import {
   toArtRasterOptions,
 } from "@src/utils/qrArt";
 import { QrGifArtControls } from "./QrGifArtControls";
+import { QrStreamPasswordControl } from "./QrStreamPasswordControl";
 import { buildShareEnvelope } from "@src/utils/shareEnvelope";
 import type { LoadedJson } from "@src/utils/validateJsonContentType";
 import { downloadObjAsJson } from "@src/utils/downloadObjAsJson";
@@ -58,6 +59,7 @@ export const QrStreamSharePanel = ({
 
   const [view, setView] = useState<"share" | "nametag">("share");
   const [fps, setFps] = useState(DEFAULT_STREAM_FPS);
+  const [passphrase, setPassphrase] = useState("");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const liveControllerRef = useRef<RenderController | null>(null);
   const fpsRef = useRef(fps);
@@ -94,6 +96,7 @@ export const QrStreamSharePanel = ({
     data: tooLarge ? null : bytes,
     filename,
     preset: "balanced",
+    passphrase: passphrase || undefined,
     limits: { maxInputBytes: SHARE_INPUT_LIMIT },
   });
 
@@ -267,19 +270,24 @@ export const QrStreamSharePanel = ({
             />
           </div>
 
-          <span
-            role="status"
-            aria-live="polite"
-            style={{ fontSize: "12px", color: "#4a5568" }}
-          >
-            {pending
-              ? t("connect.preparing")
-              : overBudget
-              ? t("connect.tooLarge", { size: sizeKb })
-              : writerError
-              ? t("connect.unsupported")
-              : t("connect.streaming")}
-          </span>
+          {pending || overBudget || writerError ? (
+            <span
+              role={overBudget || writerError ? "alert" : "status"}
+              aria-live="polite"
+              style={{ fontSize: "12px", color: "#4a5568" }}
+            >
+              {pending
+                ? t("connect.preparing")
+                : overBudget
+                ? t("connect.tooLarge", { size: sizeKb })
+                : t("connect.unsupported")}
+            </span>
+          ) : (
+            <QrStreamPasswordControl
+              passphrase={passphrase}
+              onPassphraseChange={setPassphrase}
+            />
+          )}
 
           {!overBudget && !writerError && estimate !== null && (
             <span style={{ fontSize: "12px", color: "#4a5568" }}>
@@ -337,22 +345,24 @@ export const QrStreamSharePanel = ({
             />
           )}
 
-          <button
-            type="button"
-            onClick={handleDownloadShareFile}
-            disabled={!sharedBy}
-            style={{
-              background: "none",
-              border: "none",
-              color: sharedBy ? "#2b6cb0" : "#a0aec0",
-              cursor: sharedBy ? "pointer" : "not-allowed",
-              fontSize: "12px",
-              textDecoration: "underline",
-              padding: 0,
-            }}
-          >
-            {t("connect.downloadShareFile")}
-          </button>
+          {!passphrase && (
+            <button
+              type="button"
+              onClick={handleDownloadShareFile}
+              disabled={!sharedBy}
+              style={{
+                background: "none",
+                border: "none",
+                color: sharedBy ? "#2b6cb0" : "#a0aec0",
+                cursor: sharedBy ? "pointer" : "not-allowed",
+                fontSize: "12px",
+                textDecoration: "underline",
+                padding: 0,
+              }}
+            >
+              {t("connect.downloadShareFile")}
+            </button>
+          )}
 
           <p
             style={{
