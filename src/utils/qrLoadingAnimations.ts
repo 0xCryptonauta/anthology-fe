@@ -1,13 +1,13 @@
 import type { TranslationKey } from "@src/i18n/translations";
 
 /**
- * The four GLSL examples kept from the camera-progress spike. The list is the
- * single source of truth for the Settings dropdown and the scanner overlay.
+ * Effects available as QR loading animations. The list is the single source of
+ * truth for the Settings dropdown and the scanner overlay.
  */
 export const QR_LOADING_ANIMATIONS = [
-  { id: "mycelium", labelKey: "settings.qrAnimationMycelium" },
   { id: "ink-bloom", labelKey: "settings.qrAnimationInkBloom" },
   { id: "scratch", labelKey: "settings.qrAnimationScratch" },
+  { id: "random-scratch", labelKey: "settings.qrAnimationRandomScratch" },
   { id: "ascii-bloom", labelKey: "settings.qrAnimationAsciiBloom" },
 ] as const satisfies ReadonlyArray<{
   id: string;

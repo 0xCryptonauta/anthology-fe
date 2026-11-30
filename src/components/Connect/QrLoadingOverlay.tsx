@@ -64,8 +64,7 @@ export const QrLoadingOverlay = ({
   }, [animation, videoRef]);
 
   return (
-    <canvas
-      ref={canvasRef}
+    <div
       aria-hidden="true"
       style={{
         position: "absolute",
@@ -73,8 +72,17 @@ export const QrLoadingOverlay = ({
         width: "100%",
         height: "100%",
         borderRadius: "10px",
+        overflow: "hidden",
+        // 20% transparent, so the camera stays faintly visible through the
+        // dark coatings while aiming.
+        opacity: 0.8,
         pointerEvents: "none",
       }}
-    />
+    >
+      <canvas
+        ref={canvasRef}
+        style={{ width: "100%", height: "100%", display: "block" }}
+      />
+    </div>
   );
 };
