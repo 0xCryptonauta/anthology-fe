@@ -187,10 +187,8 @@ export const QrGifSettings = () => {
         <div
           style={{
             display: "flex",
-            flexDirection: "column",
             alignItems: "center",
-            alignSelf: "stretch",
-            gap: "4px",
+            gap: "10px",
           }}
         >
           {previewUrl ? (
@@ -219,53 +217,69 @@ export const QrGifSettings = () => {
               }}
             />
           )}
-        </div>
-      ) : (
-        <span style={{ fontSize: "12px", color: "#94a3b8" }}>
-          {t("settings.qrGifNone")}
-        </span>
-      )}
 
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "flex-end",
-          gap: "8px",
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          disabled={chooseDisabled}
-          style={{
-            ...settingsActionButtonStyle,
-            opacity: chooseDisabled ? 0.5 : 1,
-            cursor: chooseDisabled ? "not-allowed" : "pointer",
-          }}
-        >
-          {gif ? t("settings.qrGifReplace") : t("settings.qrGifChoose")}
-        </button>
-
-        {gif && (
-          <button
-            type="button"
-            onClick={() => void handleRemove()}
-            disabled={busy}
+          <div
             style={{
-              ...settingsActionButtonStyle,
-              backgroundColor: "#7f1d1d",
-              border: "1px solid #b91c1c",
-              color: "white",
-              opacity: busy ? 0.5 : 1,
-              cursor: busy ? "not-allowed" : "pointer",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "stretch",
+              gap: "6px",
             }}
           >
-            {t("settings.qrGifRemove")}
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              disabled={chooseDisabled}
+              style={{
+                ...settingsActionButtonStyle,
+                opacity: chooseDisabled ? 0.5 : 1,
+                cursor: chooseDisabled ? "not-allowed" : "pointer",
+              }}
+            >
+              {t("settings.qrGifReplace")}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleRemove()}
+              disabled={busy}
+              style={{
+                ...settingsActionButtonStyle,
+                backgroundColor: "#7f1d1d",
+                border: "1px solid #b91c1c",
+                color: "white",
+                opacity: busy ? 0.5 : 1,
+                cursor: busy ? "not-allowed" : "pointer",
+              }}
+            >
+              {t("settings.qrGifRemove")}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+          }}
+        >
+          <span style={{ fontSize: "12px", color: "#94a3b8" }}>
+            {t("settings.qrGifNone")}
+          </span>
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            disabled={chooseDisabled}
+            style={{
+              ...settingsActionButtonStyle,
+              opacity: chooseDisabled ? 0.5 : 1,
+              cursor: chooseDisabled ? "not-allowed" : "pointer",
+            }}
+          >
+            {t("settings.qrGifChoose")}
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       <input
         ref={inputRef}
