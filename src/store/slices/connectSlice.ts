@@ -27,6 +27,7 @@ export interface ConnectState {
   qrArtSettings: QrArtSettings;
   qrLoadingAnimation: QrLoadingAnimation;
   qrLoadingAnimationEnabled: boolean;
+  qrScanProgressBarEnabled: boolean;
 }
 
 const initialState: ConnectState = {
@@ -37,6 +38,7 @@ const initialState: ConnectState = {
   qrArtSettings: { ...QR_ART_DEFAULTS },
   qrLoadingAnimation: DEFAULT_QR_LOADING_ANIMATION,
   qrLoadingAnimationEnabled: true,
+  qrScanProgressBarEnabled: true,
 };
 
 export const connectSlice = createSlice({
@@ -81,6 +83,12 @@ export const connectSlice = createSlice({
     ) {
       state.qrLoadingAnimationEnabled = action.payload;
     },
+    setQrScanProgressBarEnabled(
+      state,
+      action: PayloadAction<boolean>
+    ) {
+      state.qrScanProgressBarEnabled = action.payload;
+    },
     resetConnectStore() {
       return {
         ...initialState,
@@ -99,6 +107,7 @@ export const {
   setQrArtSettings,
   setQrLoadingAnimation,
   setQrLoadingAnimationEnabled,
+  setQrScanProgressBarEnabled,
   resetConnectStore,
 } = connectSlice.actions;
 export default connectSlice.reducer;

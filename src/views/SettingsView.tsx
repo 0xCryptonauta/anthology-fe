@@ -14,6 +14,7 @@ import { LanguageSelector } from "@src/components/Layout/LanguageSelector";
 import { NametagSettings } from "@src/components/Layout/NametagSettings";
 import { QrGifSettings } from "@src/components/Layout/QrGifSettings";
 import { QrLoadingAnimationSettings } from "@src/components/Layout/QrLoadingAnimationSettings";
+import { QrScanProgressBarSettings } from "@src/components/Layout/QrScanProgressBarSettings";
 import { SettingsRow } from "@src/components/Layout/SettingsRow";
 import { SettingsSection } from "@src/components/Layout/SettingsSection";
 import { Seo } from "@components/Layout/Seo";
@@ -114,6 +115,11 @@ export const SettingsView = () => {
             label={t("settings.qrLoadingAnimation")}
             description={t("settings.qrLoadingAnimationDescription")}
             control={<QrLoadingAnimationSettings />}
+          />
+          <SettingsRow
+            label={t("settings.qrProgressBar")}
+            description={t("settings.qrProgressBarDescription")}
+            control={<QrScanProgressBarSettings />}
           />
         </SettingsSection>
 

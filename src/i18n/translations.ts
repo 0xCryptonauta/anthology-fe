@@ -235,6 +235,9 @@ export const en = {
   "settings.qrLoadingAnimation": "Scan loading animation",
   "settings.qrLoadingAnimationDescription":
     "Shown over the camera while receiving a QR stream. You can turn it off in the scanner.",
+  "settings.qrProgressBar": "Scan progress bar",
+  "settings.qrProgressBarDescription":
+    "Show the loading bar while receiving a QR stream.",
   "settings.qrAnimationInkBloom": "Ink bloom",
   "settings.qrAnimationScratch": "Scratch card",
   "settings.qrAnimationRandomScratch": "Random scratch",
@@ -1031,6 +1034,9 @@ export const es: Record<TranslationKey, string> = {
   "settings.qrLoadingAnimation": "Animación de carga al escanear",
   "settings.qrLoadingAnimationDescription":
     "Se muestra sobre la cámara al recibir una transmisión QR. Puedes desactivarla en el escáner.",
+  "settings.qrProgressBar": "Barra de progreso al escanear",
+  "settings.qrProgressBarDescription":
+    "Muestra la barra de carga al recibir una transmisión QR.",
   "settings.qrAnimationInkBloom": "Flor de tinta",
   "settings.qrAnimationScratch": "Tarjeta raspada",
   "settings.qrAnimationRandomScratch": "Raspado aleatorio",

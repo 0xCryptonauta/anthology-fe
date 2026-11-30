@@ -182,6 +182,9 @@ category color.
 - The scanner has a persisted **Loading animation** checkbox (default on).
   Turning it off exposes the raw camera. The overlay starts at 0% and the
   selected animation name is shown beside the checkbox.
+- **Settings → QR** also has a **Scan progress bar** switch (default on). When
+  off, the receiver hides the bar but keeps the blocks/frames readout. The bar
+  is 7px tall and the readout sits 4px below it.
 - WebGL2 or shader failure is silent: the canvas stays transparent and the raw
   camera remains visible. The canvas is `aria-hidden` and pointer-events-free.
 - ASCII bloom uses a fixed 56-column grid; glyphs and the dim cell background

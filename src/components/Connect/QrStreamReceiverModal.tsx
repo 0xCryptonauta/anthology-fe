@@ -88,6 +88,9 @@ const ScannerView = ({
   const loadingAnimation = useAppSelector((state) =>
     resolveQrLoadingAnimation(state.connect.qrLoadingAnimation)
   );
+  const progressBarEnabled = useAppSelector(
+    (state) => state.connect.qrScanProgressBarEnabled !== false
+  );
   const {
     progress,
     solveRate,
@@ -219,28 +222,40 @@ const ScannerView = ({
         </span>
       )}
 
-      <progress
-        value={collectedPercent}
-        max={100}
-        aria-valuetext={t("connect.scanProgressAria", {
-          received: progress.received,
-          total: progress.k,
-          percent: collectedPercent,
-        })}
-        style={{ width: "100%", maxWidth: "300px" }}
-      />
-      <span
-        role="status"
-        aria-live="polite"
-        style={{ fontSize: "12px", color: "#4a5568" }}
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "4px",
+          width: "100%",
+          maxWidth: "300px",
+        }}
       >
-        {t("connect.blocks", {
-          solved: progress.solved,
-          total: progress.k,
-          received: progress.received,
-          rate: solveRate,
-        })}
-      </span>
+        {progressBarEnabled && (
+          <progress
+            value={collectedPercent}
+            max={100}
+            aria-valuetext={t("connect.scanProgressAria", {
+              received: progress.received,
+              total: progress.k,
+              percent: collectedPercent,
+            })}
+            style={{ width: "100%", height: "7px" }}
+          />
+        )}
+        <span
+          role="status"
+          aria-live="polite"
+          style={{ fontSize: "11px", color: "#4a5568" }}
+        >
+          {t("connect.blocks", {
+            solved: progress.solved,
+            total: progress.k,
+            received: progress.received,
+            rate: solveRate,
+          })}
+        </span>
+      </div>
       <span
         style={{ fontSize: "12px", color: "#718096", textAlign: "center" }}
       >
