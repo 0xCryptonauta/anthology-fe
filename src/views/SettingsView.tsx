@@ -13,6 +13,7 @@ import { CategoryBackgroundsToggle } from "@src/components/Layout/CategoryBackgr
 import { LanguageSelector } from "@src/components/Layout/LanguageSelector";
 import { NametagSettings } from "@src/components/Layout/NametagSettings";
 import { QrGifSettings } from "@src/components/Layout/QrGifSettings";
+import { QrLoadingAnimationSettings } from "@src/components/Layout/QrLoadingAnimationSettings";
 import { SettingsRow } from "@src/components/Layout/SettingsRow";
 import { SettingsSection } from "@src/components/Layout/SettingsSection";
 import { Seo } from "@components/Layout/Seo";
@@ -93,13 +94,26 @@ export const SettingsView = () => {
             }
           />
           <SettingsRow
+            label={t("language.title")}
+            control={<LanguageSelector />}
+          />
+        </SettingsSection>
+
+        <SettingsSection
+          title={t("settings.qr")}
+          description={t("settings.qrDescription")}
+          backgroundKey="settings-qr"
+        >
+          <SettingsRow
+            first
             label={t("settings.qrGif")}
             description={t("settings.qrGifDescription")}
             control={<QrGifSettings />}
           />
           <SettingsRow
-            label={t("language.title")}
-            control={<LanguageSelector />}
+            label={t("settings.qrLoadingAnimation")}
+            description={t("settings.qrLoadingAnimationDescription")}
+            control={<QrLoadingAnimationSettings />}
           />
         </SettingsSection>
 

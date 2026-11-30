@@ -8,8 +8,11 @@ import {
   setQrArtSettings,
   setQrGifEnabled,
   setQrGifMeta,
+  setQrLoadingAnimation,
+  setQrLoadingAnimationEnabled,
 } from "../src/store/slices/connectSlice";
 import { QR_ART_DEFAULTS } from "../src/utils/qrArt";
+import { DEFAULT_QR_LOADING_ANIMATION } from "../src/utils/qrLoadingAnimations";
 
 const reducer = connectSlice.reducer;
 const init = { type: "@@INIT" };
@@ -37,6 +40,16 @@ describe("connectSlice", () => {
     expect(state.qrGif).toBeNull();
     expect(state.qrGifEnabled).toBe(true);
     expect(state.qrArtSettings).toEqual(QR_ART_DEFAULTS);
+    expect(state.qrLoadingAnimation).toBe(DEFAULT_QR_LOADING_ANIMATION);
+    expect(state.qrLoadingAnimationEnabled).toBe(true);
+  });
+
+  test("stores the loading animation and its toggle", () => {
+    let state = reducer(undefined, init);
+    state = reducer(state, setQrLoadingAnimation("ascii-bloom"));
+    state = reducer(state, setQrLoadingAnimationEnabled(false));
+    expect(state.qrLoadingAnimation).toBe("ascii-bloom");
+    expect(state.qrLoadingAnimationEnabled).toBe(false);
   });
 
   test("stores and clears the QR GIF metadata", () => {
@@ -86,9 +99,13 @@ describe("connectSlice", () => {
     );
     state = reducer(state, setQrGifEnabled(false));
     state = reducer(state, setQrArtSettings({ clamp: 40, duotone: false }));
+    state = reducer(state, setQrLoadingAnimation("scratch"));
+    state = reducer(state, setQrLoadingAnimationEnabled(false));
     state = reducer(state, resetConnectStore());
     expect(state.qrGif).toBeNull();
     expect(state.qrGifEnabled).toBe(true);
     expect(state.qrArtSettings).toEqual(QR_ART_DEFAULTS);
+    expect(state.qrLoadingAnimation).toBe(DEFAULT_QR_LOADING_ANIMATION);
+    expect(state.qrLoadingAnimationEnabled).toBe(true);
   });
 });

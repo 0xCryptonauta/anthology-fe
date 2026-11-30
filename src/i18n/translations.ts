@@ -212,7 +212,7 @@ export const en = {
   "settings.socialEmbeds": "Social embeds",
   "settings.privacySettings": "Privacy Settings",
   "settings.profile": "Profile",
-  "settings.profileDescription": "Your name tag, QR art, and language.",
+  "settings.profileDescription": "Your name tag and language.",
   "settings.qrGif": "QR GIF",
   "settings.qrGifDescription":
     "Used by QR streams when GIF art is enabled. Max 5 MB. Stays on this device.",
@@ -229,6 +229,16 @@ export const en = {
   "settings.qrGifStaticSupport":
     "This browser shows a static first frame instead of animation.",
   "settings.qrGifNoSupport": "This browser cannot display GIF art.",
+  "settings.qr": "QR",
+  "settings.qrDescription":
+    "GIF art for shared QR codes and the loading animation shown while scanning.",
+  "settings.qrLoadingAnimation": "Scan loading animation",
+  "settings.qrLoadingAnimationDescription":
+    "Shown over the camera while receiving a QR stream. You can turn it off in the scanner.",
+  "settings.qrAnimationMycelium": "Mycelium",
+  "settings.qrAnimationInkBloom": "Ink bloom",
+  "settings.qrAnimationScratch": "Scratch card",
+  "settings.qrAnimationAsciiBloom": "ASCII bloom",
   "settings.appearance": "Appearance",
   "settings.appearanceDescription": "How the app looks and reads.",
   "settings.data": "Data",
@@ -722,6 +732,7 @@ export const en = {
     "This browser can't stream QR codes. Download the share file instead.",
   "connect.enableGif": "Enable GIF",
   "connect.gifArt": "GIF art",
+  "connect.loadingAnimation": "Loading animation",
   "connect.gifPreparing": "Preparing GIF art…",
   "connect.gifError": "GIF art could not be loaded. Streaming the plain code.",
   "connect.gifStatic":
@@ -997,7 +1008,7 @@ export const es: Record<TranslationKey, string> = {
   "settings.socialEmbeds": "Embeds sociales",
   "settings.privacySettings": "Ajustes de privacidad",
   "settings.profile": "Perfil",
-  "settings.profileDescription": "Tu apodo, arte QR e idioma.",
+  "settings.profileDescription": "Tu apodo e idioma.",
   "settings.qrGif": "GIF para QR",
   "settings.qrGifDescription":
     "Se usa en las transmisiones QR cuando el arte GIF está activado. Máximo 5 MB. Se queda en este dispositivo.",
@@ -1014,6 +1025,16 @@ export const es: Record<TranslationKey, string> = {
   "settings.qrGifStaticSupport":
     "Este navegador muestra el primer fotograma en lugar de la animación.",
   "settings.qrGifNoSupport": "Este navegador no puede mostrar arte GIF.",
+  "settings.qr": "QR",
+  "settings.qrDescription":
+    "Arte GIF para códigos QR compartidos y la animación que se muestra al escanear.",
+  "settings.qrLoadingAnimation": "Animación de carga al escanear",
+  "settings.qrLoadingAnimationDescription":
+    "Se muestra sobre la cámara al recibir una transmisión QR. Puedes desactivarla en el escáner.",
+  "settings.qrAnimationMycelium": "Micelio",
+  "settings.qrAnimationInkBloom": "Flor de tinta",
+  "settings.qrAnimationScratch": "Tarjeta raspada",
+  "settings.qrAnimationAsciiBloom": "Flor ASCII",
   "settings.appearance": "Apariencia",
   "settings.appearanceDescription": "Cómo se ve y se lee la app.",
   "settings.data": "Datos",
@@ -1514,6 +1535,7 @@ export const es: Record<TranslationKey, string> = {
     "Este navegador no puede transmitir códigos QR. Descarga el archivo para compartir.",
   "connect.enableGif": "Activar GIF",
   "connect.gifArt": "Arte GIF",
+  "connect.loadingAnimation": "Animación de carga",
   "connect.gifPreparing": "Preparando arte GIF…",
   "connect.gifError":
     "No se pudo cargar el arte GIF. Se transmite el código normal.",

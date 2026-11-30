@@ -1,8 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { computeCollectedPercent } from "../src/utils/qrStreamProgress";
+import {
+  computeCollectedFraction,
+  computeCollectedPercent,
+} from "../src/utils/qrStreamProgress";
 
-describe("computeCollectedPercent", () => {
-  test("returns 0 before the session locks on", () => {
+describe("computeCollectedPercent", () => {  test("returns 0 before the session locks on", () => {
     expect(computeCollectedPercent({ solved: 0, k: 0, received: 0 })).toBe(0);
   });
 
@@ -31,5 +33,30 @@ describe("computeCollectedPercent", () => {
     expect(
       computeCollectedPercent({ solved: 0, k: Number.NaN, received: 5 })
     ).toBe(0);
+  });
+});
+
+describe("computeCollectedFraction", () => {
+  test("returns a continuous 0-1 value for the overlay", () => {
+    expect(computeCollectedFraction({ solved: 0, k: 10, received: 5 })).toBe(
+      0.5
+    );
+    expect(computeCollectedFraction({ solved: 0, k: 8, received: 2 })).toBe(
+      0.25
+    );
+  });
+
+  test("caps at 0.99 until solved and reaches 1 when complete", () => {
+    expect(computeCollectedFraction({ solved: 0, k: 10, received: 25 })).toBe(
+      0.99
+    );
+    expect(computeCollectedFraction({ solved: 10, k: 10, received: 10 })).toBe(
+      1
+    );
+  });
+
+  test("treats invalid sessions as 0", () => {
+    expect(computeCollectedFraction({ solved: 0, k: 0, received: 0 })).toBe(0);
+    expect(computeCollectedFraction({ solved: 0, k: -1, received: 5 })).toBe(0);
   });
 });

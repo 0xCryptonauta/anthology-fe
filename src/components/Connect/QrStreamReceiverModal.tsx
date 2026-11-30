@@ -29,7 +29,16 @@ import {
   type PreviewAnthology,
 } from "@src/utils/previewItems";
 import { useTranslation } from "@src/i18n/useTranslation";
-import { computeCollectedPercent } from "@src/utils/qrStreamProgress";
+import {
+  computeCollectedFraction,
+  computeCollectedPercent,
+} from "@src/utils/qrStreamProgress";
+import { QrLoadingOverlay } from "./QrLoadingOverlay";
+import { setQrLoadingAnimationEnabled } from "@src/store/slices/connectSlice";
+import {
+  qrLoadingAnimationLabelKey,
+  resolveQrLoadingAnimation,
+} from "@src/utils/qrLoadingAnimations";
 
 const zxingDecoder = () => createZXingDecoder({ wasmUrl: zxingWasmUrl });
 
@@ -72,6 +81,13 @@ const ScannerView = ({
   onClose: () => void;
 }) => {
   const { t } = useTranslation();
+  const dispatch = useAppDispatch();
+  const loadingEnabled = useAppSelector(
+    (state) => state.connect.qrLoadingAnimationEnabled !== false
+  );
+  const loadingAnimation = useAppSelector((state) =>
+    resolveQrLoadingAnimation(state.connect.qrLoadingAnimation)
+  );
   const {
     progress,
     solveRate,
@@ -101,6 +117,7 @@ const ScannerView = ({
   }, [cameraError, readerError]);
 
   const collectedPercent = computeCollectedPercent(progress);
+  const collectedFraction = computeCollectedFraction(progress);
   const cameraMessage =
     cameraError?.code === "DECODER_FAILED"
       ? t("connect.decoderError")
@@ -123,21 +140,68 @@ const ScannerView = ({
         {t("connect.receiveTitle")}
       </h3>
 
-      <video
-        ref={videoRef}
-        playsInline
-        muted
-        autoPlay
-        aria-label={t("connect.cameraPreview")}
+      <div
         style={{
+          position: "relative",
           width: "100%",
           maxWidth: "300px",
           aspectRatio: "4 / 3",
-          objectFit: "cover",
           borderRadius: "10px",
+          overflow: "hidden",
           backgroundColor: "#000",
         }}
-      />
+      >
+        <video
+          ref={videoRef}
+          playsInline
+          muted
+          autoPlay
+          aria-label={t("connect.cameraPreview")}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            display: "block",
+            backgroundColor: "#000",
+          }}
+        />
+        {loadingEnabled && (
+          <QrLoadingOverlay
+            videoRef={videoRef}
+            animation={loadingAnimation}
+            progress={collectedFraction}
+          />
+        )}
+      </div>
+
+      <label
+        style={{
+          display: "flex",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: "6px",
+          minHeight: "32px",
+          fontSize: "12px",
+          color: "#4a5568",
+          cursor: "pointer",
+        }}
+      >
+        <input
+          type="checkbox"
+          checked={loadingEnabled}
+          onChange={(event) =>
+            dispatch(setQrLoadingAnimationEnabled(event.target.checked))
+          }
+          style={{
+            width: "18px",
+            height: "18px",
+            accentColor: "#2b6cb0",
+            cursor: "pointer",
+          }}
+        />
+        {t("connect.loadingAnimation")} ·{" "}
+        {t(qrLoadingAnimationLabelKey(loadingAnimation))}
+      </label>
 
       {cameraMessage && (
         <span role="alert" style={{ color: "#c53030", fontSize: "12px" }}>
