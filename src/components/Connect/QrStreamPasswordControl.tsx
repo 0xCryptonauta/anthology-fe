@@ -1,5 +1,6 @@
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "@src/i18n/useTranslation";
+
 const linkButtonStyle = {
   background: "none",
   border: "none",
@@ -27,9 +28,12 @@ const actionButtonStyle = {
 export const QrStreamPasswordControl = ({
   passphrase,
   onPassphraseChange,
+  leading,
 }: {
   passphrase: string;
   onPassphraseChange: (value: string) => void;
+  /** Optional control shown to the left of the Add Password action. */
+  leading?: ReactNode;
 }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -57,20 +61,30 @@ export const QrStreamPasswordControl = ({
       style={{
         display: "flex",
         flexDirection: "column",
-        alignItems: "center",
         gap: "6px",
         width: "100%",
       }}
     >
-      <button
-        type="button"
-        onClick={toggle}
-        aria-expanded={open}
-        aria-controls={panelId}
-        style={linkButtonStyle}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: leading ? "space-evenly" : "center",
+          gap: "8px",
+          width: "100%",
+        }}
       >
-        {passphrase ? t("connect.passwordSet") : t("connect.addPassword")}
-      </button>
+        {leading}
+        <button
+          type="button"
+          onClick={toggle}
+          aria-expanded={open}
+          aria-controls={panelId}
+          style={linkButtonStyle}
+        >
+          {passphrase ? t("connect.passwordSet") : t("connect.addPassword")}
+        </button>
+      </div>
 
       {open && (
         <div

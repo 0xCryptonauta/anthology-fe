@@ -19,13 +19,11 @@ const checkboxRow = {
 
 export const QrGifArtControls = ({
   enabled,
-  onEnabledChange,
   settings,
   onSettingsChange,
   artState,
 }: {
   enabled: boolean;
-  onEnabledChange: (enabled: boolean) => void;
   settings: QrArtSettings;
   onSettingsChange: (partial: Partial<QrArtSettings>) => void;
   artState: QrGifArtState;
@@ -84,24 +82,6 @@ export const QrGifArtControls = ({
         color: "#1a1a1a",
       }}
     >
-      <label
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "6px",
-          fontSize: "13px",
-          color: "#4a5568",
-          cursor: "pointer",
-        }}
-      >
-        <input
-          type="checkbox"
-          checked={enabled}
-          onChange={(event) => onEnabledChange(event.target.checked)}
-        />
-        {t("connect.enableGif")}
-      </label>
-
       {enabled && statusText && (
         <span
           role={artState.status === "error" ? "alert" : "status"}
@@ -136,7 +116,7 @@ export const QrGifArtControls = ({
             }}
           >
             <span aria-hidden="true">{open ? "▾" : "▸"}</span>
-            {t("connect.gifArt")}
+            {t("connect.gifSettings")}
           </button>
 
           <div

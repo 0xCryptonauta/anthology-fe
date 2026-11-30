@@ -100,6 +100,8 @@ export const QrStreamSharePanel = ({
   });
 
   const gifSupport = useGifArtSupport(qrGif !== null);
+  const showGifControls =
+    qrGif !== null && !!gifSupport && gifSupport !== "none";
   const gifArtState = useQrGifArt({
     enabled: qrGif !== null && qrGifEnabled && gifSupport !== "none",
     gif: qrGif,
@@ -282,6 +284,35 @@ export const QrStreamSharePanel = ({
             <QrStreamPasswordControl
               passphrase={passphrase}
               onPassphraseChange={setPassphrase}
+              leading={
+                showGifControls ? (
+                  <label
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      fontSize: "13px",
+                      color: "#4a5568",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={qrGifEnabled}
+                      onChange={(event) =>
+                        dispatch(setQrGifEnabled(event.target.checked))
+                      }
+                      style={{
+                        width: "18px",
+                        height: "18px",
+                        accentColor: "#2b6cb0",
+                        cursor: "pointer",
+                      }}
+                    />
+                    {t("connect.enableGif")}
+                  </label>
+                ) : undefined
+              }
             />
           )}
 
@@ -318,12 +349,9 @@ export const QrStreamSharePanel = ({
             />
           </label>
 
-          {qrGif && gifSupport && gifSupport !== "none" && (
+          {showGifControls && qrGifEnabled && (
             <QrGifArtControls
               enabled={qrGifEnabled}
-              onEnabledChange={(enabled) =>
-                dispatch(setQrGifEnabled(enabled))
-              }
               settings={artSettings}
               onSettingsChange={(partial) =>
                 dispatch(setQrArtSettings(partial))

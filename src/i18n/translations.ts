@@ -745,7 +745,7 @@ export const en = {
   "connect.unsupported":
     "This browser can't stream QR codes. Download the share file instead.",
   "connect.enableGif": "Enable GIF",
-  "connect.gifArt": "GIF art",
+  "connect.gifSettings": "GIF Settings",
   "connect.loadingAnimation": "Loading animation",
   "connect.gifPreparing": "Preparing GIF art…",
   "connect.gifError": "GIF art could not be loaded. Streaming the plain code.",
@@ -1562,7 +1562,7 @@ export const es: Record<TranslationKey, string> = {
   "connect.unsupported":
     "Este navegador no puede transmitir códigos QR. Descarga el archivo para compartir.",
   "connect.enableGif": "Activar GIF",
-  "connect.gifArt": "Arte GIF",
+  "connect.gifSettings": "Ajustes de GIF",
   "connect.loadingAnimation": "Animación de carga",
   "connect.gifPreparing": "Preparando arte GIF…",
   "connect.gifError":

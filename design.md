@@ -150,10 +150,12 @@ category color.
   **IndexedDB** (not Redux: redux-persist writes the whole store to
   localStorage, and a 5 MiB GIF would blow the quota). Only
   `{name, size, updatedAt}` lives in `connectSlice`.
-- The settings row shows the loaded GIF as a 72px preview above Replace/Remove
-  instead of printing the filename. The preview comes from a temporary object
-  URL that is revoked when the GIF changes, is removed, or the component
-  unmounts.
+- The settings row shows the loaded GIF as a 72px preview next to the stacked
+  Replace/Remove actions instead of printing the filename. The preview comes
+  from a temporary object URL that is revoked when the GIF changes, is removed,
+  or the component unmounts.
+- In the share panel, **Enable GIF** sits beside **Add Password**; the mapping
+  controls stay under the collapsible **GIF Settings**.
 - It applies to every QR share (single and group) when **Enable GIF** is
   checked in the share panel. `qrGifEnabled` and the mapping settings are
   persisted in `connectSlice`.
