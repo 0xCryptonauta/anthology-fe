@@ -217,6 +217,7 @@ export const en = {
   "settings.qrGifDescription":
     "Used by QR streams when GIF art is enabled. Max 5 MB. Stays on this device.",
   "settings.qrGifNone": "No GIF selected",
+  "settings.qrGifPreview": "GIF preview",
   "settings.qrGifChoose": "Choose GIF",
   "settings.qrGifReplace": "Replace GIF",
   "settings.qrGifRemove": "Remove GIF",
@@ -1026,6 +1027,7 @@ export const es: Record<TranslationKey, string> = {
   "settings.qrGifDescription":
     "Se usa en las transmisiones QR cuando el arte GIF está activado. Máximo 5 MB. Se queda en este dispositivo.",
   "settings.qrGifNone": "Ningún GIF seleccionado",
+  "settings.qrGifPreview": "Vista previa del GIF",
   "settings.qrGifChoose": "Elegir GIF",
   "settings.qrGifReplace": "Reemplazar GIF",
   "settings.qrGifRemove": "Quitar GIF",
