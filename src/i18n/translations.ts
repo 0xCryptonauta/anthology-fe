@@ -737,13 +737,15 @@ export const en = {
   "connect.wrongPassword": "That password doesn't match.",
   "connect.streamSpeed": "Stream speed",
   "connect.tooLarge":
-    "This share is {size} KB. QR streaming is limited to 1 MB; download the share file instead.",
-  "connect.downloadShareFile": "Download share file instead",
+    "This share is {size} KB. QR streaming is limited to 1 MB. Download it as JSON from Settings.",
+  "connect.downloadMemoryGif": "Download memory GIF",
+  "connect.gifExporting": "Encoding GIF… {percent}%",
+  "connect.gifExportError": "Could not create the GIF. Try again.",
   "connect.qrAria": "Animated QR code containing this anthology share",
   "connect.streamHint":
     "Point the other device's camera at this code. Keep this screen open.",
   "connect.unsupported":
-    "This browser can't stream QR codes. Download the share file instead.",
+    "This browser can't stream QR codes. Download it as JSON from Settings.",
   "connect.enableGif": "Enable GIF",
   "connect.gifSettings": "GIF Settings",
   "connect.loadingAnimation": "Loading animation",
@@ -1554,13 +1556,15 @@ export const es: Record<TranslationKey, string> = {
   "connect.wrongPassword": "Esa contraseña no coincide.",
   "connect.streamSpeed": "Velocidad de transmisión",
   "connect.tooLarge":
-    "Esta compartición ocupa {size} KB. La transmisión QR está limitada a 1 MB; descarga el archivo para compartir.",
-  "connect.downloadShareFile": "Descargar archivo para compartir",
+    "Esta compartición ocupa {size} KB. La transmisión QR está limitada a 1 MB. Descárgala como JSON desde Ajustes.",
+  "connect.downloadMemoryGif": "Descargar memoria en GIF",
+  "connect.gifExporting": "Codificando GIF… {percent}%",
+  "connect.gifExportError": "No se pudo crear el GIF. Inténtalo de nuevo.",
   "connect.qrAria": "Código QR animado que contiene esta antología compartida",
   "connect.streamHint":
     "Apunta la cámara del otro dispositivo a este código. Mantén esta pantalla abierta.",
   "connect.unsupported":
-    "Este navegador no puede transmitir códigos QR. Descarga el archivo para compartir.",
+    "Este navegador no puede transmitir códigos QR. Descárgala como JSON desde Ajustes.",
   "connect.enableGif": "Activar GIF",
   "connect.gifSettings": "Ajustes de GIF",
   "connect.loadingAnimation": "Animación de carga",
