@@ -16,13 +16,14 @@
     "preview:tailscale": "bun scripts/preview-tailscale.ts"
   },
   "dependencies": {
-    "@orozcoh/qr-stream": "1.0.0-rc.3",
+    "@orozcoh/qr-stream": "1.0.0-rc.4",
     "@reduxjs/toolkit": "^2.2.7",
     "@tanstack/react-query": "^5.108.4",
     "@wagmi/connectors": "8.2.4",
     "@wagmi/core": "3.6.9",
     "@walletconnect/ethereum-provider": "^2.26.1",
     "bootstrap": "^5.3.3",
+    "gifenc": "^1.0.3",
     "html5-qrcode": "^2.3.8",
     "lodash.memoize": "^4.1.2",
     "qrcode.react": "^4.2.0",

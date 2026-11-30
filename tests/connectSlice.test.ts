@@ -10,6 +10,7 @@ import {
   setQrGifMeta,
   setQrLoadingAnimation,
   setQrLoadingAnimationEnabled,
+  setQrScanProgressBarEnabled,
 } from "../src/store/slices/connectSlice";
 import { QR_ART_DEFAULTS } from "../src/utils/qrArt";
 import { DEFAULT_QR_LOADING_ANIMATION } from "../src/utils/qrLoadingAnimations";
@@ -42,6 +43,7 @@ describe("connectSlice", () => {
     expect(state.qrArtSettings).toEqual(QR_ART_DEFAULTS);
     expect(state.qrLoadingAnimation).toBe(DEFAULT_QR_LOADING_ANIMATION);
     expect(state.qrLoadingAnimationEnabled).toBe(true);
+    expect(state.qrScanProgressBarEnabled).toBe(true);
   });
 
   test("stores the loading animation and its toggle", () => {
@@ -50,6 +52,14 @@ describe("connectSlice", () => {
     state = reducer(state, setQrLoadingAnimationEnabled(false));
     expect(state.qrLoadingAnimation).toBe("ascii-bloom");
     expect(state.qrLoadingAnimationEnabled).toBe(false);
+  });
+
+  test("stores the scan progress bar toggle", () => {
+    let state = reducer(undefined, init);
+    state = reducer(state, setQrScanProgressBarEnabled(false));
+    expect(state.qrScanProgressBarEnabled).toBe(false);
+    state = reducer(state, setQrScanProgressBarEnabled(true));
+    expect(state.qrScanProgressBarEnabled).toBe(true);
   });
 
   test("stores and clears the QR GIF metadata", () => {
@@ -101,11 +111,13 @@ describe("connectSlice", () => {
     state = reducer(state, setQrArtSettings({ clamp: 40, duotone: false }));
     state = reducer(state, setQrLoadingAnimation("scratch"));
     state = reducer(state, setQrLoadingAnimationEnabled(false));
+    state = reducer(state, setQrScanProgressBarEnabled(false));
     state = reducer(state, resetConnectStore());
     expect(state.qrGif).toBeNull();
     expect(state.qrGifEnabled).toBe(true);
     expect(state.qrArtSettings).toEqual(QR_ART_DEFAULTS);
     expect(state.qrLoadingAnimation).toBe(DEFAULT_QR_LOADING_ANIMATION);
     expect(state.qrLoadingAnimationEnabled).toBe(true);
+    expect(state.qrScanProgressBarEnabled).toBe(true);
   });
 });

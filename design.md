@@ -150,6 +150,12 @@ category color.
   **IndexedDB** (not Redux: redux-persist writes the whole store to
   localStorage, and a 5 MiB GIF would blow the quota). Only
   `{name, size, updatedAt}` lives in `connectSlice`.
+- The settings row shows the loaded GIF as a 72px preview next to the stacked
+  Replace/Remove actions instead of printing the filename. The preview comes
+  from a temporary object URL that is revoked when the GIF changes, is removed,
+  or the component unmounts.
+- In the share panel, **Enable GIF** sits beside **Add Password**; the mapping
+  controls stay under the collapsible **GIF Settings**.
 - It applies to every QR share (single and group) when **Enable GIF** is
   checked in the share panel. `qrGifEnabled` and the mapping settings are
   persisted in `connectSlice`.
@@ -171,23 +177,51 @@ category color.
   Random scratch, ASCII bloom. Default: **Ink bloom**.
 - The receiver scan modal overlays a decorative WebGL2 canvas on the camera
   preview, driven by the collected 0–1 receiver progress. The raw `<video>` is
-  still the decoder input; the overlay never affects scanning.
-- The overlay canvas is **20% transparent** (80% opacity) so the camera stays
+  still the decoder input; the overlay never affects scanning. The camera
+  preview is a **square 1:1 frame**, not 4:3.
+- The overlay canvas is **10% transparent** (90% opacity) so the camera stays
   faintly visible through dark coatings for aiming.
+- The visual overlay progress is stretched to at least **one second** from the
+  first collected block. If the transfer finishes sooner, the scanner holds
+  the review transition until the animation reaches 100%; the transfer itself
+  is already complete. Turning the animation off removes the delay.
+- Ink bloom normalises its radius to the frame's farthest corner, so the frame
+  is fully covered at 100% rather than at ~80%.
 - Scratch card reveals diagonally from the top-left. Random scratch uses fully
   random stroke directions and a random reveal order, so scratches appear all
   over the frame.
 - The scanner has a persisted **Loading animation** checkbox (default on).
   Turning it off exposes the raw camera. The overlay starts at 0% and the
   selected animation name is shown beside the checkbox.
+- **Settings → QR** also has a **Scan progress bar** switch (default on). When
+  off, the receiver hides the bar and the blocks/frames readout; the camera
+  hint stays visible. The bar is 7px tall and the centered readout sits 4px
+  below it.
 - WebGL2 or shader failure is silent: the canvas stays transparent and the raw
   camera remains visible. The canvas is `aria-hidden` and pointer-events-free.
-- ASCII bloom uses a fixed 56-column monochrome grid tuned for the ~300px
-  preview. Textures are generated once and cached; the renderer is capped at
-  30fps and 2× DPR. `prefers-reduced-motion` freezes time-based wobble while
-  keeping the progress reveal.
+- ASCII bloom uses a fixed 56-column grid; glyphs and the dim cell background
+  take the local camera colour, keeping the effect colour-matched and digital.
+  Textures are generated once and cached; the renderer is capped at 30fps and
+  2× DPR. `prefers-reduced-motion` freezes time-based wobble while keeping the
+  progress reveal.
 - The spike's per-effect sliders (Threads, ASCII size) are not part of the app;
   the app uses tuned defaults.
+
+### QR passphrase
+- The share sheet replaces the old **Streaming…** line with **Add Password**
+  (or **Password set** when active). The collapsible form has an optional
+  password input, **Set**, and **Remove**.
+- The password is local component state only — never Redux, localStorage, or
+  the share envelope. It is passed to `useQrStreamWriter`; applying or removing
+  it rebuilds the writer and restarts the QR stream, so the receiver must
+  rescan.
+- An empty password means a clear transfer.
+- The receiver uses `wrongKey`/`retryKey` from `useQrStreamReader`. When a
+  stream is locked, the scan modal shows a password field and **Unlock**;
+  wrong keys can be retried without rescanning.
+- While a password is set, the plaintext **Download share file instead** link
+  is hidden. The planned rc.4 **Download anthology GIF** can replace that
+  fallback in a follow-up.
 
 ### Reading panels (/about, /privacy)
 - Shared `readingPanelStyle` (`src/styles/readingPanelStyles.ts`): solid white

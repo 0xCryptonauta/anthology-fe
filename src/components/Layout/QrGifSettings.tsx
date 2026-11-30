@@ -28,6 +28,7 @@ export const QrGifSettings = () => {
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<QrGifError | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // IndexedDB is the source of truth for the Blob; reconcile the persisted
@@ -60,6 +61,34 @@ export const QrGifSettings = () => {
       cancelled = true;
     };
   }, [dispatch]);
+
+  // The GIF Blob is the source for the preview. Revoke the previous object URL
+  // whenever the stored GIF changes or the component unmounts.
+  useEffect(() => {
+    if (!gif) {
+      setPreviewUrl(null);
+      return;
+    }
+
+    setPreviewUrl(null);
+    let cancelled = false;
+    let url: string | null = null;
+
+    void getQrGif()
+      .then((stored) => {
+        if (cancelled || !stored) return;
+        url = URL.createObjectURL(stored.blob);
+        setPreviewUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setPreviewUrl(null);
+      });
+
+    return () => {
+      cancelled = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [gif]);
 
   const handleFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -154,77 +183,103 @@ export const QrGifSettings = () => {
         maxWidth: "100%",
       }}
     >
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "flex-end",
-          gap: "8px",
-        }}
-      >
-        <span
+      {gif ? (
+        <div
           style={{
-            display: "inline-flex",
-            alignItems: "baseline",
-            gap: "4px",
-            minWidth: 0,
-            maxWidth: "170px",
-            fontSize: "12px",
-            color: "#94a3b8",
+            display: "flex",
+            alignItems: "center",
+            gap: "10px",
           }}
         >
-          {gif ? (
-            <>
-              <span
-                translate="no"
-                title={gif.name}
-                style={{
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {gif.name}
-              </span>
-              <span style={{ flexShrink: 0 }}>{formatQrGifSize(gif.size)}</span>
-            </>
+          {previewUrl ? (
+            <img
+              src={previewUrl}
+              alt={t("settings.qrGifPreview")}
+              style={{
+                width: "72px",
+                height: "72px",
+                objectFit: "contain",
+                display: "block",
+                borderRadius: "8px",
+                border: "1px solid #30363d",
+                backgroundColor: "#ffffff",
+              }}
+            />
           ) : (
-            <span>{t("settings.qrGifNone")}</span>
+            <div
+              aria-hidden="true"
+              style={{
+                width: "72px",
+                height: "72px",
+                borderRadius: "8px",
+                border: "1px solid #30363d",
+                backgroundColor: "#0d1117",
+              }}
+            />
           )}
-        </span>
 
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          disabled={chooseDisabled}
-          style={{
-            ...settingsActionButtonStyle,
-            opacity: chooseDisabled ? 0.5 : 1,
-            cursor: chooseDisabled ? "not-allowed" : "pointer",
-          }}
-        >
-          {gif ? t("settings.qrGifReplace") : t("settings.qrGifChoose")}
-        </button>
-
-        {gif && (
-          <button
-            type="button"
-            onClick={() => void handleRemove()}
-            disabled={busy}
+          <div
             style={{
-              ...settingsActionButtonStyle,
-              backgroundColor: "#7f1d1d",
-              border: "1px solid #b91c1c",
-              color: "white",
-              opacity: busy ? 0.5 : 1,
-              cursor: busy ? "not-allowed" : "pointer",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "stretch",
+              gap: "6px",
             }}
           >
-            {t("settings.qrGifRemove")}
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              disabled={chooseDisabled}
+              style={{
+                ...settingsActionButtonStyle,
+                opacity: chooseDisabled ? 0.5 : 1,
+                cursor: chooseDisabled ? "not-allowed" : "pointer",
+              }}
+            >
+              {t("settings.qrGifReplace")}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleRemove()}
+              disabled={busy}
+              style={{
+                ...settingsActionButtonStyle,
+                backgroundColor: "#7f1d1d",
+                border: "1px solid #b91c1c",
+                color: "white",
+                opacity: busy ? 0.5 : 1,
+                cursor: busy ? "not-allowed" : "pointer",
+              }}
+            >
+              {t("settings.qrGifRemove")}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+          }}
+        >
+          <span style={{ fontSize: "12px", color: "#94a3b8" }}>
+            {t("settings.qrGifNone")}
+          </span>
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            disabled={chooseDisabled}
+            style={{
+              ...settingsActionButtonStyle,
+              opacity: chooseDisabled ? 0.5 : 1,
+              cursor: chooseDisabled ? "not-allowed" : "pointer",
+            }}
+          >
+            {t("settings.qrGifChoose")}
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       <input
         ref={inputRef}

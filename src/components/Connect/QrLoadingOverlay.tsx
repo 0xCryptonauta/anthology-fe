@@ -73,9 +73,9 @@ export const QrLoadingOverlay = ({
         height: "100%",
         borderRadius: "10px",
         overflow: "hidden",
-        // 20% transparent, so the camera stays faintly visible through the
+        // 10% transparent, so the camera stays faintly visible through the
         // dark coatings while aiming.
-        opacity: 0.8,
+        opacity: 0.9,
         pointerEvents: "none",
       }}
     >

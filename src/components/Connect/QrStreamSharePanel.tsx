@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQrStreamWriter } from "@orozcoh/qr-stream/react";
 import {
-  estimateTransferSeconds,
   quantizeFps,
   renderQrStream,
   type RenderController,
@@ -18,9 +17,10 @@ import {
   toArtRasterOptions,
 } from "@src/utils/qrArt";
 import { QrGifArtControls } from "./QrGifArtControls";
+import { QrStreamPasswordControl } from "./QrStreamPasswordControl";
 import { buildShareEnvelope } from "@src/utils/shareEnvelope";
 import type { LoadedJson } from "@src/utils/validateJsonContentType";
-import { downloadObjAsJson } from "@src/utils/downloadObjAsJson";
+import { buildFrameText, buildMemoryGifFilename } from "@src/utils/qrStreamShare";
 import { useTranslation } from "@src/i18n/useTranslation";
 import { NametagForm } from "@src/components/Layout/NametagForm";
 
@@ -58,8 +58,14 @@ export const QrStreamSharePanel = ({
 
   const [view, setView] = useState<"share" | "nametag">("share");
   const [fps, setFps] = useState(DEFAULT_STREAM_FPS);
+  const [passphrase, setPassphrase] = useState("");
+  const [sharedAt] = useState(() => Date.now());
+  const [gifExporting, setGifExporting] = useState(false);
+  const [gifProgress, setGifProgress] = useState(0);
+  const [gifExportError, setGifExportError] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const liveControllerRef = useRef<RenderController | null>(null);
+  const gifExportAbortRef = useRef<AbortController | null>(null);
   const fpsRef = useRef(fps);
 
   useEffect(() => {
@@ -77,14 +83,19 @@ export const QrStreamSharePanel = ({
     [deviceId, hasNametag, nametag]
   );
 
+  const frameText = useMemo(
+    () => (sharedBy ? buildFrameText(sharedBy.nametag, sharedAt) : undefined),
+    [sharedBy, sharedAt]
+  );
+
   const bytes = useMemo(
     () =>
       sharedBy
         ? new TextEncoder().encode(
-            JSON.stringify(buildShareEnvelope(payload, sharedBy))
+            JSON.stringify(buildShareEnvelope(payload, sharedBy, sharedAt))
           )
         : null,
-    [payload, sharedBy]
+    [payload, sharedBy, sharedAt]
   );
 
   const tooLarge = bytes !== null && bytes.length > SHARE_INPUT_LIMIT;
@@ -94,10 +105,14 @@ export const QrStreamSharePanel = ({
     data: tooLarge ? null : bytes,
     filename,
     preset: "balanced",
+    frameText,
+    passphrase: passphrase || undefined,
     limits: { maxInputBytes: SHARE_INPUT_LIMIT },
   });
 
   const gifSupport = useGifArtSupport(qrGif !== null);
+  const showGifControls =
+    qrGif !== null && !!gifSupport && gifSupport !== "none";
   const gifArtState = useQrGifArt({
     enabled: qrGif !== null && qrGifEnabled && gifSupport !== "none",
     gif: qrGif,
@@ -145,14 +160,82 @@ export const QrStreamSharePanel = ({
     };
   }, [view, writer, gifArtState.art]);
 
-  const effectiveFps = quantizeFps(fps);
-  const estimate = writer
-    ? estimateTransferSeconds(writer.k, effectiveFps)
-    : null;
+  useEffect(
+    () => () => {
+      gifExportAbortRef.current?.abort();
+    },
+    []
+  );
 
-  const handleDownloadShareFile = () => {
-    if (!sharedBy) return;
-    downloadObjAsJson(buildShareEnvelope(payload, sharedBy), filename);
+  const effectiveFps = quantizeFps(fps);
+  const artRequested = qrGif !== null && qrGifEnabled;
+  const artPending =
+    artRequested &&
+    gifSupport !== "none" &&
+    gifArtState.status !== "ready" &&
+    gifArtState.status !== "error";
+  const canExportGif =
+    !!writer &&
+    !!sharedBy &&
+    !pending &&
+    !overBudget &&
+    !writerError &&
+    !artPending &&
+    !gifExporting;
+
+  const handleDownloadMemoryGif = async () => {
+    if (!writer || !sharedBy || !canExportGif) return;
+
+    gifExportAbortRef.current?.abort();
+    const controller = new AbortController();
+    gifExportAbortRef.current = controller;
+    setGifExporting(true);
+    setGifProgress(0);
+    setGifExportError(false);
+
+    try {
+      const { encodeQrStreamGif } = await import(
+        "@orozcoh/qr-stream/gif-export"
+      );
+      const art = qrGifEnabled ? gifArtState.art : null;
+      const result = await encodeQrStreamGif({
+        writer,
+        frames: Math.max(1, Math.ceil(writer.k * 1.25)),
+        fps: effectiveFps,
+        scale: 4,
+        signal: controller.signal,
+        onProgress: ({ frame, total }) => {
+          if (!total) return;
+          const percent = Math.min(99, Math.floor((frame / total) * 100));
+          setGifProgress((current) => Math.max(current, percent));
+        },
+        ...(art ? { art, artOptions } : {}),
+      });
+
+      if (controller.signal.aborted) return;
+
+      const blob = new Blob([new Uint8Array(result.bytes)], {
+        type: "image/gif",
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = buildMemoryGifFilename(payload, sharedAt);
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      console.error("qr-stream gif export:", error);
+      setGifExportError(true);
+    } finally {
+      if (gifExportAbortRef.current === controller) {
+        gifExportAbortRef.current = null;
+        setGifExporting(false);
+      }
+    }
   };
 
   return (
@@ -267,27 +350,52 @@ export const QrStreamSharePanel = ({
             />
           </div>
 
-          <span
-            role="status"
-            aria-live="polite"
-            style={{ fontSize: "12px", color: "#4a5568" }}
-          >
-            {pending
-              ? t("connect.preparing")
-              : overBudget
-              ? t("connect.tooLarge", { size: sizeKb })
-              : writerError
-              ? t("connect.unsupported")
-              : t("connect.streaming")}
-          </span>
-
-          {!overBudget && !writerError && estimate !== null && (
-            <span style={{ fontSize: "12px", color: "#4a5568" }}>
-              {t("connect.estimated", {
-                seconds: estimate,
-                size: sizeKb,
-              })}
+          {pending || overBudget || writerError ? (
+            <span
+              role={overBudget || writerError ? "alert" : "status"}
+              aria-live="polite"
+              style={{ fontSize: "12px", color: "#4a5568" }}
+            >
+              {pending
+                ? t("connect.preparing")
+                : overBudget
+                ? t("connect.tooLarge", { size: sizeKb })
+                : t("connect.unsupported")}
             </span>
+          ) : (
+            <QrStreamPasswordControl
+              passphrase={passphrase}
+              onPassphraseChange={setPassphrase}
+              leading={
+                showGifControls ? (
+                  <label
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "6px",
+                      fontSize: "13px",
+                      color: "#4a5568",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={qrGifEnabled}
+                      onChange={(event) =>
+                        dispatch(setQrGifEnabled(event.target.checked))
+                      }
+                      style={{
+                        width: "18px",
+                        height: "18px",
+                        accentColor: "#2b6cb0",
+                        cursor: "pointer",
+                      }}
+                    />
+                    {t("connect.enableGif")}
+                  </label>
+                ) : undefined
+              }
+            />
           )}
 
           <label
@@ -323,12 +431,9 @@ export const QrStreamSharePanel = ({
             />
           </label>
 
-          {qrGif && gifSupport && gifSupport !== "none" && (
+          {showGifControls && qrGifEnabled && (
             <QrGifArtControls
               enabled={qrGifEnabled}
-              onEnabledChange={(enabled) =>
-                dispatch(setQrGifEnabled(enabled))
-              }
               settings={artSettings}
               onSettingsChange={(partial) =>
                 dispatch(setQrArtSettings(partial))
@@ -337,22 +442,46 @@ export const QrStreamSharePanel = ({
             />
           )}
 
-          <button
-            type="button"
-            onClick={handleDownloadShareFile}
-            disabled={!sharedBy}
-            style={{
-              background: "none",
-              border: "none",
-              color: sharedBy ? "#2b6cb0" : "#a0aec0",
-              cursor: sharedBy ? "pointer" : "not-allowed",
-              fontSize: "12px",
-              textDecoration: "underline",
-              padding: 0,
-            }}
-          >
-            {t("connect.downloadShareFile")}
-          </button>
+          {!overBudget && !writerError && (
+            <>
+              <button
+                type="button"
+                onClick={handleDownloadMemoryGif}
+                disabled={!canExportGif}
+                aria-busy={gifExporting}
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: canExportGif ? "#2b6cb0" : "#a0aec0",
+                  cursor: canExportGif ? "pointer" : "not-allowed",
+                  fontSize: "12px",
+                  textDecoration: "underline",
+                  padding: 0,
+                }}
+              >
+                {t("connect.downloadMemoryGif")}
+              </button>
+
+              {gifExporting && (
+                <span
+                  role="status"
+                  aria-live="polite"
+                  style={{ fontSize: "11px", color: "#4a5568" }}
+                >
+                  {t("connect.gifExporting", { percent: gifProgress })}
+                </span>
+              )}
+
+              {gifExportError && (
+                <span
+                  role="alert"
+                  style={{ fontSize: "11px", color: "#c53030" }}
+                >
+                  {t("connect.gifExportError")}
+                </span>
+              )}
+            </>
+          )}
 
           <p
             style={{

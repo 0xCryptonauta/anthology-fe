@@ -27,3 +27,24 @@ export const computeCollectedFraction = (
 export const computeCollectedPercent = (
   progress: QrStreamReaderProgress
 ): number => Math.round(computeCollectedFraction(progress) * 100);
+
+export const QR_LOADING_MIN_SECONDS = 1;
+
+/**
+ * Delay the visual loading animation so a fast transfer cannot jump from 0 to
+ * 100 in a flash. Actual progress is never sped up; slow transfers are
+ * unchanged. `elapsedMs` is measured from the first collected block.
+ */
+export const computeDisplayedProgress = (
+  actual: number,
+  elapsedMs: number,
+  minSeconds = QR_LOADING_MIN_SECONDS
+): number => {
+  const clampedActual = Number.isFinite(actual)
+    ? Math.min(1, Math.max(0, actual))
+    : 0;
+  const elapsed = Number.isFinite(elapsedMs) ? Math.max(0, elapsedMs) : 0;
+  const durationMs = Math.max(0.001, minSeconds) * 1000;
+
+  return Math.min(clampedActual, elapsed / durationMs);
+};
