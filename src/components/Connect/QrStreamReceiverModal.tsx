@@ -1,7 +1,6 @@
 import {
   useCallback,
   useEffect,
-  useId,
   useMemo,
   useRef,
   useState,
@@ -128,7 +127,6 @@ const ScannerView = ({
   const [unlockPassword, setUnlockPassword] = useState("");
   const [unlocking, setUnlocking] = useState(false);
   const [unlockAttempted, setUnlockAttempted] = useState(false);
-  const unlockInputId = useId();
 
   const handleUnlock = async () => {
     if (!unlockPassword) return;
@@ -350,18 +348,16 @@ const ScannerView = ({
         >
           <span
             role="alert"
-            style={{ fontSize: "12px", color: "#b45309", fontWeight: 600 }}
+            style={{
+              fontSize: "12px",
+              color: "#b45309",
+              fontWeight: 600,
+              textAlign: "center",
+            }}
           >
             {t("connect.passwordRequired")}
           </span>
-          <label
-            htmlFor={unlockInputId}
-            style={{ fontSize: "12px", color: "#4a5568" }}
-          >
-            {t("connect.passwordLabel")}
-          </label>
           <input
-            id={unlockInputId}
             type="password"
             value={unlockPassword}
             onChange={(event) => {
@@ -369,6 +365,7 @@ const ScannerView = ({
               setUnlockAttempted(false);
             }}
             placeholder={t("connect.passwordInput")}
+            aria-label={t("connect.passwordLabel")}
             autoComplete="off"
             spellCheck={false}
             style={{
