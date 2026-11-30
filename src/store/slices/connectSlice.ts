@@ -6,6 +6,10 @@ import {
   resolveQrArtSettings,
   type QrArtSettings,
 } from "@src/utils/qrArt";
+import {
+  DEFAULT_QR_LOADING_ANIMATION,
+  type QrLoadingAnimation,
+} from "@src/utils/qrLoadingAnimations";
 import { MAX_NAMETAG_LENGTH } from "@src/utils/shareEnvelope";
 
 /** Redux keeps only the tiny metadata; the GIF Blob lives in IndexedDB. */
@@ -21,6 +25,8 @@ export interface ConnectState {
   qrGif: QrGifMeta | null;
   qrGifEnabled: boolean;
   qrArtSettings: QrArtSettings;
+  qrLoadingAnimation: QrLoadingAnimation;
+  qrLoadingAnimationEnabled: boolean;
 }
 
 const initialState: ConnectState = {
@@ -29,6 +35,8 @@ const initialState: ConnectState = {
   qrGif: null,
   qrGifEnabled: true,
   qrArtSettings: { ...QR_ART_DEFAULTS },
+  qrLoadingAnimation: DEFAULT_QR_LOADING_ANIMATION,
+  qrLoadingAnimationEnabled: true,
 };
 
 export const connectSlice = createSlice({
@@ -61,6 +69,18 @@ export const connectSlice = createSlice({
         ...action.payload,
       });
     },
+    setQrLoadingAnimation(
+      state,
+      action: PayloadAction<QrLoadingAnimation>
+    ) {
+      state.qrLoadingAnimation = action.payload;
+    },
+    setQrLoadingAnimationEnabled(
+      state,
+      action: PayloadAction<boolean>
+    ) {
+      state.qrLoadingAnimationEnabled = action.payload;
+    },
     resetConnectStore() {
       return {
         ...initialState,
@@ -77,6 +97,8 @@ export const {
   clearQrGifMeta,
   setQrGifEnabled,
   setQrArtSettings,
+  setQrLoadingAnimation,
+  setQrLoadingAnimationEnabled,
   resetConnectStore,
 } = connectSlice.actions;
 export default connectSlice.reducer;

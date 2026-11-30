@@ -146,7 +146,7 @@ category color.
   link.
 
 ### QR GIF art
-- The GIF is uploaded in **Settings → Profile**, stored as a Blob in
+- The GIF is uploaded in **Settings → QR**, stored as a Blob in
   **IndexedDB** (not Redux: redux-persist writes the whole store to
   localStorage, and a 5 MiB GIF would blow the quota). Only
   `{name, size, updatedAt}` lives in `connectSlice`.
@@ -165,6 +165,24 @@ category color.
   260px around a 250px canvas. On shorter viewports the card scrolls and
   expanding the controls advances that internal scroll so the controls stay
   visible.
+
+### QR loading animation
+- **Settings → QR** selects one of four GLSL effects: Mycelium, Ink bloom,
+  Scratch card, ASCII bloom. Default: **Ink bloom**.
+- The receiver scan modal overlays a decorative WebGL2 canvas on the camera
+  preview, driven by the collected 0–1 receiver progress. The raw `<video>` is
+  still the decoder input; the overlay never affects scanning.
+- The scanner has a persisted **Loading animation** checkbox (default on).
+  Turning it off exposes the raw camera. The overlay starts at 0% and the
+  selected animation name is shown beside the checkbox.
+- WebGL2 or shader failure is silent: the canvas stays transparent and the raw
+  camera remains visible. The canvas is `aria-hidden` and pointer-events-free.
+- ASCII bloom uses a fixed 56-column monochrome grid tuned for the ~300px
+  preview. Textures are generated once and cached; the renderer is capped at
+  30fps and 2× DPR. `prefers-reduced-motion` freezes time-based wobble while
+  keeping the progress reveal.
+- The spike's per-effect sliders (Threads, ASCII size) are not part of the app;
+  the app uses tuned defaults.
 
 ### Reading panels (/about, /privacy)
 - Shared `readingPanelStyle` (`src/styles/readingPanelStyles.ts`): solid white
