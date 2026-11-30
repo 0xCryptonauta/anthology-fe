@@ -115,13 +115,15 @@ void main() {
 
   float aspect = u_resolution.x / max(u_resolution.y, 1.0);
   p.x *= aspect;
+  float maxDist = length(vec2(0.5 * aspect, 0.5));
 
   vec2 q = p * 2.4;
   float n = fbm(q + fbm(q * 1.8 + u_time * 0.03));
 
-  float radius = u_progress * 1.15;
-  float edge = radius + (n - 0.5) * 0.24;
-  float dist = length(p);
+  float radius = u_progress * 1.02;
+  float noiseAmp = 0.24 * (1.0 - smoothstep(0.82, 1.0, u_progress));
+  float edge = radius + (n - 0.5) * noiseAmp;
+  float dist = length(p) / maxDist;
   float coverage = 1.0 - smoothstep(edge - 0.02, edge + 0.02, dist);
   float inkEdge = exp(-abs(dist - edge) * 16.0);
 
@@ -131,7 +133,7 @@ void main() {
   base = mix(base, vec3(0.02, 0.10, 0.11), inkEdge * 0.65);
   base += vec3(0.15, 0.90, 0.70) * inkEdge * 0.28;
 
-  float rings = 0.5 + 0.5 * sin(length(p) * 26.0 - u_time * 1.2);
+  float rings = 0.5 + 0.5 * sin(dist * 26.0 - u_time * 1.2);
   base += vec3(0.02, 0.12, 0.10) * rings * coverage * 0.18;
   base = mix(base, cam, smoothstep(0.90, 1.0, u_progress) * 0.60);
 
@@ -171,8 +173,9 @@ void main() {
   vec2 atlasUv = vec2((glyph + local.x) / 10.0, local.y);
   float glyphMask = texture(u_ascii, atlasUv).r;
 
-  vec3 asciiMono = vec3(lum * 0.16 + 0.86 * glyphMask);
-  asciiMono = mix(asciiMono, vec3(0.0), 0.08);
+  vec3 asciiColor = clamp(cellColor * 1.35 + 0.04, 0.0, 1.0);
+  vec3 asciiFrame = asciiColor * (lum * 0.16 + 0.84 * glyphMask);
+  asciiFrame = mix(asciiFrame, vec3(0.0), 0.08);
 
   float aspect = u_resolution.x / max(u_resolution.y, 1.0);
   vec2 p = v_uv - 0.5;
@@ -191,8 +194,9 @@ void main() {
   rim *= smoothstep(0.0, 0.02, u_progress);
   rim *= 1.0 - smoothstep(0.98, 1.0, u_progress);
 
-  vec3 base = mix(cam, asciiMono, coverage);
-  base += vec3(0.85) * rim * 0.16;
+  vec3 base = mix(cam, asciiFrame, coverage);
+  vec3 rimColor = clamp(cellColor * 1.5 + 0.12, 0.0, 1.0);
+  base += rimColor * rim * 0.18;
 
   outColor = vec4(base, 1.0);
 }

@@ -172,8 +172,10 @@ category color.
 - The receiver scan modal overlays a decorative WebGL2 canvas on the camera
   preview, driven by the collected 0–1 receiver progress. The raw `<video>` is
   still the decoder input; the overlay never affects scanning.
-- The overlay canvas is **20% transparent** (80% opacity) so the camera stays
+- The overlay canvas is **15% transparent** (85% opacity) so the camera stays
   faintly visible through dark coatings for aiming.
+- Ink bloom normalises its radius to the frame's farthest corner, so the frame
+  is fully covered at 100% rather than at ~80%.
 - Scratch card reveals diagonally from the top-left. Random scratch uses fully
   random stroke directions and a random reveal order, so scratches appear all
   over the frame.
@@ -182,10 +184,11 @@ category color.
   selected animation name is shown beside the checkbox.
 - WebGL2 or shader failure is silent: the canvas stays transparent and the raw
   camera remains visible. The canvas is `aria-hidden` and pointer-events-free.
-- ASCII bloom uses a fixed 56-column monochrome grid tuned for the ~300px
-  preview. Textures are generated once and cached; the renderer is capped at
-  30fps and 2× DPR. `prefers-reduced-motion` freezes time-based wobble while
-  keeping the progress reveal.
+- ASCII bloom uses a fixed 56-column grid; glyphs and the dim cell background
+  take the local camera colour, keeping the effect colour-matched and digital.
+  Textures are generated once and cached; the renderer is capped at 30fps and
+  2× DPR. `prefers-reduced-motion` freezes time-based wobble while keeping the
+  progress reveal.
 - The spike's per-effect sliders (Threads, ASCII size) are not part of the app;
   the app uses tuned defaults.
 
