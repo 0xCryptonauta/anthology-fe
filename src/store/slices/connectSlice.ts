@@ -22,6 +22,7 @@ export interface QrGifMeta {
 export interface ConnectState {
   deviceId: LocalId | null;
   nametag: string;
+  qrStreamPassphrase: string;
   qrGif: QrGifMeta | null;
   qrGifEnabled: boolean;
   qrArtSettings: QrArtSettings;
@@ -33,6 +34,7 @@ export interface ConnectState {
 const initialState: ConnectState = {
   deviceId: null,
   nametag: "",
+  qrStreamPassphrase: "",
   qrGif: null,
   qrGifEnabled: true,
   qrArtSettings: { ...QR_ART_DEFAULTS },
@@ -55,6 +57,9 @@ export const connectSlice = createSlice({
     },
     setNametag(state, action: PayloadAction<string>) {
       state.nametag = action.payload.trim().slice(0, MAX_NAMETAG_LENGTH);
+    },
+    setQrStreamPassphrase(state, action: PayloadAction<string>) {
+      state.qrStreamPassphrase = action.payload.trim();
     },
     setQrGifMeta(state, action: PayloadAction<QrGifMeta>) {
       state.qrGif = action.payload;
@@ -101,6 +106,7 @@ export const connectSlice = createSlice({
 export const {
   ensureDeviceId,
   setNametag,
+  setQrStreamPassphrase,
   setQrGifMeta,
   clearQrGifMeta,
   setQrGifEnabled,

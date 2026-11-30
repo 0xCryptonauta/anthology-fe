@@ -10,6 +10,7 @@ import {
   ensureDeviceId,
   setQrArtSettings,
   setQrGifEnabled,
+  setQrStreamPassphrase,
 } from "@src/store/slices/connectSlice";
 import { useGifArtSupport, useQrGifArt } from "@src/hooks/useQrGifArt";
 import {
@@ -21,6 +22,11 @@ import { QrStreamPasswordControl } from "./QrStreamPasswordControl";
 import { buildShareEnvelope } from "@src/utils/shareEnvelope";
 import type { LoadedJson } from "@src/utils/validateJsonContentType";
 import { buildFrameText, buildMemoryGifFilename } from "@src/utils/qrStreamShare";
+import { serializeGifArt } from "@src/utils/qrGifArtSerialization";
+import type {
+  QrGifExportJob,
+  QrGifWorkerResponse,
+} from "@src/utils/qrGifExportJob";
 import { useTranslation } from "@src/i18n/useTranslation";
 import { NametagForm } from "@src/components/Layout/NametagForm";
 
@@ -51,6 +57,9 @@ export const QrStreamSharePanel = ({
     (state) => state.connect.qrGifEnabled !== false
   );
   const rawArtSettings = useAppSelector((state) => state.connect.qrArtSettings);
+  const passphrase = useAppSelector(
+    (state) => state.connect.qrStreamPassphrase ?? ""
+  );
   const artSettings = useMemo(
     () => resolveQrArtSettings(rawArtSettings),
     [rawArtSettings]
@@ -58,14 +67,13 @@ export const QrStreamSharePanel = ({
 
   const [view, setView] = useState<"share" | "nametag">("share");
   const [fps, setFps] = useState(DEFAULT_STREAM_FPS);
-  const [passphrase, setPassphrase] = useState("");
   const [sharedAt] = useState(() => Date.now());
   const [gifExporting, setGifExporting] = useState(false);
   const [gifProgress, setGifProgress] = useState(0);
   const [gifExportError, setGifExportError] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const liveControllerRef = useRef<RenderController | null>(null);
-  const gifExportAbortRef = useRef<AbortController | null>(null);
+  const gifWorkerRef = useRef<Worker | null>(null);
   const fpsRef = useRef(fps);
 
   useEffect(() => {
@@ -162,7 +170,7 @@ export const QrStreamSharePanel = ({
 
   useEffect(
     () => () => {
-      gifExportAbortRef.current?.abort();
+      gifWorkerRef.current?.terminate();
     },
     []
   );
@@ -183,58 +191,102 @@ export const QrStreamSharePanel = ({
     !artPending &&
     !gifExporting;
 
-  const handleDownloadMemoryGif = async () => {
-    if (!writer || !sharedBy || !canExportGif) return;
+  const handleDownloadMemoryGif = () => {
+    if (!writer || !sharedBy || !bytes || !frameText || !canExportGif) return;
 
-    gifExportAbortRef.current?.abort();
-    const controller = new AbortController();
-    gifExportAbortRef.current = controller;
+    gifWorkerRef.current?.terminate();
     setGifExporting(true);
     setGifProgress(0);
     setGifExportError(false);
 
+    let worker: Worker;
     try {
-      const { encodeQrStreamGif } = await import(
-        "@orozcoh/qr-stream/gif-export"
+      worker = new Worker(
+        new URL("../../workers/qrGifExport.worker.ts", import.meta.url),
+        { type: "module" }
       );
-      const art = qrGifEnabled ? gifArtState.art : null;
-      const result = await encodeQrStreamGif({
-        writer,
-        frames: Math.max(1, Math.ceil(writer.k * 1.25)),
+    } catch (error) {
+      console.error("qr-stream gif worker:", error);
+      setGifExportError(true);
+      setGifExporting(false);
+      return;
+    }
+
+    gifWorkerRef.current = worker;
+
+    const finish = () => {
+      worker.terminate();
+      if (gifWorkerRef.current === worker) gifWorkerRef.current = null;
+      setGifExporting(false);
+    };
+
+    worker.onmessage = (event: MessageEvent<QrGifWorkerResponse>) => {
+      const message = event.data;
+
+      if (message.type === "progress") {
+        const { frame, total } = message.progress;
+        if (!total) return;
+        const percent = Math.min(99, Math.floor((frame / total) * 100));
+        setGifProgress((current) => Math.max(current, percent));
+        return;
+      }
+
+      if (message.type === "done") {
+        const blob = new Blob([new Uint8Array(message.bytes)], {
+          type: "image/gif",
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = buildMemoryGifFilename(payload, sharedAt);
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        finish();
+        return;
+      }
+
+      if (message.type === "error") {
+        console.error("qr-stream gif export:", message.message);
+        setGifExportError(true);
+        finish();
+        return;
+      }
+
+      if (message.type === "cancelled") finish();
+    };
+
+    worker.onerror = (event) => {
+      event.preventDefault();
+      console.error("qr-stream gif worker:", event.message);
+      setGifExportError(true);
+      finish();
+    };
+
+    try {
+      const art =
+        qrGifEnabled && gifArtState.art
+          ? serializeGifArt(gifArtState.art)
+          : undefined;
+      const job: QrGifExportJob = {
+        data: bytes,
+        filename,
+        preset: "balanced",
+        passphrase: passphrase || undefined,
+        frameText,
         fps: effectiveFps,
         scale: 4,
-        signal: controller.signal,
-        onProgress: ({ frame, total }) => {
-          if (!total) return;
-          const percent = Math.min(99, Math.floor((frame / total) * 100));
-          setGifProgress((current) => Math.max(current, percent));
-        },
+        limits: { maxInputBytes: SHARE_INPUT_LIMIT },
         ...(art ? { art, artOptions } : {}),
-      });
+      };
 
-      if (controller.signal.aborted) return;
-
-      const blob = new Blob([new Uint8Array(result.bytes)], {
-        type: "image/gif",
-      });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = buildMemoryGifFilename(payload, sharedAt);
-      link.style.display = "none";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      worker.postMessage({ type: "start", job });
     } catch (error) {
-      if (controller.signal.aborted) return;
-      console.error("qr-stream gif export:", error);
+      console.error("qr-stream gif worker:", error);
       setGifExportError(true);
-    } finally {
-      if (gifExportAbortRef.current === controller) {
-        gifExportAbortRef.current = null;
-        setGifExporting(false);
-      }
+      finish();
     }
   };
 
@@ -365,7 +417,9 @@ export const QrStreamSharePanel = ({
           ) : (
             <QrStreamPasswordControl
               passphrase={passphrase}
-              onPassphraseChange={setPassphrase}
+              onPassphraseChange={(value) =>
+                dispatch(setQrStreamPassphrase(value))
+              }
               leading={
                 showGifControls ? (
                   <label
