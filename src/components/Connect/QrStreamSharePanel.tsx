@@ -27,6 +27,10 @@ import type {
   QrGifExportJob,
   QrGifWorkerResponse,
 } from "@src/utils/qrGifExportJob";
+import {
+  classifyQrGifExportError,
+  type QrGifExportErrorKind,
+} from "@src/utils/qrGifExportError";
 import { useTranslation } from "@src/i18n/useTranslation";
 import { NametagForm } from "@src/components/Layout/NametagForm";
 
@@ -42,6 +46,13 @@ const DEFAULT_STREAM_FPS = 10;
 // Keep the 0.2 transfer budget while piloting 1.0. The wire cap is still 1 MiB
 // compressed, and this panel has no separate compressed-size estimate.
 const SHARE_INPUT_LIMIT = 1024 * 1024;
+
+const GIF_ERROR_KEYS = {
+  "too-large": "connect.gifErrorTooLarge",
+  art: "connect.gifErrorArt",
+  unsupported: "connect.gifErrorUnsupported",
+  generic: "connect.gifExportError",
+} as const;
 
 export const QrStreamSharePanel = ({
   payload,
@@ -70,7 +81,8 @@ export const QrStreamSharePanel = ({
   const [sharedAt] = useState(() => Date.now());
   const [gifExporting, setGifExporting] = useState(false);
   const [gifProgress, setGifProgress] = useState(0);
-  const [gifExportError, setGifExportError] = useState(false);
+  const [gifExportError, setGifExportError] =
+    useState<QrGifExportErrorKind | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const liveControllerRef = useRef<RenderController | null>(null);
   const gifWorkerRef = useRef<Worker | null>(null);
@@ -191,13 +203,21 @@ export const QrStreamSharePanel = ({
     !artPending &&
     !gifExporting;
 
+  const handleCancelGif = () => {
+    gifWorkerRef.current?.terminate();
+    gifWorkerRef.current = null;
+    setGifExporting(false);
+    setGifProgress(0);
+    setGifExportError(null);
+  };
+
   const handleDownloadMemoryGif = () => {
     if (!writer || !sharedBy || !bytes || !frameText || !canExportGif) return;
 
     gifWorkerRef.current?.terminate();
     setGifExporting(true);
     setGifProgress(0);
-    setGifExportError(false);
+    setGifExportError(null);
 
     let worker: Worker;
     try {
@@ -207,7 +227,7 @@ export const QrStreamSharePanel = ({
       );
     } catch (error) {
       console.error("qr-stream gif worker:", error);
-      setGifExportError(true);
+      setGifExportError("generic");
       setGifExporting(false);
       return;
     }
@@ -221,6 +241,10 @@ export const QrStreamSharePanel = ({
     };
 
     worker.onmessage = (event: MessageEvent<QrGifWorkerResponse>) => {
+      // Ignore anything already queued when the export was cancelled, finished,
+      // or replaced by a newer worker.
+      if (gifWorkerRef.current !== worker) return;
+
       const message = event.data;
 
       if (message.type === "progress") {
@@ -250,7 +274,13 @@ export const QrStreamSharePanel = ({
 
       if (message.type === "error") {
         console.error("qr-stream gif export:", message.message);
-        setGifExportError(true);
+        setGifExportError(
+          classifyQrGifExportError({
+            code: message.code,
+            message: message.message,
+            details: message.details,
+          })
+        );
         finish();
         return;
       }
@@ -260,8 +290,16 @@ export const QrStreamSharePanel = ({
 
     worker.onerror = (event) => {
       event.preventDefault();
+      if (gifWorkerRef.current !== worker) return;
       console.error("qr-stream gif worker:", event.message);
-      setGifExportError(true);
+      setGifExportError("generic");
+      finish();
+    };
+
+    worker.onmessageerror = () => {
+      if (gifWorkerRef.current !== worker) return;
+      console.error("qr-stream gif worker: message could not be deserialized");
+      setGifExportError("generic");
       finish();
     };
 
@@ -285,7 +323,7 @@ export const QrStreamSharePanel = ({
       worker.postMessage({ type: "start", job });
     } catch (error) {
       console.error("qr-stream gif worker:", error);
-      setGifExportError(true);
+      setGifExportError("generic");
       finish();
     }
   };
@@ -361,13 +399,19 @@ export const QrStreamSharePanel = ({
           <button
             type="button"
             onClick={() => setView("nametag")}
+            disabled={gifExporting}
             style={{
               background: "none",
               border: "none",
               padding: 0,
-              cursor: "pointer",
+              cursor: gifExporting ? "not-allowed" : "pointer",
+              opacity: gifExporting ? 0.6 : 1,
               fontSize: "13px",
-              color: hasNametag ? "#4a5568" : "#c53030",
+              color: gifExporting
+                ? "#a0aec0"
+                : hasNametag
+                ? "#4a5568"
+                : "#c53030",
               textDecoration: "underline",
             }}
           >
@@ -420,6 +464,7 @@ export const QrStreamSharePanel = ({
               onPassphraseChange={(value) =>
                 dispatch(setQrStreamPassphrase(value))
               }
+              disabled={gifExporting}
               leading={
                 showGifControls ? (
                   <label
@@ -429,7 +474,8 @@ export const QrStreamSharePanel = ({
                       gap: "6px",
                       fontSize: "13px",
                       color: "#4a5568",
-                      cursor: "pointer",
+                      cursor: gifExporting ? "not-allowed" : "pointer",
+                      opacity: gifExporting ? 0.6 : 1,
                     }}
                   >
                     <input
@@ -438,11 +484,12 @@ export const QrStreamSharePanel = ({
                       onChange={(event) =>
                         dispatch(setQrGifEnabled(event.target.checked))
                       }
+                      disabled={gifExporting}
                       style={{
                         width: "18px",
                         height: "18px",
                         accentColor: "#2b6cb0",
-                        cursor: "pointer",
+                        cursor: gifExporting ? "not-allowed" : "pointer",
                       }}
                     />
                     {t("connect.enableGif")}
@@ -472,13 +519,15 @@ export const QrStreamSharePanel = ({
               step={1}
               value={fps}
               onChange={(event) => setFps(Number(event.target.value))}
-              disabled={!writer || !!writerError || overBudget}
+              disabled={
+                !writer || !!writerError || overBudget || gifExporting
+              }
               aria-label={t("connect.streamSpeed")}
               style={{
                 width: "100%",
                 accentColor: "#2b6cb0",
                 cursor:
-                  !writer || writerError || overBudget
+                  !writer || writerError || overBudget || gifExporting
                     ? "not-allowed"
                     : "pointer",
               }}
@@ -493,6 +542,7 @@ export const QrStreamSharePanel = ({
                 dispatch(setQrArtSettings(partial))
               }
               artState={gifArtState}
+              disabled={gifExporting}
             />
           )}
 
@@ -517,13 +567,47 @@ export const QrStreamSharePanel = ({
               </button>
 
               {gifExporting && (
-                <span
-                  role="status"
-                  aria-live="polite"
-                  style={{ fontSize: "11px", color: "#4a5568" }}
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: "4px",
+                  }}
                 >
-                  {t("connect.gifExporting", { percent: gifProgress })}
-                </span>
+                  <span
+                    role="status"
+                    aria-live="polite"
+                    style={{ fontSize: "11px", color: "#4a5568" }}
+                  >
+                    {t("connect.gifExporting", { percent: gifProgress })}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleCancelGif}
+                    style={{
+                      background: "none",
+                      border: "none",
+                      padding: 0,
+                      minHeight: "32px",
+                      color: "#2b6cb0",
+                      cursor: "pointer",
+                      fontSize: "11px",
+                      textDecoration: "underline",
+                    }}
+                  >
+                    {t("connect.cancelGif")}
+                  </button>
+                  <span
+                    style={{
+                      fontSize: "11px",
+                      color: "#718096",
+                      textAlign: "center",
+                    }}
+                  >
+                    {t("connect.gifSettingsLocked")}
+                  </span>
+                </div>
               )}
 
               {gifExportError && (
@@ -531,7 +615,7 @@ export const QrStreamSharePanel = ({
                   role="alert"
                   style={{ fontSize: "11px", color: "#c53030" }}
                 >
-                  {t("connect.gifExportError")}
+                  {t(GIF_ERROR_KEYS[gifExportError])}
                 </span>
               )}
             </>

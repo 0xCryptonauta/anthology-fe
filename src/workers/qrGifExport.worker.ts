@@ -1,3 +1,4 @@
+import { isQrStreamError } from "@orozcoh/qr-stream";
 import {
   runQrGifExport,
   type QrGifWorkerRequest,
@@ -50,6 +51,12 @@ scope.onmessage = (event) => {
 
       scope.postMessage({
         type: "error",
+        ...(isQrStreamError(error)
+          ? {
+              code: error.code,
+              details: error.details,
+            }
+          : {}),
         message: error instanceof Error ? error.message : String(error),
       });
     })

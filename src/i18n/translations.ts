@@ -742,6 +742,14 @@ export const en = {
   "connect.downloadMemoryGif": "Download memory GIF",
   "connect.gifExporting": "Encoding GIF… {percent}%",
   "connect.gifExportError": "Could not create the GIF. Try again.",
+  "connect.cancelGif": "Cancel GIF",
+  "connect.gifSettingsLocked":
+    "Settings are locked while the GIF is encoding.",
+  "connect.gifErrorTooLarge":
+    "This GIF would be too large. Try a smaller share, lower stream speed, or disable GIF art.",
+  "connect.gifErrorArt":
+    "The GIF art could not be used. Try disabling GIF art.",
+  "connect.gifErrorUnsupported": "This browser cannot create the GIF.",
   "connect.qrAria": "Animated QR code containing this anthology share",
   "connect.streamHint":
     "Point the other device's camera at this code. Keep this screen open.",
@@ -1562,6 +1570,14 @@ export const es: Record<TranslationKey, string> = {
   "connect.downloadMemoryGif": "Descargar memoria en GIF",
   "connect.gifExporting": "Codificando GIF… {percent}%",
   "connect.gifExportError": "No se pudo crear el GIF. Inténtalo de nuevo.",
+  "connect.cancelGif": "Cancelar GIF",
+  "connect.gifSettingsLocked":
+    "Los ajustes están bloqueados mientras se codifica el GIF.",
+  "connect.gifErrorTooLarge":
+    "Este GIF sería demasiado grande. Prueba con una compartición más pequeña, baja la velocidad o desactiva el arte GIF.",
+  "connect.gifErrorArt":
+    "No se pudo usar el arte GIF. Prueba a desactivarlo.",
+  "connect.gifErrorUnsupported": "Este navegador no puede crear el GIF.",
   "connect.qrAria": "Código QR animado que contiene esta antología compartida",
   "connect.streamHint":
     "Apunta la cámara del otro dispositivo a este código. Mantén esta pantalla abierta.",

@@ -22,11 +22,14 @@ export const QrGifArtControls = ({
   settings,
   onSettingsChange,
   artState,
+  disabled = false,
 }: {
   enabled: boolean;
   settings: QrArtSettings;
   onSettingsChange: (partial: Partial<QrArtSettings>) => void;
   artState: QrGifArtState;
+  /** Freeze the art settings while a GIF export is using the snapshot. */
+  disabled?: boolean;
 }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -153,11 +156,12 @@ export const QrGifArtControls = ({
                 onChange={(event) =>
                   onSettingsChange({ clamp: Number(event.target.value) })
                 }
+                disabled={disabled}
                 aria-describedby={describedBy}
                 style={{
                   width: "100%",
                   accentColor: "#2b6cb0",
-                  cursor: "pointer",
+                  cursor: disabled ? "not-allowed" : "pointer",
                 }}
               />
               <span id={hintId} style={{ fontSize: "11px", color: "#718096" }}>
@@ -178,18 +182,29 @@ export const QrGifArtControls = ({
               )}
             </div>
 
-            <label style={checkboxRow}>
+            <label
+              style={{
+                ...checkboxRow,
+                cursor: disabled ? "not-allowed" : "pointer",
+              }}
+            >
               <input
                 type="checkbox"
                 checked={settings.duotone}
                 onChange={(event) =>
                   onSettingsChange({ duotone: event.target.checked })
                 }
+                disabled={disabled}
               />
               {t("connect.gifDuotone")}
             </label>
 
-            <label style={checkboxRow}>
+            <label
+              style={{
+                ...checkboxRow,
+                cursor: disabled ? "not-allowed" : "pointer",
+              }}
+            >
               <input
                 type="checkbox"
                 checked={settings.keepFunctionPatternsBlack}
@@ -198,6 +213,7 @@ export const QrGifArtControls = ({
                     keepFunctionPatternsBlack: event.target.checked,
                   })
                 }
+                disabled={disabled}
               />
               {t("connect.gifKeepPatterns")}
             </label>
