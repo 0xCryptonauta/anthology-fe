@@ -24,6 +24,7 @@ const makeArt = (): GifArt => {
     durationMs: 200,
     truncated: false,
     animated: true,
+    frameDurationsMs: frames.map((frame) => frame.durationMs),
     frameIndexAt: () => 0,
     frameAt: (index) => frames[index],
   };
@@ -43,15 +44,14 @@ describe("serializeGifArt", () => {
     expect(serialized.frames[1].data[0]).toBe(20);
   });
 
-  test("defaults missing frame durations to 20ms", () => {
-    const art = makeArt();
+  test("defaults invalid frame durations to 20ms", () => {
     const serialized = serializeGifArt({
-      ...art,
-      frameAt: (index) => ({ data: art.frameAt(index).data }),
+      ...makeArt(),
+      frameDurationsMs: [100, 0, Number.NaN],
     });
 
     expect(serialized.frames.map((frame) => frame.durationMs)).toEqual([
-      20, 20, 20,
+      100, 20, 20,
     ]);
   });
 });
