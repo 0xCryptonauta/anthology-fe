@@ -22,13 +22,12 @@ export const serializeGifArt = (art: GifArt): SerializedGifArt => {
   const frames: SerializedArtFrame[] = [];
 
   for (let index = 0; index < art.frameCount; index += 1) {
-    const frame = art.frameAt(index) as ArtFrame & { durationMs?: number };
-    const duration = frame.durationMs;
+    const durationMs = art.frameDurationsMs[index];
     frames.push({
-      data: frame.data,
+      data: art.frameAt(index).data,
       durationMs:
-        Number.isFinite(duration) && (duration ?? 0) > 0
-          ? (duration as number)
+        Number.isFinite(durationMs) && durationMs > 0
+          ? durationMs
           : FALLBACK_FRAME_DURATION_MS,
     });
   }
