@@ -29,11 +29,14 @@ export const QrStreamPasswordControl = ({
   passphrase,
   onPassphraseChange,
   leading,
+  disabled = false,
 }: {
   passphrase: string;
   onPassphraseChange: (value: string) => void;
   /** Optional control shown to the left of the Add Password action. */
   leading?: ReactNode;
+  /** Freeze the value while a GIF export is using the current snapshot. */
+  disabled?: boolean;
 }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -100,6 +103,7 @@ export const QrStreamPasswordControl = ({
             type="password"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
+            disabled={disabled}
             placeholder={t("connect.passwordPlaceholder")}
             aria-label={t("connect.passwordLabel")}
             autoComplete="off"
@@ -110,10 +114,11 @@ export const QrStreamPasswordControl = ({
               padding: "8px 10px",
               borderRadius: "8px",
               border: "1px solid #cbd5e1",
-              backgroundColor: "#ffffff",
+              backgroundColor: disabled ? "#f7fafc" : "#ffffff",
               color: "#1a1a1a",
               fontSize: "14px",
               boxSizing: "border-box",
+              cursor: disabled ? "not-allowed" : "text",
             }}
           />
           <div
@@ -124,18 +129,30 @@ export const QrStreamPasswordControl = ({
               gap: "8px",
             }}
           >
-            <button type="button" onClick={apply} style={actionButtonStyle}>
+            <button
+              type="button"
+              onClick={apply}
+              disabled={disabled}
+              style={{
+                ...actionButtonStyle,
+                cursor: disabled ? "not-allowed" : "pointer",
+                opacity: disabled ? 0.6 : 1,
+              }}
+            >
               {t("connect.passwordApply")}
             </button>
             {passphrase && (
               <button
                 type="button"
                 onClick={remove}
+                disabled={disabled}
                 style={{
                   ...actionButtonStyle,
                   backgroundColor: "#fef2f2",
                   border: "1px solid #fecaca",
                   color: "#b91c1c",
+                  cursor: disabled ? "not-allowed" : "pointer",
+                  opacity: disabled ? 0.6 : 1,
                 }}
               >
                 {t("common.remove")}

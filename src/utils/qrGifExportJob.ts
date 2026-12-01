@@ -45,7 +45,12 @@ export type QrGifWorkerResponse =
   | { type: "progress"; progress: QrGifExportProgress }
   | { type: "done"; bytes: Uint8Array }
   | { type: "cancelled" }
-  | { type: "error"; message: string };
+  | {
+      type: "error";
+      code?: string;
+      message: string;
+      details?: unknown;
+    };
 
 export const runQrGifExport = async (
   job: QrGifExportJob,
