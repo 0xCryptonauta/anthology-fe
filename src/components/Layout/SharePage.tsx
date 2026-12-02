@@ -113,7 +113,6 @@ export const SharePage = () => {
     >
       <ContractSelector
         setSelectedContract={setSelectedContract}
-        showUserSelect={false}
       />
 
       <button

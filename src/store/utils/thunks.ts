@@ -21,18 +21,3 @@ export const syncUserContractsToStore = createAsyncThunk(
     return { userContracts, titles };
   }
 );
-
-export const syncUsersContractsToStore = createAsyncThunk(
-  "usersContracts/syncUserContractsToStore",
-  async (users: Address[], { dispatch }) => {
-    const userDB = await readFactory("getUsersContractsWithTitles", [users]);
-    if (userDB === undefined) {
-      throw new Error("Factory contracts request failed");
-    }
-
-    const { userContracts, titles } = transformFactoryContracts(userDB, users);
-    dispatch(updateContractTitles(titles));
-    dispatch(updateUserContracts(userContracts));
-    return { userContracts, titles };
-  }
-);

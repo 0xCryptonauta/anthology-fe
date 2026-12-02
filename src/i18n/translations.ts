@@ -404,6 +404,9 @@ export const en = {
   "discover.loadFailed": "Could not load anthologies.",
   "discover.loadFailedDesc": "Check your connection and try again.",
   "discover.notWhitelisted": "Your address is not whitelisted",
+  "discover.userDiscoveryUnavailable": "User discovery isn't available",
+  "discover.userDiscoveryUnavailableDesc":
+    "Scan or paste an anthology contract address instead.",
   "discover.ownUser": "That's your own account",
   "discover.ownUserDesc":
     "Your public anthologies live in Public Memory. Discover is for other people's memories.",
@@ -412,7 +415,7 @@ export const en = {
 
   /* -------------------------------- Discover -------------------------------- */
   "discover.title": "Discover",
-  "discover.addrPlaceholder": "Anthology/User Addr",
+  "discover.addrPlaceholder": "Anthology address",
   "discover.invalidQr": "Invalid QR Code",
   "discover.invalidQrDesc": "Please scan a valid QR Code.",
   "discover.invalidUser": "Invalid User Address",
@@ -1231,6 +1234,9 @@ export const es: Record<TranslationKey, string> = {
   "discover.loadFailed": "No se pudieron cargar las antologías.",
   "discover.loadFailedDesc": "Revisa tu conexión e inténtalo de nuevo.",
   "discover.notWhitelisted": "Tu dirección no está en la lista blanca",
+  "discover.userDiscoveryUnavailable": "Descubrir usuarios no está disponible",
+  "discover.userDiscoveryUnavailableDesc":
+    "Escanea o pega la dirección de contrato de una antología.",
   "discover.ownUser": "Esa es tu propia cuenta",
   "discover.ownUserDesc":
     "Tus antologías públicas están en Memoria pública. Explorar es para las memorias de otras personas.",
@@ -1239,7 +1245,7 @@ export const es: Record<TranslationKey, string> = {
 
   /* -------------------------------- Discover -------------------------------- */
   "discover.title": "Explorar",
-  "discover.addrPlaceholder": "Dirección de antología/usuario",
+  "discover.addrPlaceholder": "Dirección de antología",
   "discover.invalidQr": "Código QR no válido",
   "discover.invalidQrDesc": "Escanea un código QR válido.",
   "discover.invalidUser": "Dirección de usuario no válida",

@@ -54,17 +54,20 @@ const isFresh = (timestamp: number) =>
 export const readAnthology = async <T = unknown>(
   contractAddr: `0x${string}`,
   functionName: readFunctions,
-  args?: unknown[]
+  args?: unknown[],
+  options?: { noCache?: boolean }
 ): Promise<T | undefined> => {
   const key = getCacheAnthologyKey(contractAddr, functionName, args || []);
 
-  const cached = localStorage.getItem(key);
+  if (!options?.noCache) {
+    const cached = localStorage.getItem(key);
 
-  if (cached) {
-    const { time, result } = JSON.parse(cached);
-    if (isFresh(time)) {
-      console.info(`[readAnthogy] Using cached result for ${functionName}`);
-      return result as T;
+    if (cached) {
+      const { time, result } = JSON.parse(cached);
+      if (isFresh(time)) {
+        console.info(`[readAnthogy] Using cached result for ${functionName}`);
+        return result as T;
+      }
     }
   }
   try {

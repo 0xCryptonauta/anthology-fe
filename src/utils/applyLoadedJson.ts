@@ -9,11 +9,8 @@ import {
   updateLocalContractTitles,
   updateLocalUserContracts,
 } from "@src/store/slices/localAnthologySlice";
-import {
-  updateContractTitles,
-  updateUserContracts,
-  updateUsers,
-} from "@src/store/slices/factorySlice";
+import { addDiscoveredMemory } from "@src/store/slices/discoveredMemoriesSlice";
+import { discoveriesToMemories } from "@src/utils/discover";
 import type {
   Address,
   AnthologyType,
@@ -123,19 +120,12 @@ export const addDiscoveriesToMemory = (
   dispatch: AppDispatch,
   data: LoadedJson
 ): void => {
-  dispatch(updateUsers((data.discoveries?.users || []) as Address[]));
+  const discoveries = data.discoveries;
+  if (!discoveries) return;
 
-  dispatch(
-    updateUserContracts(
-      (data.discoveries?.userContracts || {}) as UserContractsType
-    )
-  );
-
-  dispatch(
-    updateContractTitles(
-      (data.discoveries?.contractsTitles || {}) as ContractTitlesType
-    )
-  );
+  for (const memory of discoveriesToMemories(discoveries)) {
+    dispatch(addDiscoveredMemory(memory));
+  }
 };
 
 export const addMemoryToMemory = (

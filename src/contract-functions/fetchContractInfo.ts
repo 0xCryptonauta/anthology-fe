@@ -1,5 +1,6 @@
 import { readAnthology } from "@src/contract-functions/anthologyFunctions";
 import { readFactory } from "@src/contract-functions/factoryFunctions";
+import type { Address } from "@src/types/common";
 
 export const fetchFactoryInfo = async () => {
   const contractInfo = (await readFactory("getContractInfo")) as
@@ -34,7 +35,7 @@ function hexToString(hex: string) {
 }
 
 interface AnthologyInfoProps {
-  owner: string;
+  owner: Address;
   title: string;
   skin: string;
   totalCreatedMemoirs: bigint;
@@ -51,10 +52,15 @@ interface AnthologyInfoProps {
   whitelistCP: number;
 }
 
-export const fetchAnthologyInfo = async (contractAddr: `0x${string}`) => {
+export const fetchAnthologyInfo = async (
+  contractAddr: `0x${string}`,
+  options?: { noCache?: boolean }
+) => {
   const anthologyInfo = await readAnthology<AnthologyInfoProps>(
     contractAddr,
-    "getAnthologyInfo"
+    "getAnthologyInfo",
+    undefined,
+    options
   );
 
   if (!anthologyInfo) {

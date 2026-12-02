@@ -1,4 +1,3 @@
-import { shortenAddress } from "@src/utils/shortenAddress";
 import React, { useState, useMemo, useId } from "react";
 import { parseContractsCategoriesSorted } from "@src/utils/parseContractsCategories";
 import { Address } from "@src/types/common";
@@ -8,18 +7,13 @@ import { useTranslation } from "@src/i18n/useTranslation";
 interface ContractSelectorProps {
   setSelectedContract: (addr: Address | "") => void;
   variant?: "dark" | "light";
-  showUserSelect?: boolean;
 }
 
 export const ContractSelector: React.FC<ContractSelectorProps> = ({
   setSelectedContract,
   variant = "dark",
-  showUserSelect = true,
 }) => {
   const { t } = useTranslation();
-  const { users, userContracts, contractsTitles } = useAppSelector(
-    (state) => state.factory
-  );
 
   const localContractsRaw = useAppSelector(
     (state) => state.localAnthology.userContracts[LOCAL_USER_ADDR]
@@ -36,40 +30,18 @@ export const ContractSelector: React.FC<ContractSelectorProps> = ({
     (state) => state.localAnthology.contractsTitles
   );
 
-  const [selectedUser, setSelectedUser] = useState<Address>(
-    LOCAL_USER_ADDR || ""
-  );
-
   // WCAG 3.3.2 / 4.1.2 — label/control associations.
-  const userSelectId = useId();
   const categorySelectId = useId();
   const subcategorySelectId = useId();
-  const addressInputId = useId();
-
-  const isLocalUser = selectedUser === LOCAL_USER_ADDR;
 
   const userContractsList = useMemo(() => {
-    const currentContracts = isLocalUser
-      ? localContracts
-      : userContracts[selectedUser] || [];
-
-    const contracts = currentContracts.map((address, index) => ({
+    const contracts = localContracts.map((address, index) => ({
       address,
-      title: isLocalUser
-        ? localTitles[address]
-        : contractsTitles[address] || t("selector.untitled"),
+      title: localTitles[address],
       originalIndex: index,
     }));
     return parseContractsCategoriesSorted(contracts);
-  }, [
-    contractsTitles,
-    localTitles,
-    localContracts,
-    isLocalUser,
-    userContracts,
-    selectedUser,
-    t,
-  ]);
+  }, [localTitles, localContracts]);
 
   const [selectedCategory, setSelectedCategory] = useState<string>(
     userContractsList.uncategorized.length > 0 ? "Other" : ""
@@ -135,41 +107,6 @@ export const ContractSelector: React.FC<ContractSelectorProps> = ({
         borderRadius: "10px",
       }}
     >
-      {showUserSelect && (
-        <>
-          <label htmlFor={userSelectId}>{t("selector.user")} </label>
-          <select
-            id={userSelectId}
-            value={selectedUser}
-            style={{
-              width: "100%",
-              maxWidth: "100%",
-              minHeight: "30px",
-              border: "1px solid #94a3b8",
-              borderRadius: "6px",
-              padding: "4px 8px",
-              boxSizing: "border-box",
-            }}
-            onChange={(e) => {
-              setSelectedUser(e.target.value as Address);
-              setSelectedCategory("");
-              setSelectedSubcategory("");
-              setSelectedAddress("");
-              setSelectedContract("");
-            }}
-          >
-            <option key={"localUser"} value={LOCAL_USER_ADDR}>
-              {t("selector.localUser")}
-            </option>
-            {users.map((user) => (
-              <option key={user} value={user}>
-                {shortenAddress(user, 10, 10)}
-              </option>
-            ))}
-          </select>
-        </>
-      )}
-
       <label htmlFor={categorySelectId}>{t("selector.category")} </label>
       <select
         id={categorySelectId}
@@ -186,24 +123,15 @@ export const ContractSelector: React.FC<ContractSelectorProps> = ({
         }}
       >
         {/* <option value="">No Category</option> */}
-        {
-          selectedUser === LOCAL_USER_ADDR &&
-            categoryOptions.map((category) => (
-              <option translate="no" key={category} value={category}>
-                {category === "Other"
-                  ? t("common.other")
-                  : category === "Select Category"
-                  ? t("selector.selectCategory")
-                  : category}
-              </option>
-            ))
-          //NOT LOCAL USER IS MISSING IN CATEGORIES
-          /*           : categoryOptions.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            )) */
-        }
+        {categoryOptions.map((category) => (
+          <option translate="no" key={category} value={category}>
+            {category === "Other"
+              ? t("common.other")
+              : category === "Select Category"
+              ? t("selector.selectCategory")
+              : category}
+          </option>
+        ))}
       </select>
 
       {/*       <div
@@ -289,38 +217,6 @@ export const ContractSelector: React.FC<ContractSelectorProps> = ({
           ))}
         </ul>
       </div>
-
-      {selectedUser !== LOCAL_USER_ADDR && (
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-          }}
-        >
-          <label htmlFor={addressInputId}>{t("selector.anthologyAddress")} </label>
-          <input
-            id={addressInputId}
-            type="text"
-            value={
-              selectedAddress
-                ? shortenAddress(selectedAddress, 10, 10)
-                : selectedAddress
-            }
-            readOnly
-            style={{
-              width: "100%",
-              maxWidth: "100%",
-              boxSizing: "border-box",
-              minHeight: "30px",
-              border: "1px solid #94a3b8",
-              borderRadius: "6px",
-              padding: "4px 8px",
-              justifyItems: "center",
-            }}
-          />
-        </div>
-      )}
     </div>
   );
 };
