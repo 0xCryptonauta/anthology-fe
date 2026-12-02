@@ -128,6 +128,11 @@ export const factorySlice = createSlice({
       state.usersSyncedCP = 0;
       state.discoverCurated = true;
     },
+    removeDiscoveredUser: (state, action: PayloadAction<Address>) => {
+      state.users = state.users.filter(
+        (user) => !sameAddress(user, action.payload)
+      );
+    },
 
     updateUserContracts: (
       state,
@@ -185,6 +190,7 @@ export const {
   updateRemoveFromWhitelist,
   updateUsers,
   migrateToCuratedDiscover,
+  removeDiscoveredUser,
   updateUserContracts,
   updateContractTitles,
   resetFactoryStore,

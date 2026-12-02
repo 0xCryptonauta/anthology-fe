@@ -1,5 +1,6 @@
 import { useAppSelector } from "@store/utils/hooks";
 import { Address } from "@src/types/common";
+import { filterDiscoverableUsers } from "@src/utils/discover";
 import { UserContracts } from "./UserContracts";
 import { useConnection } from "wagmi";
 import { useTranslation } from "@src/i18n/useTranslation";
@@ -17,7 +18,7 @@ export const DiscoverContractsDirectory = () => {
   );
 
   const { address: currentUser } = useConnection();
-  const visibleUsers = users.filter((user) => user !== currentUser);
+  const visibleUsers = filterDiscoverableUsers(users, currentUser);
 
   return (
     <div

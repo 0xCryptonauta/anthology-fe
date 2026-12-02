@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import factoryReducer, {
   migrateToCuratedDiscover,
+  removeDiscoveredUser,
   updateUsers,
 } from "../src/store/slices/factorySlice";
 
@@ -40,5 +41,20 @@ describe("updateUsers", () => {
     const next = factoryReducer(initial, updateUsers([lower, checksummed]));
 
     expect(next.users).toHaveLength(1);
+  });
+});
+
+describe("removeDiscoveredUser", () => {
+  test("removes the address case-insensitively", () => {
+    const initial = factoryReducer(undefined, { type: "@@INIT" });
+    const checksummed = "0xAbCdEfAbCdEfAbCdEfAbCdEfAbCdEfAbCdEfAbCd" as const;
+    const state = { ...initial, users: [checksummed] };
+
+    const next = factoryReducer(
+      state,
+      removeDiscoveredUser(checksummed.toLowerCase() as `0x${string}`)
+    );
+
+    expect(next.users).toEqual([]);
   });
 });

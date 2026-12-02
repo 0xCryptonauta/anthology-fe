@@ -1,18 +1,36 @@
+import { useEffect, useMemo } from "react";
 import { DiscoverContractsDirectory } from "@src/components/Factory/DiscoverContractsDirectory";
 import { AddToDiscover } from "@src/components/Layout/AddToDiscover";
 import { useSyncDiscoveredContracts } from "@src/hooks/useSyncDiscoveredContracts";
-import { useAppSelector } from "@src/store/utils/hooks";
+import { useAppDispatch, useAppSelector } from "@store/utils/hooks";
+import { removeDiscoveredUser } from "@store/slices/factorySlice";
+import { sameAddress } from "@src/utils/discover";
+import { useConnection } from "wagmi";
 import { useTranslation } from "@src/i18n/useTranslation";
 
 export const DiscoverView = () => {
   const { t } = useTranslation();
+  const dispatch = useAppDispatch();
+  const { address: connectedAddress } = useConnection();
   const discoverCurated = useAppSelector(
     (state) => state.factory.discoverCurated ?? false
   );
   const users = useAppSelector((state) => state.factory.users);
-  const curatedUsers = discoverCurated ? users : [];
+  const curatedUsers = useMemo(
+    () => (discoverCurated ? users : []),
+    [discoverCurated, users]
+  );
   const { status: contractsStatus, reload: reloadContracts } =
     useSyncDiscoveredContracts(curatedUsers);
+
+  useEffect(() => {
+    if (
+      connectedAddress &&
+      curatedUsers.some((user) => sameAddress(user, connectedAddress))
+    ) {
+      dispatch(removeDiscoveredUser(connectedAddress));
+    }
+  }, [connectedAddress, curatedUsers, dispatch]);
 
   const loading =
     curatedUsers.length > 0 &&

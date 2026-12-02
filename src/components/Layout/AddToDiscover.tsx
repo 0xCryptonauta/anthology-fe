@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useToast } from "@components/Layout/Toast";
 import { useAppDispatch, useAppSelector } from "@store/utils/hooks";
 import { isAddress } from "viem";
+import { useConnection } from "wagmi";
 import {
   updateOneContractTitle,
   updateUserContracts,
@@ -14,6 +15,7 @@ import {
   AnthologyInfoInterface,
 } from "@src/store/slices/anthologySlice";
 import { readAnthology } from "@src/contract-functions/anthologyFunctions";
+import { sameAddress } from "@src/utils/discover";
 import QRScanner from "./QRScanner";
 import { parseQrReturn } from "@src/utils/isQrReturnValid";
 import { Modal } from "./Modal";
@@ -34,6 +36,8 @@ export const AddToDiscover = () => {
   //const navigate = useNavigate();
 
   const { users, contractsTitles } = useAppSelector((state) => state.factory);
+  const anthologies = useAppSelector((state) => state.anthology);
+  const { address: connectedAddress } = useConnection();
 
   const [addressToAdd, setAddressToAdd] = useState("");
   const [selectedSearchOption, setSelectedSearchOption] = useState(
@@ -100,7 +104,13 @@ export const AddToDiscover = () => {
     const address = addressToAdd as Address;
 
     if (selectedSearchOption === "User Address") {
-      if (users.includes(address)) {
+      if (connectedAddress && sameAddress(address, connectedAddress)) {
+        showToast(
+          t("discover.ownUser"),
+          t("discover.ownUserDesc"),
+          "info"
+        );
+      } else if (users.some((user) => sameAddress(user, address))) {
         showToast(
           t("discover.userAlready"),
           t("discover.userAlreadyDesc", { address }),
@@ -129,7 +139,14 @@ export const AddToDiscover = () => {
     }
 
     if (selectedSearchOption === "Anthology Address") {
-      if (contractsTitles[address]) {
+      const cachedOwner = anthologies[address]?.anthologyState?.owner;
+      if (connectedAddress && sameAddress(cachedOwner, connectedAddress)) {
+        showToast(
+          t("discover.ownAnthology"),
+          t("discover.ownAnthologyDesc"),
+          "info"
+        );
+      } else if (contractsTitles[address]) {
         showToast(
           t("discover.anthologyAlready"),
           t("discover.anthologyAlreadyDesc", { address }),
@@ -141,31 +158,39 @@ export const AddToDiscover = () => {
           "getAnthologyInfo"
         )) as AnthologyInfoInterface;
         if (info !== undefined) {
-          dispatch(updateUsers([info.owner]));
-          dispatch(updateUserContracts({ [info.owner]: [address] }));
-          dispatch(
-            updateOneContractTitle({ contract: address, title: info.title })
-          );
-          dispatch(
-            addAnthology({
-              contract: address,
-              anthologyInfo: {
-                ...info,
-                totalCreatedMemoirs: Number(info.totalCreatedMemoirs),
-                currentMemoirCount: Number(info.currentMemoirCount),
-                maxMemoirs: Number(info.maxMemoirs),
-                memoirPrice: Number(info.memoirPrice),
-                memoirsCP: Number(info.memoirsCP),
-                memoirBufferCP: Number(info.memoirBufferCP),
-                whitelistCP: Number(info.whitelistCP),
-              },
-            })
-          );
-          showToast(
-            t("discover.anthologyFound"),
-            t("discover.anthologyFoundDesc", { address }),
-            "success"
-          );
+          if (connectedAddress && sameAddress(info.owner, connectedAddress)) {
+            showToast(
+              t("discover.ownAnthology"),
+              t("discover.ownAnthologyDesc"),
+              "info"
+            );
+          } else {
+            dispatch(updateUsers([info.owner]));
+            dispatch(updateUserContracts({ [info.owner]: [address] }));
+            dispatch(
+              updateOneContractTitle({ contract: address, title: info.title })
+            );
+            dispatch(
+              addAnthology({
+                contract: address,
+                anthologyInfo: {
+                  ...info,
+                  totalCreatedMemoirs: Number(info.totalCreatedMemoirs),
+                  currentMemoirCount: Number(info.currentMemoirCount),
+                  maxMemoirs: Number(info.maxMemoirs),
+                  memoirPrice: Number(info.memoirPrice),
+                  memoirsCP: Number(info.memoirsCP),
+                  memoirBufferCP: Number(info.memoirBufferCP),
+                  whitelistCP: Number(info.whitelistCP),
+                },
+              })
+            );
+            showToast(
+              t("discover.anthologyFound"),
+              t("discover.anthologyFoundDesc", { address }),
+              "success"
+            );
+          }
         } else {
           showToast(
             t("discover.anthologyNotFound"),
