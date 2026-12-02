@@ -335,19 +335,6 @@ export const DownloadReduxStore = ({
                 : t("settings.localData")}
             </h3>
 
-            {mode === "share" && !addLocal && !addCustomSelection && (
-              <p
-                style={{
-                  margin: "-8px 0 16px",
-                  fontSize: "13px",
-                  color: "var(--modal-text-muted)",
-                  textAlign: "center",
-                }}
-              >
-                {t("settings.chooseShareScope")}
-              </p>
-            )}
-
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               {isConnected && mode === "download" && (
                 <label style={checkboxLabelStyle}>
@@ -364,6 +351,7 @@ export const DownloadReduxStore = ({
               <label
                 style={{
                   ...checkboxLabelStyle,
+                  paddingLeft: mode === "share" ? "10px" : 0,
                   opacity: addCustomSelection ? 0.5 : 1,
                   pointerEvents: addCustomSelection ? "none" : "auto",
                 }}
@@ -383,6 +371,7 @@ export const DownloadReduxStore = ({
               <label
                 style={{
                   ...checkboxLabelStyle,
+                  paddingLeft: mode === "share" ? "10px" : 0,
                   opacity: addLocal ? 0.5 : 1,
                   pointerEvents: addLocal ? "none" : "auto",
                 }}

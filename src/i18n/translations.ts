@@ -192,7 +192,6 @@ export const en = {
   "settings.enterFileName": "Enter file name",
   "settings.download": "Download",
   "settings.shareViaQr": "Share via QR",
-  "settings.chooseShareScope": "Choose what to share.",
   "settings.shareViaQrCount": "Share {count} via QR",
   "settings.sharePrivateOnly": "QR sharing includes private anthologies only.",
   "settings.selectAnthologies": "Select Anthologies →",
@@ -1019,7 +1018,6 @@ export const es: Record<TranslationKey, string> = {
   "settings.enterFileName": "Escribe un nombre de archivo",
   "settings.download": "Descargar",
   "settings.shareViaQr": "Compartir por QR",
-  "settings.chooseShareScope": "Elige qué compartir.",
   "settings.shareViaQrCount": "Compartir {count} por QR",
   "settings.sharePrivateOnly":
     "Compartir por QR incluye solo antologías privadas.",
