@@ -165,7 +165,7 @@ const QRScanner: React.FC<QRScannerProps> = ({
           height: "auto",
           aspectRatio: "1 / 1",
           margin: "0 auto",
-          border: "2px solid #ccc",
+          border: "2px solid var(--modal-control-border)",
           borderRadius: "12px",
           overflow: "hidden",
           position: "relative",

@@ -20,9 +20,9 @@ const headerButtonStyle: CSSProperties = {
 };
 
 const sectionStyle: CSSProperties = {
-  border: "1px solid #e2e8f0",
+  border: "1px solid var(--modal-border)",
   borderRadius: "8px",
-  backgroundColor: "#f8fafc",
+  backgroundColor: "var(--modal-surface)",
   padding: "6px 8px",
   boxSizing: "border-box",
   width: "330px",
@@ -38,13 +38,13 @@ const listStyle: CSSProperties = {
 };
 
 const countStyle: CSSProperties = {
-  color: "#64748b",
+  color: "var(--modal-text-muted)",
   fontSize: "12px",
   whiteSpace: "nowrap",
 };
 
 const indicatorStyle: CSSProperties = {
-  color: "#64748b",
+  color: "var(--modal-text-muted)",
   fontSize: "12px",
   fontFamily: "monospace",
 };
@@ -108,7 +108,7 @@ export const PreviewCategoryTree = ({
         translate="no"
         style={{
           fontSize: "15px",
-          color: "#1a1a1a",
+          color: "var(--modal-text)",
           overflowWrap: "anywhere",
         }}
       >
@@ -148,7 +148,7 @@ export const PreviewCategoryTree = ({
               fontWeight: 600,
               letterSpacing: "0.04em",
               textTransform: "uppercase",
-              color: "#64748b",
+              color: "var(--modal-text-muted)",
               marginBottom: "2px",
             }}
           >
@@ -168,7 +168,7 @@ export const PreviewCategoryTree = ({
             style={{
               fontSize: "15px",
               fontWeight: 600,
-              color: "#1a1a1a",
+              color: "var(--modal-text)",
               overflowWrap: "anywhere",
             }}
           >
@@ -267,7 +267,7 @@ export const PreviewCategoryTree = ({
                       key={sub}
                       style={{
                         marginTop: "4px",
-                        borderTop: "1px solid #e2e8f0",
+                        borderTop: "1px solid var(--modal-border)",
                         paddingTop: "4px",
                       }}
                     >
@@ -278,7 +278,7 @@ export const PreviewCategoryTree = ({
                           fontWeight: 600,
                           letterSpacing: "0.04em",
                           textTransform: "uppercase",
-                          color: "#475569",
+                          color: "var(--modal-text-muted)",
                         }}
                       >
                         <button

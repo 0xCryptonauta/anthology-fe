@@ -16,6 +16,24 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Dark modal surface. Contrast-checked against #0d1117:
+   text 15.9:1, muted 9:1, control border 4.5:1. */
+:root {
+  --modal-bg: #0d1117;
+  --modal-surface: #161b22;
+  --modal-control: #21262d;
+  --modal-border: #30363d;
+  --modal-control-border: #7d8590;
+  --modal-text: #e6edf3;
+  --modal-text-muted: #b1bac4;
+  --modal-accent: #22d3ee;
+  --modal-accent-ink: #0d1117;
+  --modal-danger: #fca5a5;
+  --modal-danger-fill: #b91c1c;
+  --modal-success: #3fb950;
+  --modal-warning: #f0b72f;
+}
+
 /* .offcanvas {
   background-color: transparent !important;
 } */
@@ -199,15 +217,33 @@ html {
   --bg-film-alpha: 0.78;
 }
 
-/* Modals keep dark text, so the pattern sits under a light film. */
+/* Modals sit on a dark surface, so the pattern uses a black film. The film is
+   stronger than the page film so muted panel text (#94a3b8) stays >= 4.5:1. */
 .modal-pattern.bg-overlay::before {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+/* Light modal surface (unused today, kept for the surface="light" escape
+   hatch): the pattern needs the light film with dark text. */
+.modal-pattern:not(.modal-surface-dark).bg-overlay::before {
   background: rgba(255, 255, 255, 0.78);
 }
 
-/* /about and /privacy: the reading panel keeps dark body text, so the
-   hashed pattern sits under a light film instead of the dark one. */
+/* Native controls and scrollbars inside the dark modal card. The card has an
+   opaque background, so this cannot mix light/dark color pairs. */
+.modal-surface-dark {
+  color-scheme: dark;
+}
+
+/* Native placeholders in dark modals. */
+.modal-surface-dark ::placeholder {
+  color: var(--modal-text-muted);
+  opacity: 1;
+}
+
+/* /about and /privacy: dark reading panel, same treatment as modals. */
 .reading-panel-pattern.bg-overlay::before {
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(0, 0, 0, 0.8);
 }
 
 /* Anthology info + settings sheet, matching the /settings surface. */

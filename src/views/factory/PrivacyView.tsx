@@ -30,6 +30,7 @@ export const PrivacyView = () => {
               ? `reading-panel-pattern ${getBgClass("privacy")}`
               : undefined
           }
+          data-bs-theme="dark"
           style={{
             ...readingPanelStyle,
             backgroundColor: categoryBackgroundsEnabled
@@ -99,7 +100,7 @@ export const PrivacyView = () => {
           </section>
 
           <p style={{ ...paragraphStyle, margin: "1.5rem 0 0" }}>
-            <Link to="/about" style={{ color: "#1a1a1a" }}>
+            <Link to="/about" style={{ color: "var(--modal-accent)" }}>
               ← {t("nav.about")}
             </Link>
           </p>
@@ -113,13 +114,13 @@ const titleStyle: CSSProperties = {
   fontSize: "1.8rem",
   margin: "0 0 1rem",
   textAlign: "center",
-  color: "#1a1a1a",
+  color: "var(--modal-text)",
 };
 
 const paragraphStyle: CSSProperties = {
   fontSize: "0.95rem",
   lineHeight: 1.6,
-  color: "#1a1a1a",
+  color: "var(--modal-text)",
   marginBottom: "1rem",
 };
 
@@ -131,18 +132,18 @@ const socialContentStyle: CSSProperties = {
   maxWidth: "420px",
   margin: "0 auto",
   textAlign: "center",
-  color: "#1a1a1a",
+  color: "var(--modal-text)",
 };
 
 const explainerSectionStyle: CSSProperties = {
   paddingTop: "1.25rem",
-  borderTop: "1px solid rgba(26, 26, 26, 0.2)",
+  borderTop: "1px solid var(--modal-border)",
 };
 
 const rpcListStyle: CSSProperties = {
   margin: "0 0 1rem",
   paddingLeft: "1.25rem",
-  color: "#1a1a1a",
+  color: "var(--modal-text)",
 };
 
 const rpcListItemStyle: CSSProperties = {
@@ -155,5 +156,5 @@ const sectionHeadingStyle: CSSProperties = {
   fontSize: "1.05rem",
   fontWeight: 600,
   margin: "0 0 0.4rem",
-  color: "#b45309",
+  color: "var(--modal-warning)",
 };

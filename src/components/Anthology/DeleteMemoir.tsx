@@ -128,7 +128,7 @@ export const DeleteMemoir = ({
               flexDirection: "column",
               alignItems: "center",
               minWidth: "250px",
-              border: "1px solid black",
+              border: "1px solid var(--modal-border)",
               borderRadius: "7px",
               padding: "5px",
               margin: "10px 0px",
@@ -153,7 +153,11 @@ export const DeleteMemoir = ({
           <br />
 
           <button
-            style={{ backgroundColor: "red" }}
+            style={{
+              backgroundColor: "var(--modal-danger-fill)",
+              color: "#fff",
+              border: "none",
+            }}
             onClick={() => {
               handleDelete({ anthologyAddr, index });
               handleClose();
@@ -161,7 +165,7 @@ export const DeleteMemoir = ({
           >
             {t("delete.yesDelete")}
           </button>
-          <span style={{ fontSize: "12px", color: "red" }}>
+          <span style={{ fontSize: "12px", color: "var(--modal-danger)" }}>
             {t("delete.cannotUndo")}
           </span>
         </div>

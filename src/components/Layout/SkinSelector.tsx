@@ -36,11 +36,12 @@ export const SkinSelector = ({
       aria-label={t("a11y.skinSelector")}
       style={{
         height: "36px",
-        backgroundColor: "#f9f9f9",
-        color: "#111",
+        backgroundColor: "var(--modal-control)",
+        color: "var(--modal-text)",
+        colorScheme: "dark",
         padding: "0 8px",
         borderRadius: "8px",
-        border: "1px solid #e2e2e2",
+        border: "1px solid var(--modal-control-border)",
         fontSize: "14px",
         fontWeight: 500,
         cursor: disabled ? "not-allowed" : "pointer",
@@ -54,7 +55,7 @@ export const SkinSelector = ({
         <option
           key={option}
           value={option}
-          style={{ backgroundColor: "#fff" }}
+          style={{ backgroundColor: "var(--modal-surface)", color: "var(--modal-text)" }}
         >
           {option[0].toUpperCase() + option.slice(1)}
         </option>

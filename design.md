@@ -8,7 +8,7 @@ this file.
 ## Principles
 
 - **Dark-first.** The app is designed on dark surfaces; light surfaces exist
-  only for content cards and modal panels.
+  only for content cards (memoir cards and the light selector variant).
 - **Plain, user-facing copy (ELI10).** No developer jargon in the UI — say
   "Memory (Anthologies)", not "store/cache/service worker".
 - **App voice.** The app speaks as itself or to "you" — no first-person plural
@@ -64,13 +64,18 @@ this file.
 | Danger / destructive | `red` / `#dc2626` | delete buttons, validation borders |
 | Neutral toggle (green) | `rgb(143 200 129)` | "Anthology Info" button |
 | Dark surface | `#161b22` | banner fallback, search input |
+| Modal surface | `#0d1117` | every modal card |
+| Modal control | `#21262d` | modal inputs, secondary buttons |
+| Modal text | `#e6edf3` | modal copy |
+| Modal muted text | `#b1bac4` | modal helper/meta copy |
+| Modal borders | `#30363d` / `#7d8590` | card / interactive controls |
 | Embed box | `#1a1a2e` | click-to-play placeholders |
 | Light card | `#f9f9f9` | memoir cards |
 | Light panel | `#f1f5f9` | selector panel (light variant) |
 | Dark panel (translucent) | `rgba(255,255,255,0.06)` | selector panel (dark variant) |
-| Muted button | `#e2e8f0` | cancel buttons |
+| Muted text on patterns | `#e2e8f0` | settings card descriptions |
 | Text on dark | `white` | page copy |
-| Text on light | `#1a1a1a` | cards, modals |
+| Text on light | `#1a1a1a` | memoir cards, outside-modal controls |
 | Secondary text | `#333` / `#555` / `#666` | titles / content / meta |
 | Input border | `#cbd5e1` | dropdowns, search bars |
 
@@ -96,11 +101,16 @@ category color.
   desktop: bottom-anchored. Card capped to the sheet (`calc(100% - 6px)`).
 - **Only inner content scrolls** — the frame (title, actions) stays fixed.
   Give the scrollable region `flex: 1 1 auto; min-height: 0; overflow-y: auto`.
-  The card itself never scrolls, so the pattern and its white `::before` film
+  The card itself never scrolls, so the pattern and its black `::before` film
   stay fixed instead of scrolling away and revealing the sheet behind.
-- **Patterned cards are opaque** — the base stays white; the pattern and the
-  `rgba(255,255,255,0.78)` film sit on top. Never make a modal card transparent
+- **Patterned cards are opaque** — the base stays `#0d1117`; the pattern and
+  the `rgba(0,0,0,0.8)` film sit on top. Never make a modal card transparent
   when it overlaps another panel or its text will ghost through.
+- **Dark surface by default** — `#0d1117` card, `#e6edf3` text, `#30363d`
+  border, 14px radius, `color-scheme: dark` for native controls. Inputs and
+  secondary buttons use `#21262d` with `#7d8590` borders (≥3:1); primary
+  actions use `#22d3ee` with `#0d1117` text.
+- QR codes, camera feeds and brand icons stay light/unchanged for function.
 - Closes on `pointerdown` outside (mouse/touch/pen).
 - **Never nest Modals** — use an inline screen toggle (see `DownloadReduxStore`).
 - Closed modals render only their trigger; the `Offcanvas` tree and body mount
@@ -110,13 +120,17 @@ category color.
 - Primary: `#111827`, white text, radius 0.75rem.
 - Danger: red, white text.
 - Cancel: `#e2e8f0`, dark text.
+- On dark surfaces (modals, share, settings): primary `#22d3ee` with
+  `#0d1117` text; secondary/cancel `#21262d` with `#e6edf3` text and a
+  `#7d8590` border.
 
 ### Anthology selector (`src/components/Layout/ContractSelector.tsx`)
 - Panel background: `#cbd5e1` (light variant) / `rgba(255,255,255,0.06)`
   (dark), radius 10px, padding 10px.
 - Dropdowns: border `1px solid #94a3b8`, radius 6px, padding `4px 8px`.
 - Selected item: bold + accent (`#0891b2` light / `#22d3ee` dark).
-- Variants: `light` (modals) · `dark` (/share). `showUserSelect={false}` hides
+- Variants: `dark` (default; used by modals and /share) · `light` (unused
+  today). `showUserSelect={false}` hides
   the user dropdown where only local matters (/share, copy/move modal).
 
 ### Memoir cards
@@ -193,10 +207,11 @@ category color.
 - The scanner has a persisted **Loading animation** checkbox (default on).
   Turning it off exposes the raw camera. The overlay starts at 0% and the
   selected animation name is shown beside the checkbox.
-- **Settings → QR** also has a **Scan progress bar** switch (default on). When
-  off, the receiver hides the bar and the blocks/frames readout; the camera
+- **Settings → QR** also has a **Scan progress bar** switch (default off). When
+  on, the receiver shows the bar and the blocks/frames readout; the camera
   hint stays visible. The bar is 7px tall and the centered readout sits 4px
-  below it.
+  below it. Existing persisted stores are migrated once so the old `true`
+  default does not keep it on.
 - WebGL2 or shader failure is silent: the canvas stays transparent and the raw
   camera remains visible. The canvas is `aria-hidden` and pointer-events-free.
 - ASCII bloom uses a fixed 56-column grid; glyphs and the dim cell background
@@ -224,12 +239,15 @@ category color.
   fallback in a follow-up.
 
 ### Reading panels (/about, /privacy)
-- Shared `readingPanelStyle` (`src/styles/readingPanelStyles.ts`): solid white
-  (`rgba(255,255,255,1)`), radius 12px, padding 24px, max-width 720px.
+- Shared `readingPanelStyle` (`src/styles/readingPanelStyles.ts`): dark
+  `#0d1117` surface, `#e6edf3` text, radius 12px, padding 24px, max-width
+  720px, `color-scheme: dark`.
 - About expands to 1040px with 20px/12px padding in onboarding mode.
 - Both pages use `readingPageStyle` with top alignment, `50vh` minimum
   height and 2rem/1rem outer padding, so navigating between them doesn't jump.
-- Black text (`#1a1a1a`); section headings in amber `#b45309`.
+- Light text; section headings in amber `#f0b72f`. The hashed pattern uses the
+  same 80% black film as modals. The About onboarding iframe stays light
+  (`#fdfaf4`) because its document is authored for a light background.
 
 ## Icons
 

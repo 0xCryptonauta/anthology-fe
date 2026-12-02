@@ -123,7 +123,7 @@ export const LoadReduxStore = () => {
           padding: "24px",
           fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
           fontSize: "14px",
-          color: "#1a1a1a",
+          color: "var(--modal-text)",
           width: "100%",
         }}
       >
@@ -192,7 +192,7 @@ export const LoadReduxStore = () => {
                 {isOneAnthology && (
                   <div
                     style={{
-                      color: "#4a5568",
+                      color: "var(--modal-text-muted)",
                       fontSize: "16px",
                       marginTop: "8px",
                     }}
@@ -204,7 +204,7 @@ export const LoadReduxStore = () => {
                 {sharedBy && (
                   <div
                     style={{
-                      color: "#4a5568",
+                      color: "var(--modal-text-muted)",
                       fontSize: "14px",
                       marginTop: "8px",
                     }}
@@ -218,7 +218,7 @@ export const LoadReduxStore = () => {
                   <div
                     role="alert"
                     style={{
-                      color: "#c53030",
+                      color: "var(--modal-danger)",
                       fontSize: "14px",
                       marginTop: "8px",
                     }}
@@ -231,7 +231,7 @@ export const LoadReduxStore = () => {
               <button
                 type="button"
                 style={{
-                  color: "#e53e3e",
+                  color: "var(--modal-danger)",
                   fontWeight: "500",
                   marginBottom: "16px",
                   cursor: "pointer",
@@ -252,8 +252,8 @@ export const LoadReduxStore = () => {
             <button
               style={{
                 padding: "10px 20px",
-                backgroundColor: "#2b6cb0",
-                color: "#fff",
+                backgroundColor: "var(--modal-accent)",
+                color: "var(--modal-accent-ink)",
                 border: "none",
                 borderRadius: "8px",
                 cursor: "pointer",
@@ -265,7 +265,7 @@ export const LoadReduxStore = () => {
             </button>
             <div
               style={{
-                color: "#4a5568",
+                color: "var(--modal-text-muted)",
                 fontSize: "12px",
                 marginTop: "8px",
               }}
@@ -304,8 +304,8 @@ export const LoadReduxStore = () => {
             <button
               style={{
                 padding: "10px 20px",
-                backgroundColor: "#2b6cb0",
-                color: "#fff",
+                backgroundColor: "var(--modal-accent)",
+                color: "var(--modal-accent-ink)",
                 border: "none",
                 borderRadius: "8px",
                 cursor: "pointer",

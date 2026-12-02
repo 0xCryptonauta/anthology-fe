@@ -38,7 +38,7 @@ export const SocialEmbedsSettingsContent = () => {
               className="social-embed-check form-check"
               id={`social-embed-${provider.id}`}
               checked={allowed.includes(provider.id)}
-              style={{ color: "#1a1a1a", marginTop: "2px" }}
+              style={{ color: "var(--modal-text)", marginTop: "2px" }}
               onChange={(event) =>
                 dispatch(
                   setSocialEmbedAllowed({
@@ -75,7 +75,7 @@ export const SocialEmbedsSettingsContent = () => {
 
 const rowStyle: CSSProperties = {
   padding: "8px 0",
-  borderBottom: "1px solid #e2e8f0",
+  borderBottom: "1px solid var(--modal-border)",
   textAlign: "center",
 };
 
@@ -83,7 +83,7 @@ const providerLabelStyle: CSSProperties = {
   display: "block",
   fontSize: "0.95rem",
   fontWeight: 600,
-  color: "#1a1a1a",
+  color: "var(--modal-text)",
   cursor: "pointer",
 };
 
@@ -91,13 +91,13 @@ const policyLinkStyle: CSSProperties = {
   display: "block",
   marginTop: "2px",
   fontSize: "0.78rem",
-  color: "#2b6cb0",
+  color: "var(--modal-accent)",
 };
 
 const hintStyle: CSSProperties = {
   fontSize: "0.78rem",
   lineHeight: 1.5,
-  color: "#475569",
+  color: "var(--modal-text-muted)",
   margin: "12px 0",
   textAlign: "center",
 };
@@ -105,9 +105,9 @@ const hintStyle: CSSProperties = {
 const resetStyle: CSSProperties = {
   display: "block",
   margin: "12px auto 0",
-  border: "1px solid #cbd5e1",
-  backgroundColor: "#e2e8f0",
-  color: "#111827",
+  border: "1px solid var(--modal-control-border)",
+  backgroundColor: "var(--modal-control)",
+  color: "var(--modal-text)",
   borderRadius: "6px",
   padding: "7px 12px",
   fontSize: "0.8rem",

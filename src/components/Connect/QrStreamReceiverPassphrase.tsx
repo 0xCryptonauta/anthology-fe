@@ -7,7 +7,7 @@ const toggleStyle = {
   border: "none",
   padding: 0,
   minHeight: "32px",
-  color: "#2b6cb0",
+  color: "var(--modal-accent)",
   fontSize: "13px",
   fontWeight: 600,
   textDecoration: "underline",
@@ -19,9 +19,9 @@ const inputStyle = {
   minHeight: "40px",
   padding: "8px 10px",
   borderRadius: "8px",
-  border: "1px solid #cbd5e1",
-  backgroundColor: "#ffffff",
-  color: "#1a1a1a",
+  border: "1px solid var(--modal-control-border)",
+  backgroundColor: "var(--modal-control)",
+  color: "var(--modal-text)",
   fontSize: "14px",
   boxSizing: "border-box",
 } as const;
@@ -31,8 +31,8 @@ const unlockStyle = {
   padding: "8px 12px",
   borderRadius: "8px",
   border: "none",
-  backgroundColor: "#2b6cb0",
-  color: "#ffffff",
+  backgroundColor: "var(--modal-accent)",
+  color: "var(--modal-accent-ink)",
   fontSize: "13px",
   fontWeight: 600,
 } as const;
@@ -99,7 +99,10 @@ export const QrStreamReceiverPassphrase = ({
             fontSize: "12px",
             fontWeight: 600,
             textAlign: "center",
-            color: prompt === "wrong" ? "#c53030" : "#b45309",
+            color:
+              prompt === "wrong"
+                ? "var(--modal-danger)"
+                : "var(--modal-warning)",
           }}
         >
           {prompt === "wrong"

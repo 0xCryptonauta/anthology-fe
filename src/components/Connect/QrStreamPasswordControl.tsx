@@ -6,7 +6,7 @@ const linkButtonStyle = {
   border: "none",
   padding: 0,
   minHeight: "32px",
-  color: "#2b6cb0",
+  color: "var(--modal-accent)",
   fontSize: "13px",
   fontWeight: 600,
   textDecoration: "underline",
@@ -17,9 +17,9 @@ const actionButtonStyle = {
   minHeight: "36px",
   padding: "6px 12px",
   borderRadius: "8px",
-  border: "1px solid #cbd5e1",
-  backgroundColor: "#edf2f7",
-  color: "#1a1a1a",
+  border: "1px solid var(--modal-control-border)",
+  backgroundColor: "var(--modal-control)",
+  color: "var(--modal-text)",
   fontSize: "12px",
   fontWeight: 600,
   cursor: "pointer",
@@ -113,9 +113,11 @@ export const QrStreamPasswordControl = ({
               minHeight: "40px",
               padding: "8px 10px",
               borderRadius: "8px",
-              border: "1px solid #cbd5e1",
-              backgroundColor: disabled ? "#f7fafc" : "#ffffff",
-              color: "#1a1a1a",
+              border: "1px solid var(--modal-control-border)",
+              backgroundColor: disabled
+                ? "var(--modal-surface)"
+                : "var(--modal-control)",
+              color: "var(--modal-text)",
               fontSize: "14px",
               boxSizing: "border-box",
               cursor: disabled ? "not-allowed" : "text",
@@ -148,9 +150,9 @@ export const QrStreamPasswordControl = ({
                 disabled={disabled}
                 style={{
                   ...actionButtonStyle,
-                  backgroundColor: "#fef2f2",
-                  border: "1px solid #fecaca",
-                  color: "#b91c1c",
+                  backgroundColor: "#2d1517",
+                  border: "1px solid var(--modal-danger-fill)",
+                  color: "var(--modal-danger)",
                   cursor: disabled ? "not-allowed" : "pointer",
                   opacity: disabled ? 0.6 : 1,
                 }}
@@ -159,7 +161,7 @@ export const QrStreamPasswordControl = ({
               </button>
             )}
           </div>
-          <span style={{ fontSize: "11px", color: "#718096", lineHeight: 1.3 }}>
+          <span style={{ fontSize: "11px", color: "var(--modal-text-muted)", lineHeight: 1.3 }}>
             {t("connect.passwordHint")}
           </span>
         </div>

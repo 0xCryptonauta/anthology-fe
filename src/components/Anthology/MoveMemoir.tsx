@@ -220,17 +220,14 @@ const MoveMemoirForm = ({
       </h4>
 
       <div style={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto" }}>
-        <ContractSelector
-          setSelectedContract={setDestination}
-          variant="light"
-        />
+        <ContractSelector setSelectedContract={setDestination} />
       </div>
 
       {copyOnly && !hasWritableDestination && (
         <p
           style={{
             margin: 0,
-            color: "#b45309",
+            color: "var(--modal-warning)",
             fontSize: "0.8rem",
             textAlign: "center",
           }}
@@ -287,8 +284,8 @@ const MoveMemoirForm = ({
           borderRadius: "0.75rem",
           fontWeight: 600,
           fontSize: "0.95rem",
-          backgroundColor: "#111827",
-          color: "#fff",
+          backgroundColor: "var(--modal-accent)",
+          color: "var(--modal-accent-ink)",
           border: "none",
           cursor:
             destination && !isSubmitting && (!copyOnly || hasWritableDestination)

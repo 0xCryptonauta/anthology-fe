@@ -170,14 +170,21 @@ export const AddToDiscover = () => {
                 maxWidth: "300px",
                 padding: "10px 14px",
                 fontSize: "16px",
-                border: "1px solid #d1d5db",
+                border: "1px solid var(--modal-control-border)",
                 borderRadius: "10px",
                 outline: "none",
+                backgroundColor: "var(--modal-control)",
+                color: "var(--modal-text)",
                 transition: "border-color 0.2s ease",
                 boxShadow: "0 1px 2px rgba(0, 0, 0, 0.05)",
               }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = "#6366f1")}
-              onBlur={(e) => (e.currentTarget.style.borderColor = "#d1d5db")}
+              onFocus={(e) =>
+                (e.currentTarget.style.borderColor = "var(--modal-accent)")
+              }
+              onBlur={(e) =>
+                (e.currentTarget.style.borderColor =
+                  "var(--modal-control-border)")
+              }
             />
           </div>
         </div>
@@ -186,8 +193,8 @@ export const AddToDiscover = () => {
             type="button"
             style={{
               padding: "10px 20px",
-              backgroundColor: "#6366f1",
-              color: "#fff",
+              backgroundColor: "var(--modal-accent)",
+              color: "var(--modal-accent-ink)",
               border: "none",
               borderRadius: "10px",
               fontSize: "16px",

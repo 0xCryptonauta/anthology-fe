@@ -91,7 +91,7 @@ export const NetworkSettings = () => {
           alignItems: "center",
           justifyContent: "space-around",
           //border: "1px solid white",
-          color: "#1a1a1a",
+          color: "var(--modal-text)",
           width: "fit-content",
           padding: "7px",
           borderRadius: "7px",
@@ -106,7 +106,7 @@ export const NetworkSettings = () => {
             flexDirection: "column",
           }}
         >
-          <span style={{ marginBottom: "10px", color: "black" }}>
+          <span style={{ marginBottom: "10px", color: "var(--modal-text)" }}>
             {t("network.setRpc")}
           </span>
           <textarea
@@ -116,9 +116,9 @@ export const NetworkSettings = () => {
               height: "120px",
               minHeight: "120px",
               maxHeight: "150px",
-              backgroundColor: "#f8fafc",
-              color: "#1a1a1a",
-              border: "1px solid #cbd5e1",
+              backgroundColor: "var(--modal-control)",
+              color: "var(--modal-text)",
+              border: "1px solid var(--modal-control-border)",
               borderRadius: "5px",
               width: "220px",
               padding: "8px",
@@ -132,7 +132,15 @@ export const NetworkSettings = () => {
           ></textarea>
         </div>
         <button
-          style={{ margin: "10px 0px", cursor: "pointer" }}
+          style={{
+            margin: "10px 0px",
+            cursor: "pointer",
+            backgroundColor: "var(--modal-control)",
+            border: "1px solid var(--modal-control-border)",
+            color: "var(--modal-text)",
+            borderRadius: "8px",
+            padding: "8px 14px",
+          }}
           onClick={async () => {
             handleRpcChange();
           }}

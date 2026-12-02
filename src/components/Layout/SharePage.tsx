@@ -197,7 +197,7 @@ export const SharePage = () => {
             style={{
               fontSize: "1rem",
               fontWeight: 600,
-              color: "#111827",
+              color: "var(--modal-text)",
               textAlign: "center",
             }}
           >

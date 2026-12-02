@@ -13,7 +13,7 @@ const checkboxRow = {
   alignItems: "center",
   gap: "6px",
   fontSize: "12px",
-  color: "#4a5568",
+  color: "var(--modal-text-muted)",
   cursor: "pointer",
 } as const;
 
@@ -82,7 +82,7 @@ export const QrGifArtControls = ({
         flexDirection: "column",
         gap: "6px",
         width: "100%",
-        color: "#1a1a1a",
+        color: "var(--modal-text)",
       }}
     >
       {enabled && statusText && (
@@ -90,7 +90,10 @@ export const QrGifArtControls = ({
           role={artState.status === "error" ? "alert" : "status"}
           style={{
             fontSize: "12px",
-            color: artState.status === "error" ? "#c53030" : "#4a5568",
+            color:
+              artState.status === "error"
+                ? "var(--modal-danger)"
+                : "var(--modal-text-muted)",
           }}
         >
           {statusText}
@@ -112,7 +115,7 @@ export const QrGifArtControls = ({
               background: "none",
               border: "none",
               padding: 0,
-              color: "#2b6cb0",
+              color: "var(--modal-accent)",
               fontSize: "13px",
               fontWeight: 600,
               cursor: "pointer",
@@ -142,7 +145,7 @@ export const QrGifArtControls = ({
             >
               <label
                 htmlFor={clampId}
-                style={{ fontSize: "12px", color: "#4a5568" }}
+                style={{ fontSize: "12px", color: "var(--modal-text-muted)" }}
               >
                 {t("connect.gifClamp", { percent: settings.clamp })}
               </label>
@@ -160,11 +163,11 @@ export const QrGifArtControls = ({
                 aria-describedby={describedBy}
                 style={{
                   width: "100%",
-                  accentColor: "#2b6cb0",
+                  accentColor: "var(--modal-accent)",
                   cursor: disabled ? "not-allowed" : "pointer",
                 }}
               />
-              <span id={hintId} style={{ fontSize: "11px", color: "#718096" }}>
+              <span id={hintId} style={{ fontSize: "11px", color: "var(--modal-text-muted)" }}>
                 {t("connect.gifClampHint")}
               </span>
               {settings.clamp > QR_ART_CLAMP_MIN && (
@@ -173,7 +176,7 @@ export const QrGifArtControls = ({
                   role="status"
                   style={{
                     fontSize: "11px",
-                    color: "#b45309",
+                    color: "var(--modal-warning)",
                     fontWeight: 600,
                   }}
                 >

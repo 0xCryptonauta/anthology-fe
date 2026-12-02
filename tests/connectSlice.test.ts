@@ -44,7 +44,7 @@ describe("connectSlice", () => {
     expect(state.qrArtSettings).toEqual(QR_ART_DEFAULTS);
     expect(state.qrLoadingAnimation).toBe(DEFAULT_QR_LOADING_ANIMATION);
     expect(state.qrLoadingAnimationEnabled).toBe(true);
-    expect(state.qrScanProgressBarEnabled).toBe(true);
+    expect(state.qrScanProgressBarEnabled).toBe(false);
   });
 
   test("stores the loading animation and its toggle", () => {
@@ -132,6 +132,6 @@ describe("connectSlice", () => {
     expect(state.qrArtSettings).toEqual(QR_ART_DEFAULTS);
     expect(state.qrLoadingAnimation).toBe(DEFAULT_QR_LOADING_ANIMATION);
     expect(state.qrLoadingAnimationEnabled).toBe(true);
-    expect(state.qrScanProgressBarEnabled).toBe(true);
+    expect(state.qrScanProgressBarEnabled).toBe(false);
   });
 });
