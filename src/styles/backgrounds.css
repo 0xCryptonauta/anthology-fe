@@ -220,6 +220,348 @@
      var(--c2);
 }
 
+.bg-geometric-flowers {
+  --s: 32px; /* control the size*/
+  --c1: #c02942;
+  --c2: #53777a;
+  --c3: #ecd078;
+  --c4: #d95b43;
+
+  background:
+    radial-gradient(var(--c1) 24%,#0000 25%),
+    radial-gradient(var(--c2) 30%,#0000 32%) calc(var(--s)/2) calc(var(--s)/2),
+    repeating-conic-gradient(from 30deg,var(--c3) 0 30deg,var(--c4) 0 25%);
+  background-size: var(--s) var(--s);
+}
+
+.bg-hearts {
+  --s: 48px; /* control the size*/
+  --c1: #e7525b;
+  --c2: #78dbf0;
+
+  --_g: 80%,var(--c1) 25.4%,#0000 26%;
+  background:
+    radial-gradient(at 80% var(--_g)),
+    radial-gradient(at 20% var(--_g)),
+    conic-gradient(from -45deg at 50% 41%,var(--c1) 90deg,var(--c2) 0)
+     calc(var(--s)/2) 0;
+  background-size: var(--s) var(--s);
+}
+
+.bg-zig-zag {
+  --s: 40px; /* control the size*/
+  --c1: #eceddc;
+  --c2: #29ab87;
+
+  --_g: var(--c1) 90deg,#0000 90.5deg;
+  background:
+    conic-gradient(from -45deg,var(--_g)),
+    conic-gradient(from 135deg,var(--_g)) calc(var(--s)/2) 0,
+    var(--c2);
+  background-size: var(--s) var(--s);
+}
+
+.bg-stars {
+  --s: 42px; /* control the size*/
+  --c1: #fff220;
+  --c2: #e181c2;
+
+  --d: calc(var(--s)/10); /* control the gap between stars */
+  --_g: var(--c1) 36deg,#0000 0;
+  background:
+    conic-gradient(from 162deg at calc(var(--s)*.5) calc(var(--s)*.68),var(--_g)),
+    conic-gradient(from 18deg at calc(var(--s)*.19) calc(var(--s)*.59),var(--_g)),
+    conic-gradient(from 306deg at calc(var(--s)*.81) calc(var(--s)*.59),var(--_g)),
+    var(--c2);
+  background-position: 0 calc(var(--s)*.35);
+  background-size: calc(var(--s) + var(--d)) calc(var(--s) + var(--d));
+}
+
+.bg-triangles-chevrons {
+  --s: 48px; /* control the size*/
+  --c1: #e0e4cc;
+  --c2: #69d2e7;
+
+  --_g: 90deg,#0000 0;
+  background:
+    conic-gradient(from 135deg,var(--c1) var(--_g))
+     calc(var(--s)/2) calc(var(--s)/4),
+    conic-gradient(from 135deg,var(--c2) var(--_g)),
+    conic-gradient(from 135deg at 50% 0,var(--c1) var(--_g)) var(--c2);
+  background-size: var(--s) calc(var(--s)/2);
+}
+
+.bg-plus-sign {
+  --s: 18px; /* control the size*/
+  --c1: #c0d860;
+  --c2: #604848;
+
+  --_c: #0000 75%,var(--c1) 0;
+  --_g1: conic-gradient(at 10% 50%,var(--_c));
+  --_g2: conic-gradient(at 50% 10%,var(--_c));
+  background:
+    var(--_g1),
+    var(--_g1) var(--s) calc(3*var(--s)),
+    var(--_g1) calc(2*var(--s)) var(--s),
+    var(--_g1) calc(3*var(--s)) calc(4*var(--s)),
+    var(--_g1) calc(4*var(--s)) calc(2*var(--s)),
+    var(--_g2) 0 calc(4*var(--s)),
+    var(--_g2) var(--s) calc(2*var(--s)),
+    var(--_g2) calc(2*var(--s)) 0,
+    var(--_g2) calc(3*var(--s)) calc(3*var(--s)),
+    var(--_g2) calc(4*var(--s)) var(--s),
+    var(--c2);
+  background-size: calc(5*var(--s)) calc(5*var(--s));
+}
+
+.bg-quatrefoils {
+  --s: 48px; /* control the size*/
+  --c1: #b09f79;
+  --c2: #476074;
+
+  --_g: #0000 83%,var(--c1) 85% 99%,#0000 101%;
+  background:
+    radial-gradient(27% 29% at right,var(--_g)) calc(var(--s)/2) var(--s),
+    radial-gradient(27% 29% at left,var(--_g)) calc(var(--s)/-2) var(--s),
+    radial-gradient(29% 27% at top,var(--_g)) 0 calc(var(--s)/2),
+    radial-gradient(29% 27% at bottom,var(--_g)) 0 calc(var(--s)/-2)
+    var(--c2);
+  background-size: calc(2*var(--s)) calc(2*var(--s));
+}
+
+.bg-striped-circles {
+  --s: 32px; /* control the size*/
+  --c1: #1a144a;
+  --c2: #2eb044;
+
+  --_g: conic-gradient(var(--c1) 25%,#0000 0) 0 0;
+  background:
+    var(--_g)/calc(2*var(--s)) calc(var(--s)/9.5),
+    var(--_g)/calc(var(--s)/9.5) calc(2*var(--s)),
+    repeating-conic-gradient(#0000 0 25%,var(--c1) 0 50%)
+     var(--s) 0/calc(2*var(--s)) calc(2*var(--s)),
+    radial-gradient(50% 50%,var(--c2) 98%,var(--c1))
+     0 0/var(--s) var(--s);
+}
+
+.bg-flower-petals {
+  --s: 32px; /* control the size*/
+  --c1: #f2b4a8;
+  --c2: #91204d;
+
+  --_g: radial-gradient(25% 25% at 25% 25%,var(--c1) 99%,#0000 101%);
+  background:
+    var(--_g) var(--s) var(--s)/calc(2*var(--s)) calc(2*var(--s)),
+    var(--_g) 0 0/calc(2*var(--s)) calc(2*var(--s)),
+    radial-gradient(50% 50%,var(--c2) 98%,#0000) 0 0/var(--s) var(--s),
+    repeating-conic-gradient(var(--c2) 0 25%,var(--c1) 0 50%)
+     calc(var(--s)/2) 0/calc(2*var(--s)) var(--s);
+}
+
+.bg-quarter-circles {
+  --s: 30px; /* control the size*/
+  --c1: #036564;
+  --c2: #e8ddcb;
+
+  --_g: var(--c1) 35%,#0000 36%;
+  background:
+    radial-gradient(at 100% 100%,var(--_g)),
+    radial-gradient(at 0 0,var(--_g))
+    var(--c2);
+  background-size: var(--s) var(--s);
+}
+
+.bg-colorful-circles {
+  --s: 46px; /* control the size*/
+  --c1: #0f9177;
+  --c2: #fdebad;
+  --c3: #d34434;
+  --c4: #b5d999;
+  --c5: #1a2030;
+
+  --_g: radial-gradient(#0000 70%,var(--c5) 71%);
+  background:
+    var(--_g),var(--_g) calc(var(--s)/2) calc(var(--s)/2),
+    conic-gradient(var(--c1) 25%,var(--c2) 0 50%,var(--c3) 0 75%,var(--c4) 0);
+  background-size: var(--s) var(--s);
+}
+
+.bg-arrows {
+  --s: 40px; /* control the size*/
+  --c1: #cff09e;
+  --c2: #3b8686;
+
+  background:
+    conic-gradient(#0000 75%,var(--c1) 0) 0 calc(var(--s)/4),
+    conic-gradient(from 45deg,var(--c1) 25%,var(--c2) 0);
+  background-size: var(--s) var(--s);
+}
+
+.bg-honeycomb {
+  --s: 20px; /* control the size*/
+  --c1: #2fb8ac;
+  --c2: #ecbe13;
+
+  --c: #0000,var(--c1) .5deg 119.5deg,#0000 120deg;
+  --_g1: conic-gradient(from 60deg at 56.25% calc(425%/6),var(--c));
+  --_g2: conic-gradient(from 180deg at 43.75% calc(425%/6),var(--c));
+  --_g3: conic-gradient(from -60deg at 50% calc(175%/12),var(--c));
+  background:
+    var(--_g1),var(--_g1) var(--s) calc(1.73*var(--s)),
+    var(--_g2),var(--_g2) var(--s) calc(1.73*var(--s)),
+    var(--_g3) var(--s) 0,var(--_g3) 0 calc(1.73*var(--s))
+    var(--c2);
+  background-size: calc(2*var(--s)) calc(3.46*var(--s));
+}
+
+.bg-shuriken {
+  --s: 12px; /* control the size*/
+  --c1: #88c425;
+  --c2: #1b676b;
+
+  --c: var(--c1) 25%,#0000 0;
+  --_s:/calc(6*var(--s)) calc(6*var(--s));
+  --_g1: var(--_s) conic-gradient(from 45deg at calc(250%/3),var(--c));
+  --_g2: var(--_s) conic-gradient(from 135deg at 50% calc(250%/3),var(--c));
+  --_g3: var(--_s) conic-gradient(from 225deg at calc(50%/3),var(--c));
+  --_g4: var(--_s) conic-gradient(from -45deg at 50% calc(50%/3),var(--c));
+  background:
+    calc(2*var(--s)) calc(5*var(--s)) var(--_g4),
+    calc(5*var(--s)) calc(2*var(--s)) var(--_g4),
+    0 calc(4*var(--s)) var(--_g3),
+    calc(3*var(--s)) var(--s) var(--_g3),
+    calc(2*var(--s)) calc(3*var(--s)) var(--_g2),
+    calc(5*var(--s)) 0 var(--_g2),
+    var(--s) var(--s) var(--_g1),
+    calc(4*var(--s)) calc(4*var(--s)) var(--_g1),
+    conic-gradient(at calc(100%/3) calc(200%/3),var(--c))
+     0 0/calc(3*var(--s)) calc(3*var(--s)) var(--c2);
+}
+
+.bg-leafs {
+  --s: 26px; /* control the size*/
+  --c1: #9d2053;
+  --c2: #b5d8eb;
+
+  --c: var(--c1) 99%,#0000 101%;
+  background:
+    radial-gradient(var(--s) at 100% 100%,var(--c)),
+    radial-gradient(var(--s) at 100% 0,var(--c)) calc(3*var(--s)/2) 0,
+    radial-gradient(var(--s) at 0 100%,var(--c)) calc(var(--s)/2) 0,
+    radial-gradient(var(--s) at 0 0,var(--c)) calc(2*var(--s)) 0
+    var(--c2);
+  background-size: calc(3*var(--s)) calc(5*var(--s)/2);
+}
+
+.bg-butterflies {
+  --s: 36px; /* control the size*/
+  --c1: #ecf081;
+  --c2: #ab3e5b;
+
+  background:
+    conic-gradient(at 25% 75%,#0000 25%,var(--c1) 0)
+     calc(var(--s)/-8) calc(var(--s)/8)/var(--s) var(--s),
+    radial-gradient(50% 50%,var(--c1) 24%,var(--c2) 26% 74%,#0000 76%)
+     0 0/var(--s) var(--s),
+    conic-gradient(var(--c1) 75%,var(--c2) 0)
+     calc(var(--s)/2) calc(var(--s)/2)/
+     calc(2*var(--s)) calc(2*var(--s));
+}
+
+.bg-retro-circles {
+  --s: 40px; /* control the size*/
+  --c1: #655643;
+  --c2: #80bca3;
+
+  background:
+    radial-gradient(var(--c1) 15%,
+      #0000 17% 20%,var(--c1) 22% 25%,
+      #0000 27% 30%,var(--c1) 32% 35%,
+      #0000 37% 40%,var(--c1) 42% 45%,
+      #0000 47% 50%,var(--c1) 52% 55%,var(--c2) 57%)
+     calc(var(--s)/2) 0/var(--s) var(--s),
+    repeating-conic-gradient(var(--c1) 0 25%,var(--c2) 0 50%)
+     0 0/calc(2*var(--s)) calc(2*var(--s));
+}
+
+.bg-optical-illusion {
+  --s: 24px; /* control the size*/
+  --c1: #5e412f;
+  --c2: #fcebb6;
+
+  background:
+    radial-gradient(25% 50%,var(--c1) 98%,#0000)
+     var(--s) 0/calc(2*var(--s)) var(--s),
+    radial-gradient(25% 50%,var(--c2) 98%,#0000)
+     0 0/calc(2*var(--s)) var(--s),
+    repeating-conic-gradient(var(--c1) 0 25%,var(--c2) 0 50%)
+     0 0/calc(2*var(--s)) calc(2*var(--s));
+}
+
+.bg-two-color-circles {
+  --s: 40px; /* control the size*/
+  --c1: #5a3d31;
+  --c2: #e5edb8;
+
+  background:
+    radial-gradient(#0000 50%,var(--c1) 52% 55%,var(--c2) 57%)
+     0 0/var(--s) var(--s),
+    repeating-linear-gradient(45deg,var(--c1) 0 25%,var(--c2) 0 50%)
+     0 0/calc(2*var(--s)) calc(2*var(--s));
+}
+
+.bg-octagons {
+  --s: 52px; /* control the size*/
+  --c1: #5e9fa3;
+  --c2: #dcd1b4;
+
+  --c: #0000,var(--c1) 2deg 133deg,#0000 135deg;
+  --_g1: conic-gradient(from -112.5deg at 25% 25%,var(--c));
+  --_g2: conic-gradient(from -22.5deg at 75% 25%,var(--c));
+  --_g3: conic-gradient(from 67.5deg at 75% 75%,var(--c));
+  --_g4: conic-gradient(from 157.5deg at 25% 75%,var(--c));
+  background:
+    var(--_g1),var(--_g1),var(--_g2),var(--_g2),
+    var(--_g3),var(--_g3),var(--_g4),var(--_g4) var(--c2);
+  background-position: 0 0,calc(var(--s)/2) calc(var(--s)/2);
+  background-size: var(--s) var(--s);
+}
+
+.bg-ovals {
+  --s: 20px; /* control the size*/
+  --c1: #ffe545;
+  --c2: #c2a34f;
+
+  --c: var(--c1) calc(100% - 2px),#0000;
+  --r: calc(2.414*var(--s));
+  --p: calc(1.414*var(--s));
+  --g: radial-gradient(var(--s),var(--c));
+  background:
+    radial-gradient(var(--r) at 0 0,var(--c)),
+    radial-gradient(var(--r) at 0 100%,var(--c)),
+    radial-gradient(var(--r) at 100% 0,var(--c)),
+    radial-gradient(var(--r) at 100% 100%,var(--c)),
+    var(--g),var(--g),var(--g),var(--g) var(--c2);
+  background-position:
+    var(--r) var(--r),0 var(--p),var(--p) 0,
+    calc(-1*var(--s)) calc(-1*var(--s));
+  background-size: calc(2*var(--r)) calc(2*var(--r));
+}
+
+.bg-semi-circles {
+  --s: 22px; /* control the size*/
+  --c1: #0b486b;
+  --c2: #cff09e;
+
+  --_g: radial-gradient(var(--c1) 49%,#0000 50%);
+  background:
+    var(--_g) calc(var(--s)/-2) calc(var(--s)/2),
+    repeating-conic-gradient(from 45deg,var(--c2) 0 25%,#0000 0 50%)
+     calc(var(--s)/2) calc(var(--s)/2),
+    var(--_g),var(--_g) var(--s) var(--s) var(--c2);
+  background-size: calc(2*var(--s)) calc(2*var(--s));
+}
+
 .bg-dark-film::before {
   content: '';
   position: absolute;
