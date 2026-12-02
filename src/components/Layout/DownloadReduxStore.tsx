@@ -8,7 +8,7 @@ import {
   type ReactElement,
 } from "react";
 import { downloadObjAsJson } from "@src/utils/downloadObjAsJson";
-import { pickDiscoveries } from "@src/utils/discover";
+import { buildDiscoveriesPayload } from "@src/utils/discover";
 import { useConnection } from "wagmi";
 import { Modal } from "./Modal";
 import { SelectAnthologiesForDownload } from "@components/Factory/SelectAnthologiesForDownload";
@@ -61,16 +61,16 @@ export const DownloadReduxStore = ({
   trigger,
 }: DownloadReduxStoreProps = {}) => {
   const { t } = useTranslation();
-  const { users, userContracts, contractsTitles } = useAppSelector(
-    (state) => state.factory
+  const memories = useAppSelector(
+    (state) => state.discoveredMemories.memories
   );
   const localAnthology = useAppSelector((state) => state.localAnthology);
-  const discoveries = useMemo(
-    () => pickDiscoveries({ users, userContracts, contractsTitles }),
-    [users, userContracts, contractsTitles]
-  );
   const { addToast } = useToast();
-  const { isConnected } = useConnection();
+  const { address, isConnected } = useConnection();
+  const discoveries = useMemo(
+    () => buildDiscoveriesPayload(memories, address),
+    [address, memories]
+  );
 
   const [addDiscovery, setAddDiscovery] = useState(false);
   // Share via QR starts with no scope selected: the user must choose

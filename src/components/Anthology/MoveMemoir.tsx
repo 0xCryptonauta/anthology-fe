@@ -223,7 +223,6 @@ const MoveMemoirForm = ({
         <ContractSelector
           setSelectedContract={setDestination}
           variant="light"
-          showUserSelect={false}
         />
       </div>
 

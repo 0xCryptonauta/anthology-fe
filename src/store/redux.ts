@@ -5,6 +5,7 @@ import anthologyReducer from "./slices/anthologySlice";
 import dappReducer from "./slices/dappSlice";
 import localAnthologyReducer from "./slices/localAnthologySlice";
 import connectReducer from "./slices/connectSlice";
+import discoveredMemoriesReducer from "./slices/discoveredMemoriesSlice";
 import storage from "redux-persist/lib/storage";
 
 import {
@@ -32,6 +33,7 @@ const rootReducer = combineReducers({
   dapp: dappReducer,
   localAnthology: localAnthologyReducer,
   connect: connectReducer,
+  discoveredMemories: discoveredMemoriesReducer,
 });
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

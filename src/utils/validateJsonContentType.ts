@@ -3,7 +3,7 @@ import { localAnthologyState } from "@src/store/slices/localAnthologySlice";
 import { Address, SkinType } from "@src/types/common";
 import type { SharedBy } from "@src/types/connect";
 
-type LocalMemoryType = {
+export type LocalMemoryType = {
   users: Address[]; //local users is just one, or not?
   userContracts: { [key: Address]: Address[] };
   contractsTitles: { [key: Address]: string };
