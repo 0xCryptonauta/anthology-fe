@@ -2,6 +2,8 @@ import { UserContracts } from "@components/Factory/UserContracts";
 import { ContractsSyncMessage } from "@components/Factory/ContractsSyncMessage";
 import { useAppSelector } from "@src/store/utils/hooks";
 import { useSyncUserContracts } from "@src/hooks/useSyncUserContracts";
+import { useGetFactoryInfo } from "@src/hooks/useGetFactoryInfo";
+import { useIsWhitelisted } from "@src/hooks/useIsWhitelisted";
 import { Address } from "@src/types/common";
 import { useTranslation } from "@src/i18n/useTranslation";
 
@@ -13,12 +15,14 @@ interface Contract {
 
 export const CurrentUserView = () => {
   const { t } = useTranslation();
-  const { userContracts, contractsTitles, whitelistedUsers } = useAppSelector(
+  useGetFactoryInfo();
+  const { userContracts, contractsTitles } = useAppSelector(
     (state) => state.factory
   );
 
   const { userAddr } = useAppSelector((state) => state.user);
   const { status, reload } = useSyncUserContracts(userAddr);
+  const isWhitelisted = useIsWhitelisted(userAddr);
 
   const userTitles: Contract[] = (userContracts[userAddr] ?? []).map(
     (contractAddr: Address, index: number) => ({
@@ -53,8 +57,10 @@ export const CurrentUserView = () => {
           empty={userTitles.length === 0}
           reload={reload}
         />
-        {!whitelistedUsers.includes(userAddr) && (
-          <span style={{ color: "Red" }}>{t("discover.notWhitelisted")}</span>
+        {isWhitelisted === false && (
+          <span role="status" style={{ color: "#fecaca" }}>
+            {t("discover.notWhitelisted")}
+          </span>
         )}
       </div>
 

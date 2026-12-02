@@ -2,16 +2,20 @@ import { readAnthology } from "@src/contract-functions/anthologyFunctions";
 import { readFactory } from "@src/contract-functions/factoryFunctions";
 
 export const fetchFactoryInfo = async () => {
-  const contractInfo = (await readFactory("getContractInfo")) as {
-    owner: string;
-    isFrozen: boolean;
-    whitelistEnabled: boolean;
-    useErc20: boolean;
-    erc20Token: string;
-    anthologyPrice: number;
-    userCount: number;
-    usersCP: number;
-  };
+  const contractInfo = (await readFactory("getContractInfo")) as
+    | {
+        owner: string;
+        isFrozen: boolean;
+        whitelistEnabled: boolean;
+        useErc20: boolean;
+        erc20Token: string;
+        anthologyPrice: number;
+        userCount: number;
+        usersCP: number;
+      }
+    | undefined;
+
+  if (!contractInfo) return undefined;
 
   return {
     ...contractInfo,
