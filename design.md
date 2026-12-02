@@ -104,7 +104,7 @@ category color.
   The card itself never scrolls, so the pattern and its black `::before` film
   stay fixed instead of scrolling away and revealing the sheet behind.
 - **Patterned cards are opaque** — the base stays `#0d1117`; the pattern and
-  the `rgba(0,0,0,0.85)` film sit on top. Never make a modal card transparent
+  the `rgba(0,0,0,0.8)` film sit on top. Never make a modal card transparent
   when it overlaps another panel or its text will ghost through.
 - **Dark surface by default** — `#0d1117` card, `#e6edf3` text, `#30363d`
   border, 14px radius, `color-scheme: dark` for native controls. Inputs and
@@ -207,10 +207,11 @@ category color.
 - The scanner has a persisted **Loading animation** checkbox (default on).
   Turning it off exposes the raw camera. The overlay starts at 0% and the
   selected animation name is shown beside the checkbox.
-- **Settings → QR** also has a **Scan progress bar** switch (default on). When
-  off, the receiver hides the bar and the blocks/frames readout; the camera
+- **Settings → QR** also has a **Scan progress bar** switch (default off). When
+  on, the receiver shows the bar and the blocks/frames readout; the camera
   hint stays visible. The bar is 7px tall and the centered readout sits 4px
-  below it.
+  below it. Existing persisted stores are migrated once so the old `true`
+  default does not keep it on.
 - WebGL2 or shader failure is silent: the canvas stays transparent and the raw
   camera remains visible. The canvas is `aria-hidden` and pointer-events-free.
 - ASCII bloom uses a fixed 56-column grid; glyphs and the dim cell background
@@ -238,12 +239,15 @@ category color.
   fallback in a follow-up.
 
 ### Reading panels (/about, /privacy)
-- Shared `readingPanelStyle` (`src/styles/readingPanelStyles.ts`): solid white
-  (`rgba(255,255,255,1)`), radius 12px, padding 24px, max-width 720px.
+- Shared `readingPanelStyle` (`src/styles/readingPanelStyles.ts`): dark
+  `#0d1117` surface, `#e6edf3` text, radius 12px, padding 24px, max-width
+  720px, `color-scheme: dark`.
 - About expands to 1040px with 20px/12px padding in onboarding mode.
 - Both pages use `readingPageStyle` with top alignment, `50vh` minimum
   height and 2rem/1rem outer padding, so navigating between them doesn't jump.
-- Black text (`#1a1a1a`); section headings in amber `#b45309`.
+- Light text; section headings in amber `#f0b72f`. The hashed pattern uses the
+  same 80% black film as modals. The About onboarding iframe stays light
+  (`#fdfaf4`) because its document is authored for a light background.
 
 ## Icons
 

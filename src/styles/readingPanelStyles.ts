@@ -17,9 +17,10 @@ export const readingPageStyle: CSSProperties = {
 export const readingPanelStyle: CSSProperties = {
   width: "100%",
   maxWidth: "720px",
-  backgroundColor: "rgba(255, 255, 255, 1)",
+  backgroundColor: "var(--modal-bg)",
   borderRadius: "12px",
   padding: "24px",
   boxSizing: "border-box",
-  color: "#1a1a1a",
+  color: "var(--modal-text)",
+  colorScheme: "dark",
 };

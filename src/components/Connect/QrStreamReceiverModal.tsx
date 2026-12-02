@@ -92,7 +92,7 @@ const ScannerView = ({
     resolveQrLoadingAnimation(state.connect.qrLoadingAnimation)
   );
   const progressBarEnabled = useAppSelector(
-    (state) => state.connect.qrScanProgressBarEnabled !== false
+    (state) => state.connect.qrScanProgressBarEnabled === true
   );
   const [unlockPassword, setUnlockPassword] = useState("");
   const [unlocking, setUnlocking] = useState(false);

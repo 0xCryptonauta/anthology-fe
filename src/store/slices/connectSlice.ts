@@ -40,7 +40,7 @@ const initialState: ConnectState = {
   qrArtSettings: { ...QR_ART_DEFAULTS },
   qrLoadingAnimation: DEFAULT_QR_LOADING_ANIMATION,
   qrLoadingAnimationEnabled: true,
-  qrScanProgressBarEnabled: true,
+  qrScanProgressBarEnabled: false,
 };
 
 export const connectSlice = createSlice({

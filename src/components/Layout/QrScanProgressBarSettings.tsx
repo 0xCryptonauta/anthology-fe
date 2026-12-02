@@ -7,7 +7,7 @@ export const QrScanProgressBarSettings = () => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const enabled = useAppSelector(
-    (state) => state.connect.qrScanProgressBarEnabled !== false
+    (state) => state.connect.qrScanProgressBarEnabled === true
   );
 
   return (

@@ -7,6 +7,7 @@ import localAnthologyReducer from "./slices/localAnthologySlice";
 import connectReducer from "./slices/connectSlice";
 import discoveredMemoriesReducer from "./slices/discoveredMemoriesSlice";
 import storage from "redux-persist/lib/storage";
+import { migratePersistedState } from "./persistMigration";
 
 import {
   persistStore,
@@ -21,7 +22,11 @@ import {
 
 const persistConfig = {
   key: "root",
-  //version: 1,
+  version: 1,
+  migrate: (
+    state: Parameters<typeof migratePersistedState>[0],
+    version: number
+  ) => Promise.resolve(migratePersistedState(state, version)),
   storage, // sessionStorage
   //whitelist: ["anthology", "factory", "user"], // slices gestionados por redux-persist
 };

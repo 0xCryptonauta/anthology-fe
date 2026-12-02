@@ -15,13 +15,13 @@ const headingStyle = {
   fontWeight: 600,
   marginBottom: "0.4rem",
   marginTop: "1.5rem",
-  color: "#b45309",
+  color: "var(--modal-warning)",
 };
 
 const paragraphStyle = {
   fontSize: "0.95rem",
   lineHeight: 1.6,
-  color: "#1a1a1a",
+  color: "var(--modal-text)",
   marginBottom: "1rem",
 };
 
@@ -30,16 +30,16 @@ const subHeadingStyle = {
   fontWeight: 600,
   marginBottom: "0.3rem",
   marginTop: "1.25rem",
-  color: "#1a1a1a",
+  color: "var(--modal-text)",
 };
 
 const quoteStyle = {
   fontSize: "0.95rem",
   fontStyle: "italic",
-  color: "#333",
+  color: "var(--modal-text-muted)",
   margin: "0 0 0.35rem 0",
   paddingLeft: "1rem",
-  borderLeft: "3px solid #b45309",
+  borderLeft: "3px solid var(--modal-warning)",
 };
 
 export const AboutView = () => {
@@ -91,6 +91,7 @@ export const AboutView = () => {
               ? `reading-panel-pattern ${getBgClass("about")}`
               : undefined
           }
+          data-bs-theme="dark"
           style={{
             ...readingPanelStyle,
             backgroundColor: categoryBackgroundsEnabled
@@ -106,7 +107,7 @@ export const AboutView = () => {
               fontSize: "1.8rem",
               marginBottom: "1rem",
               textAlign: "center",
-              color: "#1a1a1a",
+              color: "var(--modal-text)",
             }}
           >
             Anthology
@@ -137,9 +138,10 @@ export const AboutView = () => {
                 height: "36px",
                 padding: "0 14px",
                 borderRadius: "8px",
-                border: "1px solid #ccc",
-                backgroundColor: !showOnboarding ? "#f7fafc" : "rgba(247, 250, 252, 0.75)",
-                color: "#2b6cb0",
+                border: "1px solid var(--modal-control-border)",
+                backgroundColor: "var(--modal-control)",
+                color: "var(--modal-accent)",
+                opacity: showOnboarding ? 0.7 : 1,
                 fontSize: "14px",
                 fontWeight: "bold",
                 whiteSpace: "nowrap",
@@ -159,9 +161,15 @@ export const AboutView = () => {
                 height: "36px",
                 padding: "0 14px",
                 borderRadius: "8px",
-                border: showOnboarding ? "1px solid #0891b2" : "1px solid #ccc",
-                backgroundColor: showOnboarding ? "#0891b2" : "#f7fafc",
-                color: showOnboarding ? "#ffffff" : "#0891b2",
+                border: showOnboarding
+                  ? "1px solid var(--modal-accent)"
+                  : "1px solid var(--modal-control-border)",
+                backgroundColor: showOnboarding
+                  ? "var(--modal-accent)"
+                  : "var(--modal-control)",
+                color: showOnboarding
+                  ? "var(--modal-accent-ink)"
+                  : "var(--modal-accent)",
                 fontSize: "14px",
                 fontWeight: "bold",
                 whiteSpace: "nowrap",
@@ -285,7 +293,7 @@ export const AboutView = () => {
           )}
 
           <p style={{ ...paragraphStyle, margin: "1.5rem 0 0" }}>
-            <Link to="/privacy" style={{ color: "#1a1a1a" }}>
+            <Link to="/privacy" style={{ color: "var(--modal-accent)" }}>
               {t("about.privacyLink")} →
             </Link>
           </p>

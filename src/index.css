@@ -220,7 +220,7 @@ html {
 /* Modals sit on a dark surface, so the pattern uses a black film. The film is
    stronger than the page film so muted panel text (#94a3b8) stays >= 4.5:1. */
 .modal-pattern.bg-overlay::before {
-  background: rgba(0, 0, 0, 0.85);
+  background: rgba(0, 0, 0, 0.8);
 }
 
 /* Light modal surface (unused today, kept for the surface="light" escape
@@ -241,10 +241,9 @@ html {
   opacity: 1;
 }
 
-/* /about and /privacy: the reading panel keeps dark body text, so the
-   hashed pattern sits under a light film instead of the dark one. */
+/* /about and /privacy: dark reading panel, same treatment as modals. */
 .reading-panel-pattern.bg-overlay::before {
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(0, 0, 0, 0.8);
 }
 
 /* Anthology info + settings sheet, matching the /settings surface. */
