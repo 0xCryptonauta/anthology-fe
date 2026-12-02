@@ -293,7 +293,7 @@ export const DownloadReduxStore = ({
           borderRadius: "16px",
           backgroundColor: "transparent",
           fontFamily: `"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif`,
-          color: "#1a1a1a",
+          color: "var(--modal-text)",
         }}
       >
         {sharePayload ? (
@@ -340,7 +340,7 @@ export const DownloadReduxStore = ({
                 style={{
                   margin: "-8px 0 16px",
                   fontSize: "13px",
-                  color: "#6b7280",
+                  color: "var(--modal-text-muted)",
                   textAlign: "center",
                 }}
               >
@@ -420,7 +420,9 @@ export const DownloadReduxStore = ({
                       style={{
                         padding: "10px 5px",
                         borderRadius: "8px",
-                        border: "1px solid #ccc",
+                        border: "1px solid var(--modal-control-border)",
+                        backgroundColor: "var(--modal-control)",
+                        color: "var(--modal-text)",
                         fontSize: "14px",
                         outline: "none",
                         transition: "border-color 0.2s",
@@ -436,8 +438,8 @@ export const DownloadReduxStore = ({
                   onClick={downloadUserSelection}
                   style={{
                     marginTop: "20px",
-                    backgroundColor: "#3b82f6",
-                    color: "#fff",
+                    backgroundColor: "var(--modal-accent)",
+                    color: "var(--modal-accent-ink)",
                     fontWeight: "500",
                     fontSize: "15px",
                     padding: "12px",
@@ -447,16 +449,18 @@ export const DownloadReduxStore = ({
                     transition: "background-color 0.2s",
                   }}
                   onMouseOver={(e) =>
-                    (e.currentTarget.style.backgroundColor = "#2563eb")
+                    (e.currentTarget.style.backgroundColor = "#06b6d4")
                   }
                   onMouseOut={(e) =>
-                    (e.currentTarget.style.backgroundColor = "#3b82f6")
+                    (e.currentTarget.style.backgroundColor =
+                      "var(--modal-accent)")
                   }
                   onFocus={(e) =>
-                    (e.currentTarget.style.backgroundColor = "#2563eb")
+                    (e.currentTarget.style.backgroundColor = "#06b6d4")
                   }
                   onBlur={(e) =>
-                    (e.currentTarget.style.backgroundColor = "#3b82f6")
+                    (e.currentTarget.style.backgroundColor =
+                      "var(--modal-accent)")
                   }
                 >
                   {addCustomSelection
@@ -472,8 +476,8 @@ export const DownloadReduxStore = ({
                   disabled={!addLocal && !addCustomSelection}
                   style={{
                     marginTop: "20px",
-                    backgroundColor: "#3b82f6",
-                    color: "#fff",
+                    backgroundColor: "var(--modal-accent)",
+                    color: "var(--modal-accent-ink)",
                     fontWeight: "500",
                     fontSize: "15px",
                     padding: "12px",
@@ -510,6 +514,6 @@ const checkboxLabelStyle: React.CSSProperties = {
 const checkboxInputStyle: React.CSSProperties = {
   width: "18px",
   height: "18px",
-  accentColor: "#3b82f6",
+  accentColor: "var(--modal-accent)",
   cursor: "pointer",
 };

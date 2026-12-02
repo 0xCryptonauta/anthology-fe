@@ -57,7 +57,7 @@ export const NametagForm = ({ onSaved, onCancel }: NametagFormProps) => {
         display: "flex",
         flexDirection: "column",
         gap: "10px",
-        color: "#1a1a1a",
+        color: "var(--modal-text)",
         boxSizing: "border-box",
       }}
     >
@@ -80,10 +80,12 @@ export const NametagForm = ({ onSaved, onCancel }: NametagFormProps) => {
         style={{
           padding: "10px 12px",
           borderRadius: "8px",
-          border: error ? "1px solid #dc2626" : "1px solid #ccc",
+          border: error
+            ? "1px solid var(--modal-danger-fill)"
+            : "1px solid var(--modal-control-border)",
           fontSize: "14px",
-          color: "#1a1a1a",
-          backgroundColor: "#fff",
+          color: "var(--modal-text)",
+          backgroundColor: "var(--modal-control)",
           outline: "none",
         }}
       />
@@ -92,13 +94,13 @@ export const NametagForm = ({ onSaved, onCancel }: NametagFormProps) => {
         <span
           id={errorId}
           role="alert"
-          style={{ color: "#dc2626", fontSize: "12px" }}
+          style={{ color: "var(--modal-danger)", fontSize: "12px" }}
         >
           {errorMessage}
         </span>
       )}
 
-      <p style={{ margin: 0, color: "#4a5568", fontSize: "12px" }}>
+      <p style={{ margin: 0, color: "var(--modal-text-muted)", fontSize: "12px" }}>
         {t("connect.nametagHelp")}
       </p>
 
@@ -110,9 +112,9 @@ export const NametagForm = ({ onSaved, onCancel }: NametagFormProps) => {
             style={{
               padding: "10px 16px",
               borderRadius: "8px",
-              border: "1px solid #cbd5e1",
-              backgroundColor: "#f8fafc",
-              color: "#1a1a1a",
+              border: "1px solid var(--modal-control-border)",
+              backgroundColor: "var(--modal-control)",
+              color: "var(--modal-text)",
               fontWeight: 500,
               cursor: "pointer",
             }}
@@ -127,9 +129,15 @@ export const NametagForm = ({ onSaved, onCancel }: NametagFormProps) => {
           style={{
             padding: "10px 16px",
             borderRadius: "8px",
-            border: "none",
-            backgroundColor: error ? "#a0aec0" : "#2b6cb0",
-            color: "#fff",
+            border: error
+              ? "1px solid var(--modal-control-border)"
+              : "1px solid var(--modal-accent)",
+            backgroundColor: error
+              ? "var(--modal-control)"
+              : "var(--modal-accent)",
+            color: error
+              ? "var(--modal-text-muted)"
+              : "var(--modal-accent-ink)",
             fontWeight: 500,
             cursor: error ? "not-allowed" : "pointer",
           }}

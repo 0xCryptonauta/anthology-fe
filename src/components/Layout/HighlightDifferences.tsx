@@ -8,7 +8,7 @@ export const HighlightDifferences = (str1: string, str2: string) => {
       str2Index++;
     } else {
       result.push(
-        <span key={i} style={{ color: "red" }}>
+        <span key={i} style={{ color: "var(--modal-danger)" }}>
           {str1[i]}
         </span>
       );

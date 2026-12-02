@@ -337,7 +337,7 @@ export const QrStreamSharePanel = ({
         gap: "8px",
         width: "100%",
         maxWidth: "300px",
-        color: "#1a1a1a",
+        color: "var(--modal-text)",
         boxSizing: "border-box",
       }}
     >
@@ -349,7 +349,7 @@ export const QrStreamSharePanel = ({
             alignSelf: "flex-start",
             background: "none",
             border: "none",
-            color: "#2b6cb0",
+            color: "var(--modal-accent)",
             cursor: "pointer",
             padding: 0,
           }}
@@ -378,7 +378,7 @@ export const QrStreamSharePanel = ({
               style={{
                 fontSize: "13px",
                 fontWeight: 700,
-                color: "#1a1a1a",
+                color: "var(--modal-text)",
               }}
             >
               {t("connect.sharingAs")}
@@ -388,7 +388,7 @@ export const QrStreamSharePanel = ({
               style={{
                 fontSize: "20px",
                 fontWeight: 800,
-                color: hasNametag ? "#166534" : "#c53030",
+                color: hasNametag ? "var(--modal-success)" : "var(--modal-danger)",
                 overflowWrap: "anywhere",
               }}
             >
@@ -408,10 +408,10 @@ export const QrStreamSharePanel = ({
               opacity: gifExporting ? 0.6 : 1,
               fontSize: "13px",
               color: gifExporting
-                ? "#a0aec0"
+                ? "var(--modal-text-muted)"
                 : hasNametag
-                ? "#4a5568"
-                : "#c53030",
+                ? "var(--modal-text-muted)"
+                : "var(--modal-danger)",
               textDecoration: "underline",
             }}
           >
@@ -427,7 +427,7 @@ export const QrStreamSharePanel = ({
               maxWidth: "100%",
               borderRadius: "10px",
               backgroundColor: "#fff",
-              border: "1px solid #e2e8f0",
+              border: "1px solid var(--modal-border)",
               display: "grid",
               placeItems: "center",
               overflow: "hidden",
@@ -450,7 +450,7 @@ export const QrStreamSharePanel = ({
             <span
               role={overBudget || writerError ? "alert" : "status"}
               aria-live="polite"
-              style={{ fontSize: "12px", color: "#4a5568" }}
+              style={{ fontSize: "12px", color: "var(--modal-text-muted)" }}
             >
               {pending
                 ? t("connect.preparing")
@@ -473,7 +473,7 @@ export const QrStreamSharePanel = ({
                       alignItems: "center",
                       gap: "6px",
                       fontSize: "13px",
-                      color: "#4a5568",
+                      color: "var(--modal-text-muted)",
                       cursor: gifExporting ? "not-allowed" : "pointer",
                       opacity: gifExporting ? 0.6 : 1,
                     }}
@@ -488,7 +488,7 @@ export const QrStreamSharePanel = ({
                       style={{
                         width: "18px",
                         height: "18px",
-                        accentColor: "#2b6cb0",
+                        accentColor: "var(--modal-accent)",
                         cursor: gifExporting ? "not-allowed" : "pointer",
                       }}
                     />
@@ -506,7 +506,7 @@ export const QrStreamSharePanel = ({
               gap: "2px",
               width: "100%",
               fontSize: "12px",
-              color: "#4a5568",
+              color: "var(--modal-text-muted)",
             }}
           >
             <span>
@@ -525,7 +525,7 @@ export const QrStreamSharePanel = ({
               aria-label={t("connect.streamSpeed")}
               style={{
                 width: "100%",
-                accentColor: "#2b6cb0",
+                accentColor: "var(--modal-accent)",
                 cursor:
                   !writer || writerError || overBudget || gifExporting
                     ? "not-allowed"
@@ -556,7 +556,7 @@ export const QrStreamSharePanel = ({
                 style={{
                   background: "none",
                   border: "none",
-                  color: canExportGif ? "#2b6cb0" : "#a0aec0",
+                  color: canExportGif ? "var(--modal-accent)" : "var(--modal-text-muted)",
                   cursor: canExportGif ? "pointer" : "not-allowed",
                   fontSize: "12px",
                   textDecoration: "underline",
@@ -578,7 +578,7 @@ export const QrStreamSharePanel = ({
                   <span
                     role="status"
                     aria-live="polite"
-                    style={{ fontSize: "11px", color: "#4a5568" }}
+                    style={{ fontSize: "11px", color: "var(--modal-text-muted)" }}
                   >
                     {t("connect.gifExporting", { percent: gifProgress })}
                   </span>
@@ -590,7 +590,7 @@ export const QrStreamSharePanel = ({
                       border: "none",
                       padding: 0,
                       minHeight: "32px",
-                      color: "#2b6cb0",
+                      color: "var(--modal-accent)",
                       cursor: "pointer",
                       fontSize: "11px",
                       textDecoration: "underline",
@@ -601,7 +601,7 @@ export const QrStreamSharePanel = ({
                   <span
                     style={{
                       fontSize: "11px",
-                      color: "#718096",
+                      color: "var(--modal-text-muted)",
                       textAlign: "center",
                     }}
                   >
@@ -613,7 +613,7 @@ export const QrStreamSharePanel = ({
               {gifExportError && (
                 <span
                   role="alert"
-                  style={{ fontSize: "11px", color: "#c53030" }}
+                  style={{ fontSize: "11px", color: "var(--modal-danger)" }}
                 >
                   {t(GIF_ERROR_KEYS[gifExportError])}
                 </span>
@@ -625,7 +625,7 @@ export const QrStreamSharePanel = ({
             style={{
               margin: 0,
               fontSize: "11px",
-              color: "#718096",
+              color: "var(--modal-text-muted)",
               textAlign: "center",
             }}
           >

@@ -71,8 +71,10 @@ export const MemoirContentField = ({
       style={{
         position: "relative",
         width: "100%",
-        backgroundColor: "#fff",
-        border: invalid ? "1px solid #dc2626" : "1px solid #d1d5db",
+        backgroundColor: "var(--modal-control)",
+        border: invalid
+          ? "1px solid var(--modal-danger-fill)"
+          : "1px solid var(--modal-control-border)",
         borderRadius: "0.75rem",
         overflow: "hidden",
       }}
@@ -84,7 +86,7 @@ export const MemoirContentField = ({
           ...sharedTextMetrics,
           position: "absolute",
           inset: 0,
-          color: "#111",
+          color: "var(--modal-text)",
           pointerEvents: "none",
         }}
       >
@@ -106,7 +108,7 @@ export const MemoirContentField = ({
           resize: "none",
           backgroundColor: "transparent",
           color: "transparent",
-          caretColor: "#111",
+          caretColor: "var(--modal-text)",
           outline: "none",
         }}
       />

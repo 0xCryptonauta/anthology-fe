@@ -57,9 +57,9 @@ type Phase = "scanning" | "preview" | "error";
 const secondaryButtonStyle: CSSProperties = {
   padding: "8px 14px",
   borderRadius: "8px",
-  border: "1px solid #cbd5e1",
-  backgroundColor: "#edf2f7",
-  color: "#1a1a1a",
+  border: "1px solid var(--modal-control-border)",
+  backgroundColor: "var(--modal-control)",
+  color: "var(--modal-text)",
   fontWeight: 500,
   cursor: "pointer",
 };
@@ -67,7 +67,7 @@ const secondaryButtonStyle: CSSProperties = {
 const ghostButtonStyle: CSSProperties = {
   ...secondaryButtonStyle,
   backgroundColor: "transparent",
-  color: "#2b6cb0",
+  color: "var(--modal-accent)",
 };
 
 interface ParsedShare {
@@ -211,7 +211,7 @@ const ScannerView = ({
         alignItems: "center",
         gap: "10px",
         width: "100%",
-        color: "#1a1a1a",
+        color: "var(--modal-text)",
       }}
     >
       <h3 style={{ margin: 0, textAlign: "center" }}>
@@ -260,7 +260,7 @@ const ScannerView = ({
           gap: "6px",
           minHeight: "32px",
           fontSize: "12px",
-          color: "#4a5568",
+          color: "var(--modal-text-muted)",
           cursor: "pointer",
         }}
       >
@@ -273,7 +273,7 @@ const ScannerView = ({
           style={{
             width: "18px",
             height: "18px",
-            accentColor: "#2b6cb0",
+            accentColor: "var(--modal-accent)",
             cursor: "pointer",
           }}
         />
@@ -282,17 +282,17 @@ const ScannerView = ({
       </label>
 
       {cameraMessage && (
-        <span role="alert" style={{ color: "#c53030", fontSize: "12px" }}>
+        <span role="alert" style={{ color: "var(--modal-danger)", fontSize: "12px" }}>
           {cameraMessage}
         </span>
       )}
       {readerError && !wrongKey && (
-        <span role="alert" style={{ color: "#c53030", fontSize: "12px" }}>
+        <span role="alert" style={{ color: "var(--modal-danger)", fontSize: "12px" }}>
           {t("connect.readerError")}
         </span>
       )}
       {stale && (
-        <span role="status" style={{ color: "#b45309", fontSize: "12px" }}>
+        <span role="status" style={{ color: "var(--modal-warning)", fontSize: "12px" }}>
           {t("connect.stale")}
         </span>
       )}
@@ -322,7 +322,7 @@ const ScannerView = ({
             aria-live="polite"
             style={{
               fontSize: "11px",
-              color: "#4a5568",
+              color: "var(--modal-text-muted)",
               textAlign: "center",
             }}
           >
@@ -346,7 +346,7 @@ const ScannerView = ({
 
       {!needsPassphrase && !wrongKey && (
         <span
-          style={{ fontSize: "12px", color: "#718096", textAlign: "center" }}
+          style={{ fontSize: "12px", color: "var(--modal-text-muted)", textAlign: "center" }}
         >
           {t("connect.scanningHint")}
         </span>
@@ -483,12 +483,12 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
             flexDirection: "column",
             alignItems: "center",
             gap: "12px",
-            color: "#1a1a1a",
+            color: "var(--modal-text)",
             textAlign: "center",
           }}
         >
           <h3 style={{ margin: 0 }}>{t("connect.receiveTitle")}</h3>
-          <p role="alert" style={{ margin: 0, color: "#c53030" }}>
+          <p role="alert" style={{ margin: 0, color: "var(--modal-danger)" }}>
             {parseError}
           </p>
           <button
@@ -513,7 +513,7 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
             width: "100%",
             maxWidth: "100%",
             boxSizing: "border-box",
-            color: "#1a1a1a",
+            color: "var(--modal-text)",
             textAlign: "center",
           }}
         >
@@ -524,7 +524,7 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
               style={{
                 fontWeight: 700,
                 fontSize: "20px",
-                color: "#166534",
+                color: "var(--modal-success)",
                 textDecoration: "underline",
                 textUnderlineOffset: "2px",
                 overflowWrap: "anywhere",
@@ -566,8 +566,8 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
               padding: "10px 16px",
               borderRadius: "8px",
               border: "none",
-              backgroundColor: "#2b6cb0",
-              color: "#fff",
+              backgroundColor: "var(--modal-accent)",
+              color: "var(--modal-accent-ink)",
               fontWeight: 600,
               cursor: "pointer",
             }}

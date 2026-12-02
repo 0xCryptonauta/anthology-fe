@@ -225,11 +225,11 @@ const EditMemoirForm = ({
             }}
             style={{
               background: "none",
-              border: "1px solid #cbd5e1",
+              border: "1px solid var(--modal-control-border)",
               borderRadius: "6px",
               padding: "2px 8px",
               fontSize: "0.75rem",
-              color: "#0891b2",
+              color: "var(--modal-accent)",
               fontWeight: 500,
               cursor: isFetchingTitle ? "wait" : "pointer",
             }}
@@ -249,10 +249,12 @@ const EditMemoirForm = ({
         style={{
           padding: "0.75rem 1rem",
           borderRadius: "0.75rem",
-          border: titleError ? "1px solid #dc2626" : "1px solid #d1d5db",
+          border: titleError
+            ? "1px solid var(--modal-danger-fill)"
+            : "1px solid var(--modal-control-border)",
           fontSize: "0.95rem",
-          color: "#111",
-          backgroundColor: "#fff",
+          color: "var(--modal-text)",
+          backgroundColor: "var(--modal-control)",
           outline: "none",
         }}
       />
@@ -261,7 +263,7 @@ const EditMemoirForm = ({
           id={titleErrorId}
           role="alert"
           style={{
-            color: "#dc2626",
+            color: "var(--modal-danger)",
             fontSize: "0.8rem",
             display: "block",
             wordBreak: "break-word",
@@ -292,7 +294,7 @@ const EditMemoirForm = ({
           id={urlErrorId}
           role="alert"
           style={{
-            color: "#dc2626",
+            color: "var(--modal-danger)",
             fontSize: "0.8rem",
             display: "block",
             wordBreak: "break-word",
@@ -306,7 +308,7 @@ const EditMemoirForm = ({
           id={urlWarningId}
           role="status"
           style={{
-            color: "#b45309",
+            color: "var(--modal-warning)",
             fontSize: "0.8rem",
             display: "block",
             wordBreak: "break-word",
@@ -342,8 +344,8 @@ const EditMemoirForm = ({
           borderRadius: "0.75rem",
           fontWeight: 600,
           fontSize: "0.95rem",
-          backgroundColor: "#111827",
-          color: "#fff",
+          backgroundColor: "var(--modal-accent)",
+          color: "var(--modal-accent-ink)",
           border: "none",
           boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
           cursor: "pointer",

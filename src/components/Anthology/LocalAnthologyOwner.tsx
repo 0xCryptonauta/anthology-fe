@@ -153,7 +153,7 @@ export const LocalAnthologyOwner = ({
                   style={{
                     fontSize: "1rem",
                     fontWeight: 600,
-                    color: "#111827",
+                    color: "var(--modal-text)",
                     textAlign: "center",
                   }}
                 >
@@ -203,7 +203,7 @@ export const LocalAnthologyOwner = ({
                     flexDirection: "column",
                     alignItems: "center",
                     gap: "8px",
-                    color: "#1a1a1a",
+                    color: "var(--modal-text)",
                   }}
                 >
                   <span style={{ fontWeight: "bold", textAlign: "center" }}>
@@ -228,8 +228,8 @@ export const LocalAnthologyOwner = ({
                   <button
                     type="button"
                     style={{
-                      backgroundColor: "#e2e8f0",
-                      color: "#1a1a1a",
+                      backgroundColor: "var(--modal-control)",
+                      color: "var(--modal-text)",
                       padding: "10px 20px",
                       borderRadius: "5px",
                       border: "none",
@@ -242,7 +242,7 @@ export const LocalAnthologyOwner = ({
                   <button
                     type="button"
                     style={{
-                      backgroundColor: "red",
+                      backgroundColor: "var(--modal-danger-fill)",
                       color: "white",
                       padding: "10px 20px",
                       borderRadius: "5px",
@@ -317,7 +317,7 @@ export const LocalAnthologyOwner = ({
             style={{
               fontSize: "1rem",
               fontWeight: 600,
-              color: "#111827",
+              color: "var(--modal-text)",
               textAlign: "center",
             }}
           >
@@ -351,7 +351,7 @@ export const LocalAnthologyOwner = ({
             trigger={
               <button
                 style={{
-                  backgroundColor: "red",
+                  backgroundColor: "var(--modal-danger-fill)",
                   color: "white",
                   border: "none",
                   padding: "8px 16px",
@@ -372,7 +372,7 @@ export const LocalAnthologyOwner = ({
                 flexDirection: "column",
                 alignItems: "center",
                 gap: "8px",
-                color: "#1a1a1a",
+                color: "var(--modal-text)",
               }}
             >
               <span style={{ fontWeight: "bold", textAlign: "center" }}>
@@ -396,8 +396,8 @@ export const LocalAnthologyOwner = ({
             >
               <button
                 style={{
-                  backgroundColor: "#e2e8f0",
-                  color: "#1a1a1a",
+                  backgroundColor: "var(--modal-control)",
+                  color: "var(--modal-text)",
                   padding: "10px 20px",
                   borderRadius: "5px",
                   border: "none",
@@ -409,7 +409,7 @@ export const LocalAnthologyOwner = ({
               </button>
               <button
                 style={{
-                  backgroundColor: "red",
+                  backgroundColor: "var(--modal-danger-fill)",
                   color: "white",
                   padding: "10px 20px",
                   borderRadius: "5px",

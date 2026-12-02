@@ -66,7 +66,7 @@ export const CleanReduxStore = () => {
 
       <button
         style={{
-          backgroundColor: "red",
+          backgroundColor: "var(--modal-danger-fill)",
           color: "white",
           padding: "10px 20px",
           borderRadius: "5px",

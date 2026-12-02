@@ -120,9 +120,9 @@ export const PwaInstallPrompt = () => {
               minHeight: "40px",
               padding: "8px 14px",
               borderRadius: "8px",
-              border: "1px solid #cbd5e1",
-              backgroundColor: "#f1f5f9",
-              color: "#111827",
+              border: "1px solid var(--modal-control-border)",
+              backgroundColor: "var(--modal-control)",
+              color: "var(--modal-text)",
               fontSize: "14px",
               fontWeight: 600,
               cursor: "pointer",
@@ -131,7 +131,7 @@ export const PwaInstallPrompt = () => {
             {t("install.notNow")}
           </button>
         </div>
-        <p style={{ margin: 0, fontSize: "12px", color: "#475569" }}>
+        <p style={{ margin: 0, fontSize: "12px", color: "var(--modal-text-muted)" }}>
           {t("install.promptHint")}
         </p>
       </div>

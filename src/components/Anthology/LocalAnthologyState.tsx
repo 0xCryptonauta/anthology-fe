@@ -260,11 +260,11 @@ export const LocalAnthologyState: React.FC<LocalAnthologyStateProps> = ({
         <button
           type="button"
           style={{
-            backgroundColor: "#e2e8f0",
-            color: "#1a1a1a",
+            backgroundColor: "var(--modal-control)",
+            color: "var(--modal-text)",
             padding: "10px 20px",
             borderRadius: "5px",
-            border: "none",
+            border: "1px solid var(--modal-control-border)",
             cursor: "pointer",
           }}
           onClick={() => setShowDeleteModal(false)}
@@ -274,7 +274,7 @@ export const LocalAnthologyState: React.FC<LocalAnthologyStateProps> = ({
         <button
           type="button"
           style={{
-            backgroundColor: "red",
+            backgroundColor: "var(--modal-danger-fill)",
             color: "white",
             padding: "10px 20px",
             borderRadius: "5px",
@@ -301,7 +301,7 @@ export const LocalAnthologyState: React.FC<LocalAnthologyStateProps> = ({
           flexDirection: "column",
           alignItems: "center",
           gap: "10px",
-          color: "#1a1a1a",
+          color: "var(--modal-text)",
           textAlign: "center",
         }}
       >
@@ -320,11 +320,11 @@ export const LocalAnthologyState: React.FC<LocalAnthologyStateProps> = ({
           <button
             type="button"
             style={{
-              backgroundColor: "#e2e8f0",
-              color: "#1a1a1a",
+              backgroundColor: "var(--modal-control)",
+              color: "var(--modal-text)",
               padding: "10px 20px",
               borderRadius: "5px",
-              border: "none",
+              border: "1px solid var(--modal-control-border)",
               cursor: "pointer",
             }}
             onClick={() => setShowDownloadModal(false)}
@@ -334,8 +334,8 @@ export const LocalAnthologyState: React.FC<LocalAnthologyStateProps> = ({
           <button
             type="button"
             style={{
-              backgroundColor: "#2b6cb0",
-              color: "white",
+              backgroundColor: "var(--modal-accent)",
+              color: "var(--modal-accent-ink)",
               padding: "10px 20px",
               borderRadius: "5px",
               border: "none",

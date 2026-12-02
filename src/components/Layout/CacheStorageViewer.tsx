@@ -117,7 +117,7 @@ export const CacheStorageViewer = () => {
           borderRadius: "16px",
           backgroundColor: "transparent",
           fontFamily: `"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif`,
-          color: "#1a1a1a",
+          color: "var(--modal-text)",
         }}
       >
         <h3 style={{ textAlign: "center", marginBottom: "20px" }}>

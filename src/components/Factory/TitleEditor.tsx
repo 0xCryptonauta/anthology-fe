@@ -209,7 +209,7 @@ export const TitleEditor: React.FC<TitleEditorProps> = ({
       </div>
 
       <div className="title-editor-field">
-        <label htmlFor={titleId} style={{color: "black", fontWeight: "bold"}}>{t("title.title")}</label>
+        <label htmlFor={titleId} style={{color: "var(--modal-text)", fontWeight: "bold"}}>{t("title.title")}</label>
         <input
           id={titleId}
           type="text"

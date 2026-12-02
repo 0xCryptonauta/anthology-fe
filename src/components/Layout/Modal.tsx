@@ -56,7 +56,7 @@ export const Modal = ({
   backgroundKey,
   disablePattern = false,
   scrollable = false,
-  surface = "light",
+  surface = "dark",
   dialogLabel,
   dismissOnOutsideClick = true,
 }: ModalProps) => {
@@ -106,8 +106,14 @@ export const Modal = ({
     !isSidePanel &&
     !transparent &&
     !disablePattern &&
-    !isDark &&
     categoryBackgroundsEnabled;
+  const cardClassName =
+    [
+      !isSidePanel && !transparent && isDark ? "modal-surface-dark" : "",
+      patterned ? `modal-pattern ${getBgClass(patternKey)}` : "",
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
   const isPortrait = window.innerHeight > window.innerWidth;
   const resolvedPlacement = placement === "end" ? "end" : "bottom";
 
@@ -192,29 +198,25 @@ export const Modal = ({
           >
             <div
               ref={offcanvasRef}
-              className={
-                patterned
-                  ? `modal-pattern ${getBgClass(patternKey)}`
-                  : undefined
-              }
+              className={cardClassName}
               style={{
                 backgroundColor:
                   isSidePanel || transparent
                     ? "transparent"
                     : isDark
-                    ? "#0d1117"
+                    ? "var(--modal-bg)"
                     : "white",
                 color:
                   isSidePanel || transparent
                     ? undefined
                     : isDark
-                    ? "#e6edf3"
+                    ? "var(--modal-text)"
                     : "#1a1a1a",
                 border:
                   isSidePanel || transparent
                     ? "none"
                     : isDark
-                    ? "1px solid #30363d"
+                    ? "1px solid var(--modal-border)"
                     : "1px solid black",
                 borderRadius: isDark ? "14px" : "7px",
                 padding: contentPadding,

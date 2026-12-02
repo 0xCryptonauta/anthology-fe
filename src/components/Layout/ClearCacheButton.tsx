@@ -61,7 +61,7 @@ export const ClearCacheButton = () => {
           borderRadius: "16px",
           backgroundColor: "transparent",
           fontFamily: `"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif`,
-          color: "#1a1a1a",
+          color: "var(--modal-text)",
           padding: "10px 0",
         }}
       >
@@ -91,11 +91,11 @@ export const ClearCacheButton = () => {
           <button
             type="button"
             style={{
-              backgroundColor: "#e2e8f0",
-              color: "#1a1a1a",
+              backgroundColor: "var(--modal-control)",
+              color: "var(--modal-text)",
               padding: "10px 20px",
               borderRadius: "5px",
-              border: "none",
+              border: "1px solid var(--modal-control-border)",
               cursor: "pointer",
             }}
             onClick={() => setShow(false)}
@@ -106,7 +106,7 @@ export const ClearCacheButton = () => {
           <button
             type="button"
             style={{
-              backgroundColor: "#b91c1c",
+              backgroundColor: "var(--modal-danger-fill)",
               color: "white",
               padding: "10px 20px",
               borderRadius: "5px",

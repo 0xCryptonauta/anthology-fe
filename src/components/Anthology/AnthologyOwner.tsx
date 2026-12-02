@@ -45,16 +45,16 @@ const inputStyle: React.CSSProperties = {
   flex: 1,
   padding: "6px 10px",
   borderRadius: "6px",
-  border: "1px solid #cbd5e1",
-  backgroundColor: "#fff",
-  color: "#111",
+  border: "1px solid var(--modal-control-border)",
+  backgroundColor: "var(--modal-control)",
+  color: "var(--modal-text)",
   fontSize: "14px",
   outline: "none",
 };
 
 const actionBtnStyle: React.CSSProperties = {
-  backgroundColor: "#111827",
-  color: "#fff",
+  backgroundColor: "var(--modal-accent)",
+  color: "var(--modal-accent-ink)",
   border: "1px solid rgba(255, 255, 255, 0.2)",
   padding: "6px 12px",
   borderRadius: "6px",
@@ -272,7 +272,7 @@ export const AnthologyOwner = ({
                     style={{
                       fontSize: "1rem",
                       fontWeight: 600,
-                      color: "#111827",
+                      color: "var(--modal-text)",
                       textAlign: "center",
                     }}
                   >
@@ -750,7 +750,7 @@ export const AnthologyOwner = ({
               flexDirection: "column",
               alignItems: "center",
               gap: "8px",
-              color: "#1a1a1a",
+              color: "var(--modal-text)",
             }}
           >
             <span style={{ fontWeight: "bold", textAlign: "center" }}>
@@ -786,11 +786,11 @@ export const AnthologyOwner = ({
             <button
               type="button"
               style={{
-                backgroundColor: "#e2e8f0",
-                color: "#1a1a1a",
+                backgroundColor: "var(--modal-control)",
+                color: "var(--modal-text)",
                 padding: "10px 20px",
                 borderRadius: "5px",
-                border: "none",
+                border: "1px solid var(--modal-control-border)",
                 cursor: "pointer",
               }}
               onClick={() => setConfirmCleanType(null)}
@@ -800,7 +800,7 @@ export const AnthologyOwner = ({
             <button
               type="button"
               style={{
-                backgroundColor: "red",
+                backgroundColor: "var(--modal-danger-fill)",
                 color: "white",
                 padding: "10px 20px",
                 borderRadius: "5px",
@@ -875,7 +875,7 @@ export const AnthologyOwner = ({
             style={{
               fontSize: "1rem",
               fontWeight: 600,
-              color: "#111827",
+              color: "var(--modal-text)",
               textAlign: "center",
             }}
           >
@@ -1261,7 +1261,7 @@ export const AnthologyOwner = ({
         <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
           <button
             style={{
-              backgroundColor: "red",
+              backgroundColor: "var(--modal-danger-fill)",
               color: "white",
               border: "none",
               padding: "6px 12px",
@@ -1276,7 +1276,7 @@ export const AnthologyOwner = ({
           </button>
           <button
             style={{
-              backgroundColor: "red",
+              backgroundColor: "var(--modal-danger-fill)",
               color: "white",
               border: "none",
               padding: "6px 12px",
@@ -1291,7 +1291,7 @@ export const AnthologyOwner = ({
           </button>
           <button
             style={{
-              backgroundColor: "red",
+              backgroundColor: "var(--modal-danger-fill)",
               color: "white",
               border: "none",
               padding: "6px 12px",
@@ -1320,7 +1320,7 @@ export const AnthologyOwner = ({
             flexDirection: "column",
             alignItems: "center",
             gap: "8px",
-            color: "#1a1a1a",
+            color: "var(--modal-text)",
           }}
         >
           <span style={{ fontWeight: "bold", textAlign: "center" }}>
@@ -1355,11 +1355,11 @@ export const AnthologyOwner = ({
         >
           <button
             style={{
-              backgroundColor: "#e2e8f0",
-              color: "#1a1a1a",
+              backgroundColor: "var(--modal-control)",
+              color: "var(--modal-text)",
               padding: "10px 20px",
               borderRadius: "5px",
-              border: "none",
+              border: "1px solid var(--modal-control-border)",
               cursor: "pointer",
             }}
             onClick={() => setConfirmCleanType(null)}
@@ -1368,7 +1368,7 @@ export const AnthologyOwner = ({
           </button>
           <button
             style={{
-              backgroundColor: "red",
+              backgroundColor: "var(--modal-danger-fill)",
               color: "white",
               padding: "10px 20px",
               borderRadius: "5px",
