@@ -9,6 +9,7 @@ import { resetDappStore } from "@src/store/slices/dappSlice";
 import { resetUserStore } from "@src/store/slices/userSlice";
 import { resetLocalAnthologyStore } from "@src/store/slices/localAnthologySlice";
 import { resetConnectStore } from "@src/store/slices/connectSlice";
+import { resetDiscoveredMemoriesStore } from "@src/store/slices/discoveredMemoriesSlice";
 import { deleteQrGif } from "@src/utils/qrGifStore";
 import { useTranslation } from "@src/i18n/useTranslation";
 
@@ -77,6 +78,7 @@ export const CleanReduxStore = () => {
           dispatch(resetUserStore());
           dispatch(resetLocalAnthologyStore());
           dispatch(resetConnectStore());
+          dispatch(resetDiscoveredMemoriesStore());
           try {
             await deleteQrGif();
           } catch {
