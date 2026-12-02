@@ -13,8 +13,6 @@ import type { ContractsSyncStatus } from "./useSyncUserContracts";
 const toDiscoveredMemoryInfo = (
   info: NonNullable<Awaited<ReturnType<typeof fetchAnthologyInfo>>>
 ): DiscoveredMemoryInfo => ({
-  owner: info.owner,
-  title: info.title,
   memoirCount: info.currentMemoirCount,
   memoirsCP: info.memoirsCP,
   whitelistCP: info.whitelistCP,
@@ -77,6 +75,7 @@ export const useSyncDiscoveredMemories = (memories: DiscoveredMemory[]) => {
           dispatch(
             updateDiscoveredMemoryInfo({
               address: memory.address,
+              title: info.title,
               info: toDiscoveredMemoryInfo(info),
             })
           );
@@ -99,6 +98,7 @@ export const useSyncDiscoveredMemories = (memories: DiscoveredMemory[]) => {
         dispatch(
           updateDiscoveredMemoryInfo({
             address: memory.address,
+            title: info.title,
             info: toDiscoveredMemoryInfo(info),
           })
         );

@@ -4,8 +4,6 @@ import type { Address } from "@src/types/common";
 import { sameAddress } from "@src/utils/discover";
 
 export interface DiscoveredMemoryInfo {
-  owner: Address;
-  title: string;
   memoirCount: number;
   memoirsCP: number;
   whitelistCP: number;
@@ -15,7 +13,7 @@ export interface DiscoveredMemoryInfo {
 export interface NewDiscoveredMemory {
   address: Address;
   owner: Address;
-  /** Add-time fallback; live title comes from `info` when present. */
+  /** Display title, refreshed by the checkpoint/info fetch. */
   title: string;
   info: DiscoveredMemoryInfo | null;
 }
@@ -57,7 +55,11 @@ export const discoveredMemoriesSlice = createSlice({
     },
     updateDiscoveredMemoryInfo(
       state,
-      action: PayloadAction<{ address: Address; info: DiscoveredMemoryInfo }>
+      action: PayloadAction<{
+        address: Address;
+        title: string;
+        info: DiscoveredMemoryInfo;
+      }>
     ) {
       const memory = state.memories.find((entry) =>
         sameAddress(entry.address, action.payload.address)
@@ -65,8 +67,7 @@ export const discoveredMemoriesSlice = createSlice({
       if (!memory) return;
 
       memory.info = action.payload.info;
-      memory.title = action.payload.info.title || memory.title;
-      memory.owner = action.payload.info.owner || memory.owner;
+      memory.title = action.payload.title || memory.title;
     },
     resetDiscoveredMemoriesStore() {
       return initialState;

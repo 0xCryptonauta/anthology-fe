@@ -37,7 +37,7 @@ export const groupDiscoveredMemories = (
 
     group.anthologies.push({
       address: memory.address,
-      title: memory.info?.title || memory.title || "",
+      title: memory.title || "",
       memoirCount: memory.info?.memoirCount ?? 0,
       receivedAt: memory.addedAt,
     });

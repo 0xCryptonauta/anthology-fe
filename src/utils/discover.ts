@@ -39,7 +39,7 @@ export const buildDiscoveriesPayload = (
       ...(userContracts[memory.owner] ?? []),
       memory.address,
     ];
-    contractsTitles[memory.address] = memory.info?.title || memory.title;
+    contractsTitles[memory.address] = memory.title;
   }
 
   return { users, userContracts, contractsTitles };

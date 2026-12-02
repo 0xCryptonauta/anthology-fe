@@ -15,8 +15,6 @@ const c2 = "0x4444444444444444444444444444444444444444" as const;
 const c3 = "0x5555555555555555555555555555555555555555" as const;
 
 const infoForC1: DiscoveredMemoryInfo = {
-  owner: ownerA,
-  title: "Live A1",
   memoirCount: 4,
   memoirsCP: 10,
   whitelistCP: 1,
@@ -24,7 +22,7 @@ const infoForC1: DiscoveredMemoryInfo = {
 };
 
 const memories: DiscoveredMemory[] = [
-  { address: c1, owner: ownerA, title: "Fallback A1", info: infoForC1, addedAt: 2 },
+  { address: c1, owner: ownerA, title: "Live A1", info: infoForC1, addedAt: 2 },
   { address: c2, owner: ownerA, title: "Fallback A2", info: null, addedAt: 3 },
   { address: c3, owner: ownerB, title: "Fallback B1", info: null, addedAt: 1 },
 ];

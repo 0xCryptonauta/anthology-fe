@@ -75,9 +75,8 @@ describe("discoveredMemoriesSlice", () => {
       state,
       updateDiscoveredMemoryInfo({
         address: first,
+        title: "Live",
         info: {
-          owner,
-          title: "Live",
           memoirCount: 7,
           memoirsCP: 3,
           whitelistCP: 1,
@@ -87,7 +86,6 @@ describe("discoveredMemoriesSlice", () => {
     );
 
     expect(state.memories[0].info).toMatchObject({
-      title: "Live",
       memoirCount: 7,
       memoirsCP: 3,
     });

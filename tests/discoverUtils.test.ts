@@ -67,13 +67,11 @@ describe("buildDiscoveriesPayload", () => {
     expect(buildDiscoveriesPayload(memories, ownerA).users).toEqual([ownerB]);
   });
 
-  test("prefers the checkpoint-refreshed title over the add-time fallback", () => {
+  test("uses the refreshed discovery title", () => {
     const refreshed = {
       ...memories[0],
-      title: "Fallback title",
+      title: "Live title",
       info: {
-        owner: ownerA,
-        title: "Live title",
         memoirCount: 7,
         memoirsCP: 3,
         whitelistCP: 1,

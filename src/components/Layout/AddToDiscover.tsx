@@ -98,8 +98,6 @@ export const AddToDiscover = () => {
         owner: info.owner,
         title: info.title,
         info: {
-          owner: info.owner,
-          title: info.title,
           memoirCount: info.currentMemoirCount,
           memoirsCP: info.memoirsCP,
           whitelistCP: info.whitelistCP,
