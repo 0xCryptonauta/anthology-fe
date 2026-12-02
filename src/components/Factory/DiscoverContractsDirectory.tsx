@@ -33,20 +33,20 @@ export const DiscoverContractsDirectory = () => {
         {visibleUsers.length === 0 && (
           <span role="status">{t("discover.noAnthologies")}</span>
         )}
-        {visibleUsers.map((user, userIndex) => {
-            const userTitles: Contract[] = userContracts[user]?.map(
-              (contractAddr: Address, index: number) => ({
-                address: contractAddr,
-                title: contractsTitles[contractAddr] || "",
-                originalIndex: index,
-              })
-            );
-            return (
-              <div key={"user-" + userIndex}>
-                <UserContracts userAddr={user} userTitles={userTitles} />
-              </div>
-            );
-          })}
+        {visibleUsers.map((user) => {
+          const userTitles: Contract[] = (userContracts[user] ?? []).map(
+            (contractAddr: Address, index: number) => ({
+              address: contractAddr,
+              title: contractsTitles[contractAddr] || "",
+              originalIndex: index,
+            })
+          );
+          return (
+            <div key={user}>
+              <UserContracts userAddr={user} userTitles={userTitles} />
+            </div>
+          );
+        })}
       </div>
     </div>
   );

@@ -1,30 +1,37 @@
 import { DiscoverContractsDirectory } from "@src/components/Factory/DiscoverContractsDirectory";
 import { AddToDiscover } from "@src/components/Layout/AddToDiscover";
-import { useGetFactoryUsers } from "@src/hooks/useGetFactoryUsers";
 import { useSyncDiscoveredContracts } from "@src/hooks/useSyncDiscoveredContracts";
 import { useAppSelector } from "@src/store/utils/hooks";
 import { useTranslation } from "@src/i18n/useTranslation";
 
 export const DiscoverView = () => {
   const { t } = useTranslation();
+  const discoverCurated = useAppSelector(
+    (state) => state.factory.discoverCurated ?? false
+  );
   const users = useAppSelector((state) => state.factory.users);
-  const { status: usersStatus, reload: reloadUsers } = useGetFactoryUsers();
+  const curatedUsers = discoverCurated ? users : [];
   const { status: contractsStatus, reload: reloadContracts } =
-    useSyncDiscoveredContracts(usersStatus === "success");
+    useSyncDiscoveredContracts(curatedUsers);
 
   const loading =
-    usersStatus === "idle" ||
-    usersStatus === "loading" ||
-    contractsStatus === "idle" ||
-    contractsStatus === "loading";
-  const failed = usersStatus === "error" || contractsStatus === "error";
-  const hasCachedUsers = users.length > 0;
+    curatedUsers.length > 0 &&
+    (contractsStatus === "idle" || contractsStatus === "loading");
+  const failed = contractsStatus === "error";
+  const hasCachedUsers = curatedUsers.length > 0;
   const showDirectory = hasCachedUsers || (!loading && !failed);
 
   const retry = () => {
-    reloadUsers();
     reloadContracts();
   };
+
+  if (!discoverCurated) {
+    return (
+      <div style={{ padding: "20px", color: "white" }}>
+        <span role="status">{t("common.loading")}</span>
+      </div>
+    );
+  }
 
   return (
     <div
