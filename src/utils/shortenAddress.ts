@@ -10,3 +10,7 @@ export function shortenAddress(
     address?.length - endlen
   )}`;
 }
+
+/** Memory headers show 5 characters after 0x and the last 5. */
+export const shortenMemoryAddress = (address: string): string =>
+  shortenAddress(address, 7, 5);

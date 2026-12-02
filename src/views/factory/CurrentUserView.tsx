@@ -32,6 +32,12 @@ export const CurrentUserView = () => {
     })
   );
 
+  const showSyncMessage =
+    status === "loading" ||
+    status === "error" ||
+    (status === "success" && userTitles.length === 0);
+  const showStatus = showSyncMessage || isWhitelisted === false;
+
   return (
     <div
       style={{
@@ -43,26 +49,28 @@ export const CurrentUserView = () => {
         color: "white",
       }}
     >
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: "0.5rem",
-          padding: "8px",
-        }}
-      >
-        <ContractsSyncMessage
-          status={status}
-          empty={userTitles.length === 0}
-          reload={reload}
-        />
-        {isWhitelisted === false && (
-          <span role="status" style={{ color: "#fecaca" }}>
-            {t("discover.notWhitelisted")}
-          </span>
-        )}
-      </div>
+      {showStatus && (
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: "0.5rem",
+            padding: "8px",
+          }}
+        >
+          <ContractsSyncMessage
+            status={status}
+            empty={userTitles.length === 0}
+            reload={reload}
+          />
+          {isWhitelisted === false && (
+            <span role="status" style={{ color: "#fecaca" }}>
+              {t("discover.notWhitelisted")}
+            </span>
+          )}
+        </div>
+      )}
 
       <div
         style={{
