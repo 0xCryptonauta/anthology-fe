@@ -4,6 +4,7 @@ import { useToast } from "@components/Layout/Toast";
 import { useAppDispatch, useAppSelector } from "@store/utils/hooks";
 import { writeFactory } from "@src/contract-functions/factoryFunctions";
 import { LOCAL_USER_ADDR } from "@src/utils/constants";
+import { sameAddress } from "@src/utils/discover";
 import { useConnection } from "wagmi";
 import { addUserLocalAnthology } from "@src/store/slices/localAnthologySlice";
 import { generateLocalContractAddr } from "@src/utils/generateLocalContractAddr";
@@ -39,8 +40,8 @@ export const DeployButton: React.FC<DeployButtonProps> = ({
   const canCreateOnChain =
     isConnected &&
     (!whitelistEnabled ||
-      whitelistedUsers.includes(userAddr) ||
-      owner === userAddr);
+      whitelistedUsers.some((address) => sameAddress(address, userAddr)) ||
+      sameAddress(owner, userAddr));
 
   const handleDeploy = async (combinedTitle: string) => {
     if (isLocal || !canCreateOnChain) {

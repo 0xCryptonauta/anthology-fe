@@ -1,31 +1,42 @@
 import { useEffect } from "react";
-import { useDispatch } from "react-redux";
 import {
   updateFactoryBasicInfo,
   updateWhitelistedUsers,
 } from "@store/slices/factorySlice";
 import { readFactory } from "@src/contract-functions/factoryFunctions";
 import { fetchFactoryInfo } from "@src/contract-functions/fetchContractInfo";
-import { useAppSelector } from "@src/store/utils/hooks";
-import { Address } from "@src/types/common";
+import { useAppDispatch, useAppSelector } from "@src/store/utils/hooks";
+import type { Address } from "@src/types/common";
 
 export const useGetFactoryInfo = () => {
-  const dispatch = useDispatch();
-  const { usersCP, owner } = useAppSelector((state) => state.factory);
+  const dispatch = useAppDispatch();
+  const usersCP = useAppSelector((state) => state.factory.usersCP);
+
   useEffect(() => {
+    let cancelled = false;
+
     const setupFactory = async () => {
-      // Fetch basic factory info
       const contractInfo = await fetchFactoryInfo();
+      if (!contractInfo || cancelled) return;
+
       dispatch(updateFactoryBasicInfo(contractInfo));
 
-      // If whitelist is enabled, fetch whitelisted addresses
-      // owner as temp, need to timestamp CPs
-      if (contractInfo.whitelistEnabled && !owner) {
-        const whitelistedUsers = await readFactory("getWhitelistedUsers");
-        dispatch(updateWhitelistedUsers(whitelistedUsers as Address[]));
+      if (contractInfo.whitelistEnabled) {
+        const whitelistedUsers = await readFactory<Address[]>(
+          "getWhitelistedUsers"
+        );
+        if (!cancelled && Array.isArray(whitelistedUsers)) {
+          dispatch(updateWhitelistedUsers(whitelistedUsers));
+        }
       }
     };
 
-    setupFactory();
-  }, [dispatch, usersCP, owner]);
+    setupFactory().catch(() => {
+      // Offline or RPC failure: keep the persisted factory info.
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [dispatch, usersCP]);
 };

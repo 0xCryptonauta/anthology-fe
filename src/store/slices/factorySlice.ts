@@ -1,6 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 import { Address } from "@src/types/common";
+import { sameAddress } from "@src/utils/discover";
 
 export interface FactoryBaseState {
   owner: string;
@@ -23,9 +24,14 @@ export interface FactoryState {
   userCount: number;
   usersCP: number;
   usersSyncedCP: number;
+  /** False only while an old auto-loaded store is being migrated. */
+  discoverCurated: boolean;
 
   whitelistedUsers: Address[];
-  users: Address[]; // Array of user addresses
+  // Curated list of users this device has discovered. Never auto-load the
+  // full factory here: Public Memory already shows the connected wallet's own
+  // anthologies, and Discover is for other people's memories.
+  users: Address[];
   userContracts: { [key: Address]: Address[] }; // Mapping of user addresses to arrays of contract addresses
   contractsTitles: { [key: Address]: string }; // Mapping of contract addresses to contract details (e.g., title)
 }
@@ -40,6 +46,7 @@ const initialState: FactoryState = {
   userCount: 0,
   usersCP: 0,
   usersSyncedCP: 0,
+  discoverCurated: true,
 
   whitelistedUsers: [],
   users: [],
@@ -107,12 +114,24 @@ export const factorySlice = createSlice({
       state.whitelistedUsers.pop();
     },
     updateUsers: (state, action: PayloadAction<Address[]>) => {
-      const data = action.payload;
-      data.forEach((address) => {
-        if (!state.users.includes(address)) {
+      action.payload.forEach((address) => {
+        if (!state.users.some((user) => sameAddress(user, address))) {
           state.users.push(address);
         }
       });
+    },
+    migrateToCuratedDiscover: (state) => {
+      state.users = [];
+      state.userContracts = {};
+      state.contractsTitles = {};
+      state.usersCP = 0;
+      state.usersSyncedCP = 0;
+      state.discoverCurated = true;
+    },
+    removeDiscoveredUser: (state, action: PayloadAction<Address>) => {
+      state.users = state.users.filter(
+        (user) => !sameAddress(user, action.payload)
+      );
     },
 
     updateUserContracts: (
@@ -170,6 +189,8 @@ export const {
   updateAddToWhitelist,
   updateRemoveFromWhitelist,
   updateUsers,
+  migrateToCuratedDiscover,
+  removeDiscoveredUser,
   updateUserContracts,
   updateContractTitles,
   resetFactoryStore,

@@ -8,6 +8,7 @@ import {
   type ReactElement,
 } from "react";
 import { downloadObjAsJson } from "@src/utils/downloadObjAsJson";
+import { pickDiscoveries } from "@src/utils/discover";
 import { useConnection } from "wagmi";
 import { Modal } from "./Modal";
 import { SelectAnthologiesForDownload } from "@components/Factory/SelectAnthologiesForDownload";
@@ -64,6 +65,10 @@ export const DownloadReduxStore = ({
     (state) => state.factory
   );
   const localAnthology = useAppSelector((state) => state.localAnthology);
+  const discoveries = useMemo(
+    () => pickDiscoveries({ users, userContracts, contractsTitles }),
+    [users, userContracts, contractsTitles]
+  );
   const { addToast } = useToast();
   const { isConnected } = useConnection();
 
@@ -199,11 +204,7 @@ export const DownloadReduxStore = ({
     if (addDiscovery) {
       dataToDownload = {
         ...dataToDownload,
-        discoveries: {
-          users,
-          userContracts,
-          contractsTitles,
-        },
+        discoveries,
       };
     }
     if (addLocal) {
@@ -233,11 +234,7 @@ export const DownloadReduxStore = ({
     if (addDiscovery) {
       dataToDownload = {
         ...dataToDownload,
-        discoveries: {
-          users,
-          userContracts,
-          contractsTitles,
-        },
+        discoveries,
       };
     }
 

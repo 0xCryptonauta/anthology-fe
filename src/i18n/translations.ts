@@ -45,7 +45,6 @@ export const en = {
 
   /* ------------------------------ Navigation ------------------------------- */
   "nav.myAnthologies": "Public Memory",
-  "nav.memory": "Memory",
   "nav.discover": "Discover",
   "nav.connect": "Connect",
   "nav.privateMemory": "Private Memory",
@@ -405,6 +404,11 @@ export const en = {
   "discover.loadFailed": "Could not load anthologies.",
   "discover.loadFailedDesc": "Check your connection and try again.",
   "discover.notWhitelisted": "Your address is not whitelisted",
+  "discover.ownUser": "That's your own account",
+  "discover.ownUserDesc":
+    "Your public anthologies live in Public Memory. Discover is for other people's memories.",
+  "discover.ownAnthology": "That anthology is yours",
+  "discover.ownAnthologyDesc": "You can open it from Public Memory.",
 
   /* -------------------------------- Discover -------------------------------- */
   "discover.title": "Discover",
@@ -865,7 +869,6 @@ export const es: Record<TranslationKey, string> = {
 
   /* ------------------------------ Navigation ------------------------------- */
   "nav.myAnthologies": "Memoria pública",
-  "nav.memory": "Memoria",
   "nav.discover": "Explorar",
   "nav.connect": "Conectar",
   "nav.privateMemory": "Memoria privada",
@@ -1228,6 +1231,11 @@ export const es: Record<TranslationKey, string> = {
   "discover.loadFailed": "No se pudieron cargar las antologías.",
   "discover.loadFailedDesc": "Revisa tu conexión e inténtalo de nuevo.",
   "discover.notWhitelisted": "Tu dirección no está en la lista blanca",
+  "discover.ownUser": "Esa es tu propia cuenta",
+  "discover.ownUserDesc":
+    "Tus antologías públicas están en Memoria pública. Explorar es para las memorias de otras personas.",
+  "discover.ownAnthology": "Esa antología es tuya",
+  "discover.ownAnthologyDesc": "Puedes abrirla desde Memoria pública.",
 
   /* -------------------------------- Discover -------------------------------- */
   "discover.title": "Explorar",

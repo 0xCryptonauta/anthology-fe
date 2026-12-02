@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef, lazy, Suspense } from "react";
-import { shortenAddress } from "@utils/shortenAddress";
+import { shortenAddress, shortenMemoryAddress } from "@utils/shortenAddress";
 import { useAppDispatch, useAppSelector } from "@store/utils/hooks";
 import { Address, CurrentPaths, MemoirContent } from "@src/types/common";
 import { parseContractsCategoriesSorted } from "@src/utils/parseContractsCategories";
@@ -318,7 +318,11 @@ export const UserContracts: React.FC<UserContractsProps> = ({
 
         {/* --- HEADER DE USUARIO --- */}
         <div
-          className={`flex flex-wrap justify-between items-center mb-8 gap-y-3 p-4 ${categoryBackgroundsEnabled && userAddr === LOCAL_USER_ADDR ? "bg-overlay bg-nested-triangles text-shadow-dark" : "bg-[#161b22]"} rounded-xl border-sky-500/40 shadow-[0_0_15px_rgba(14,165,233,0.15)] mx-auto w-full`}
+          className={`flex flex-wrap justify-between items-center mb-8 gap-y-3 p-4 ${
+            categoryBackgroundsEnabled
+              ? "bg-overlay bg-nested-triangles text-shadow-dark"
+              : "bg-[#161b22]"
+          } rounded-xl border-sky-500/40 shadow-[0_0_15px_rgba(14,165,233,0.15)] mx-auto w-full`}
           style={{ maxWidth: `${CARD_WIDTH_PX}px` }}
         >
           <div className="flex items-center gap-4">
@@ -367,10 +371,15 @@ export const UserContracts: React.FC<UserContractsProps> = ({
               <h1
                 className="text-2xl! font-medium leading-none wrap-anywhere"
                 style={{ margin: 0 }}
+                aria-label={userAddr === LOCAL_USER_ADDR ? undefined : userAddr}
               >
-                {userAddr === LOCAL_USER_ADDR
-                  ? t("nav.privateMemory")
-                  : shortenAddress(userAddr, 12, 9)}
+                {userAddr === LOCAL_USER_ADDR ? (
+                  t("nav.privateMemory")
+                ) : (
+                  <span translate="no" title={userAddr}>
+                    {shortenMemoryAddress(userAddr)}
+                  </span>
+                )}
               </h1>
             </div>
           </div>
@@ -379,11 +388,13 @@ export const UserContracts: React.FC<UserContractsProps> = ({
           )}
         </div>
 
-        {userAddr === LOCAL_USER_ADDR && (
-          <div
-            className="w-full mx-auto mb-6 flex items-center gap-2"
-            style={{ maxWidth: `${CARD_WIDTH_PX}px` }}
-          >
+        <div
+          className={`w-full mx-auto mb-6 flex items-center gap-2 ${
+            userAddr === LOCAL_USER_ADDR ? "" : "justify-end"
+          }`}
+          style={{ maxWidth: `${CARD_WIDTH_PX}px` }}
+        >
+          {userAddr === LOCAL_USER_ADDR && (
             <div className="relative flex-1 min-w-0">
               <input
                 value={search}
@@ -395,8 +406,10 @@ export const UserContracts: React.FC<UserContractsProps> = ({
               />
               {search && (
                 <button
+                  type="button"
                   onClick={() => setSearch("")}
-                  aria-label="Clear search"
+                  aria-label={t("connect.searchClear")}
+                  title={t("connect.searchClear")}
                   style={{ padding: 0 }}
                   className="absolute right-3 top-1/2 -translate-y-1/2 bg-transparent border-none p-0 text-zinc-400 hover:text-zinc-100 text-sm leading-none cursor-pointer"
                 >
@@ -404,31 +417,31 @@ export const UserContracts: React.FC<UserContractsProps> = ({
                 </button>
               )}
             </div>
-            <button
-              type="button"
-              onClick={collapseAllCategories}
-              disabled={!hasExpandedCategory}
-              aria-label={t("directory.collapseAll")}
-              title={t("directory.collapseAll")}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl p-0 bg-[#161b22] border border-sky-500/40 text-zinc-100 transition-colors hover:bg-[#1f2937] disabled:cursor-not-allowed disabled:opacity-40"
+          )}
+          <button
+            type="button"
+            onClick={collapseAllCategories}
+            disabled={!hasExpandedCategory}
+            aria-label={t("directory.collapseAll")}
+            title={t("directory.collapseAll")}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl p-0 bg-[#161b22] border border-sky-500/40 text-zinc-100 transition-colors hover:bg-[#1f2937] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
             >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M7 14l5-5 5 5" />
-                <path d="M7 20l5-5 5 5" />
-              </svg>
-            </button>
-          </div>
-        )}
+              <path d="M7 14l5-5 5 5" />
+              <path d="M7 20l5-5 5 5" />
+            </svg>
+          </button>
+        </div>
 
         {search.trim() ? (
           <Suspense fallback={null}>
