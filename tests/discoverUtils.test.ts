@@ -66,6 +66,25 @@ describe("buildDiscoveriesPayload", () => {
   test("drops the connected wallet when an own address is supplied", () => {
     expect(buildDiscoveriesPayload(memories, ownerA).users).toEqual([ownerB]);
   });
+
+  test("prefers the checkpoint-refreshed title over the add-time fallback", () => {
+    const refreshed = {
+      ...memories[0],
+      title: "Fallback title",
+      info: {
+        owner: ownerA,
+        title: "Live title",
+        memoirCount: 7,
+        memoirsCP: 3,
+        whitelistCP: 1,
+        memoirBufferCP: 2,
+      },
+    };
+
+    expect(
+      buildDiscoveriesPayload([refreshed]).contractsTitles[c1]
+    ).toBe("Live title");
+  });
 });
 
 describe("discoveriesToMemories", () => {
