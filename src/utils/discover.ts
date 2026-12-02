@@ -1,4 +1,8 @@
-import type { Address } from "@src/types/common";
+import type {
+  Address,
+  ContractTitlesType,
+  UserContractsType,
+} from "@src/types/common";
 
 export const sameAddress = (
   a?: string | null,
@@ -12,3 +16,28 @@ export const filterDiscoverableUsers = (
   ownAddress
     ? users.filter((user) => !sameAddress(user, ownAddress))
     : users;
+
+export interface DiscoveriesPayload {
+  users: Address[];
+  userContracts: UserContractsType;
+  contractsTitles: ContractTitlesType;
+}
+
+export const pickDiscoveries = (factory: {
+  users: Address[];
+  userContracts: UserContractsType;
+  contractsTitles: ContractTitlesType;
+}): DiscoveriesPayload => {
+  const userContracts: UserContractsType = {};
+  const contractsTitles: ContractTitlesType = {};
+
+  for (const user of factory.users) {
+    const contracts = factory.userContracts[user] ?? [];
+    userContracts[user] = contracts;
+    for (const contract of contracts) {
+      contractsTitles[contract] = factory.contractsTitles[contract] ?? "";
+    }
+  }
+
+  return { users: factory.users, userContracts, contractsTitles };
+};
