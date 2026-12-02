@@ -13,6 +13,8 @@ interface SelectAnthologiesForDownloadProps {
   userTitles: MemoirContent[];
   onDownload?: (selected: Set<string>) => void;
   onShare?: (selected: Set<string>) => void;
+  /** Show the hashed modal pattern through the scrollable list (share mode). */
+  transparentList?: boolean;
 }
 
 export const SelectAnthologiesForDownload: React.FC<SelectAnthologiesForDownloadProps> = ({
@@ -22,6 +24,7 @@ export const SelectAnthologiesForDownload: React.FC<SelectAnthologiesForDownload
   userTitles,
   onDownload,
   onShare,
+  transparentList = false,
 }) => {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -93,7 +96,11 @@ export const SelectAnthologiesForDownload: React.FC<SelectAnthologiesForDownload
         </button>
       </div>
 
-      <div className="sel-list  my-3">
+      <div
+        className={`sel-list my-3${
+          transparentList ? " sel-list--transparent" : ""
+        }`}
+      >
         {processedData.categories.length === 0 && processedData.uncategorized.length === 0 ? (
           <div className="sel-empty">{t("settings.noAnthologies")}</div>
         ) : (

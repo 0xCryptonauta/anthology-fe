@@ -318,6 +318,7 @@ export const DownloadReduxStore = ({
               onHide={() => setSelectionScreen(false)}
               userTitles={localUserTitles}
               onShare={(selected) => openShare(selected)}
+              transparentList
             />
           ) : (
             <SelectAnthologiesForDownload

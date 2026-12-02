@@ -57,6 +57,11 @@
   background: var(--modal-control);
 }
 
+/* Share mode: let the modal pattern/film show through the scroll area. */
+.sel-list--transparent {
+  background: transparent;
+}
+
 .sel-category {
   font-size: 0.85rem;
   font-weight: 700;
