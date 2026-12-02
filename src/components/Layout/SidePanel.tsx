@@ -108,6 +108,30 @@ export const SidePanel = () => {
             alignItems: "center",
           }}
         >
+          <Link
+            to="/"
+            onClick={() => handleOnClick(LOCAL_USER_PATH)}
+            style={{
+              margin: "10px 0px",
+              fontSize: "18px",
+              color: "white",
+              textDecoration: "none",
+            }}
+          >
+            {t("nav.privateMemory")}
+          </Link>
+          <Link
+            to="/"
+            onClick={() => handleOnClick("connect")}
+            style={{
+              margin: "10px 0px",
+              fontSize: "18px",
+              textDecoration: "none",
+              color: "white",
+            }}
+          >
+            {t("nav.connect")}
+          </Link>
           {isConnected && (
             <Link
               to="/"
@@ -122,30 +146,6 @@ export const SidePanel = () => {
               {t("nav.myAnthologies")}
             </Link>
           )}
-          <Link
-            to="/"
-            onClick={() => handleOnClick(LOCAL_USER_PATH)}
-            style={{
-              margin: "10px 0px",
-              fontSize: "18px",
-              color: "white",
-              textDecoration: "none",
-            }}
-          >
-            {t("nav.memory")}
-          </Link>
-          <Link
-            to="/"
-            onClick={() => handleOnClick("connect")}
-            style={{
-              margin: "10px 0px",
-              fontSize: "18px",
-              textDecoration: "none",
-              color: "white",
-            }}
-          >
-            {t("nav.connect")}
-          </Link>
           <Link
             to="/"
             onClick={() => handleOnClick("discover")}

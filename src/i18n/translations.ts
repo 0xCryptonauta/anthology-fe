@@ -45,7 +45,6 @@ export const en = {
 
   /* ------------------------------ Navigation ------------------------------- */
   "nav.myAnthologies": "Public Memory",
-  "nav.memory": "Memory",
   "nav.discover": "Discover",
   "nav.connect": "Connect",
   "nav.privateMemory": "Private Memory",
@@ -870,7 +869,6 @@ export const es: Record<TranslationKey, string> = {
 
   /* ------------------------------ Navigation ------------------------------- */
   "nav.myAnthologies": "Memoria pública",
-  "nav.memory": "Memoria",
   "nav.discover": "Explorar",
   "nav.connect": "Conectar",
   "nav.privateMemory": "Memoria privada",
