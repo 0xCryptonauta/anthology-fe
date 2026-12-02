@@ -17,6 +17,14 @@ export const filterDiscoverableUsers = (
     ? users.filter((user) => !sameAddress(user, ownAddress))
     : users;
 
+export const findOwnDiscoverEntry = (
+  users: Address[],
+  ownAddress?: string | null
+): Address | undefined =>
+  ownAddress
+    ? users.find((user) => sameAddress(user, ownAddress))
+    : undefined;
+
 export interface DiscoveriesPayload {
   users: Address[];
   userContracts: UserContractsType;

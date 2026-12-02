@@ -6,11 +6,13 @@ import { ExternalLinkGuard } from "@components/Layout/ExternalLinkGuard";
 import { useAppSelector } from "@store/utils/hooks";
 import { useTranslation } from "@src/i18n/useTranslation";
 import { useCuratedDiscoverMigration } from "@src/hooks/useCuratedDiscoverMigration";
+import { usePruneOwnDiscoverEntry } from "@src/hooks/usePruneOwnDiscoverEntry";
 import "@src/styles/backgrounds.css";
 
 export const RootView = () => {
   const { t } = useTranslation();
   useCuratedDiscoverMigration();
+  usePruneOwnDiscoverEntry();
   const backgroundsEnabled = useAppSelector((s) => s.dapp.categoryBackgroundsEnabled);
   const footerBgClass = useAppSelector((s) => s.dapp.anthologyFooterBgClass);
 

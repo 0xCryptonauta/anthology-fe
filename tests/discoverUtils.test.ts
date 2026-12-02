@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   filterDiscoverableUsers,
+  findOwnDiscoverEntry,
   pickDiscoveries,
   sameAddress,
 } from "../src/utils/discover";
@@ -29,6 +30,17 @@ describe("filterDiscoverableUsers", () => {
 
   test("keeps everyone when no wallet is connected", () => {
     expect(filterDiscoverableUsers([a, b], undefined)).toEqual([a, b]);
+  });
+});
+
+describe("findOwnDiscoverEntry", () => {
+  test("finds the own address case-insensitively", () => {
+    expect(findOwnDiscoverEntry([a, b], b.toLowerCase())).toBe(b);
+  });
+
+  test("returns undefined when the wallet is not curated", () => {
+    expect(findOwnDiscoverEntry([a], c)).toBeUndefined();
+    expect(findOwnDiscoverEntry([a], undefined)).toBeUndefined();
   });
 });
 
