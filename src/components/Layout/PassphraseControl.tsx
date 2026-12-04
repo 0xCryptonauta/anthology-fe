@@ -25,18 +25,22 @@ const actionButtonStyle = {
   cursor: "pointer",
 } as const;
 
-export const QrStreamPasswordControl = ({
+/** Shared optional passphrase editor for QR shares and encrypted JSON. */
+export const PassphraseControl = ({
   passphrase,
   onPassphraseChange,
   leading,
   disabled = false,
+  hint,
 }: {
   passphrase: string;
   onPassphraseChange: (value: string) => void;
-  /** Optional control shown to the left of the Add Password action. */
+  /** Optional control shown to the left of the Add Passphrase action. */
   leading?: ReactNode;
   /** Freeze the value while a GIF export is using the current snapshot. */
   disabled?: boolean;
+  /** Context-specific helper text. */
+  hint?: string;
 }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -161,8 +165,14 @@ export const QrStreamPasswordControl = ({
               </button>
             )}
           </div>
-          <span style={{ fontSize: "11px", color: "var(--modal-text-muted)", lineHeight: 1.3 }}>
-            {t("connect.passwordHint")}
+          <span
+            style={{
+              fontSize: "11px",
+              color: "var(--modal-text-muted)",
+              lineHeight: 1.3,
+            }}
+          >
+            {hint ?? t("connect.passwordHint")}
           </span>
         </div>
       )}

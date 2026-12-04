@@ -1,6 +1,6 @@
-const maxSizeMB = 10;
+const maxSizeMB = 15;
 
-export const loadJsonAsObj = <T extends object>(): Promise<T> => {
+export const loadJsonAsObj = <T = unknown>(): Promise<T> => {
   return new Promise((resolve, reject) => {
     const input = document.createElement("input");
     input.type = "file";

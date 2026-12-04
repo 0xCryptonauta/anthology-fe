@@ -1,4 +1,4 @@
-import { useAppSelector } from "@src/store/utils/hooks";
+import { useAppDispatch, useAppSelector } from "@src/store/utils/hooks";
 import { useToast } from "./Toast";
 import {
   cloneElement,
@@ -25,7 +25,9 @@ import type {
   LocalMemoryPayload,
 } from "@src/utils/validateJsonContentType";
 import { QrStreamSharePanel } from "@components/Connect/QrStreamSharePanel";
+import { PassphraseControl } from "./PassphraseControl";
 import { settingsActionButtonStyle } from "./settingsStyles";
+import { setJsonPassphrase } from "@src/store/slices/connectSlice";
 
 const filterLocalByAddresses = (
   local: localAnthologyState,
@@ -61,10 +63,14 @@ export const DownloadReduxStore = ({
   trigger,
 }: DownloadReduxStoreProps = {}) => {
   const { t } = useTranslation();
+  const dispatch = useAppDispatch();
   const memories = useAppSelector(
     (state) => state.discoveredMemories.memories
   );
   const localAnthology = useAppSelector((state) => state.localAnthology);
+  const jsonPassphrase = useAppSelector(
+    (state) => state.connect.jsonPassphrase ?? ""
+  );
   const { addToast } = useToast();
   const { address, isConnected } = useConnection();
   const discoveries = useMemo(
@@ -79,6 +85,7 @@ export const DownloadReduxStore = ({
   const [addCustomSelection, setAddCustomSelection] = useState(false);
   const [addNewFileName, setAddNewFileName] = useState(false);
   const [newFileName, setNewFileName] = useState("");
+  const [downloading, setDownloading] = useState(false);
 
   const [show, setShow] = useState(false);
   const [selectionScreen, setSelectionScreen] = useState(false);
@@ -94,6 +101,7 @@ export const DownloadReduxStore = ({
   );
 
   const handleClose = () => {
+    if (downloading) return;
     setShow(false);
     setSharePayload(null);
     setSelectionScreen(false);
@@ -176,7 +184,9 @@ export const DownloadReduxStore = ({
     openShare();
   };
 
-  const downloadUserSelection = () => {
+  const downloadUserSelection = async () => {
+    if (downloading) return;
+
     if (addNewFileName && newFileName.trim() === "") {
       addToast({
         title: t("settings.fileNameRequired"),
@@ -222,13 +232,29 @@ export const DownloadReduxStore = ({
     fileName += addLocal && addDiscovery ? "_&_" : "";
     fileName += addLocal ? "local_anthology" : "";
 
-    downloadObjAsJson(
-      dataToDownload,
-      addNewFileName ? newFileName : fileName
-    );
+    setDownloading(true);
+    try {
+      await downloadObjAsJson(
+        dataToDownload,
+        addNewFileName ? newFileName : fileName,
+        jsonPassphrase.trim() || undefined
+      );
+    } catch (error) {
+      console.error("JSON download failed:", error);
+      addToast({
+        title: t("settings.downloadFailed"),
+        content: t("settings.downloadFailedDesc"),
+        variant: "danger",
+        delay: 5000,
+      });
+    } finally {
+      setDownloading(false);
+    }
   };
 
-  const handleCustomDownload = (selected: Set<string>) => {
+  const handleCustomDownload = async (selected: Set<string>) => {
+    if (downloading) return;
+
     let dataToDownload = {};
 
     if (addDiscovery) {
@@ -249,11 +275,25 @@ export const DownloadReduxStore = ({
     fileName += addDiscovery && selected.size > 0 ? "_&_" : "";
     fileName += selected.size > 0 ? "local_anthology" : "";
 
-    downloadObjAsJson(
-      dataToDownload,
-      addNewFileName ? newFileName : fileName
-    );
-    setSelectionScreen(false);
+    setDownloading(true);
+    try {
+      await downloadObjAsJson(
+        dataToDownload,
+        addNewFileName ? newFileName : fileName,
+        jsonPassphrase.trim() || undefined
+      );
+      setSelectionScreen(false);
+    } catch (error) {
+      console.error("JSON download failed:", error);
+      addToast({
+        title: t("settings.downloadFailed"),
+        content: t("settings.downloadFailedDesc"),
+        variant: "danger",
+        delay: 5000,
+      });
+    } finally {
+      setDownloading(false);
+    }
   };
 
   const defaultTrigger = (
@@ -423,40 +463,54 @@ export const DownloadReduxStore = ({
               )}
 
               {mode === "download" && (
-                <button
-                  type="button"
-                  onClick={downloadUserSelection}
-                  style={{
-                    marginTop: "20px",
-                    backgroundColor: "var(--modal-accent)",
-                    color: "var(--modal-accent-ink)",
-                    fontWeight: "500",
-                    fontSize: "15px",
-                    padding: "12px",
-                    borderRadius: "8px",
-                    border: "none",
-                    cursor: "pointer",
-                    transition: "background-color 0.2s",
-                  }}
-                  onMouseOver={(e) =>
-                    (e.currentTarget.style.backgroundColor = "#06b6d4")
-                  }
-                  onMouseOut={(e) =>
-                    (e.currentTarget.style.backgroundColor =
-                      "var(--modal-accent)")
-                  }
-                  onFocus={(e) =>
-                    (e.currentTarget.style.backgroundColor = "#06b6d4")
-                  }
-                  onBlur={(e) =>
-                    (e.currentTarget.style.backgroundColor =
-                      "var(--modal-accent)")
-                  }
-                >
-                  {addCustomSelection
-                    ? t("settings.selectAnthologies")
-                    : t("settings.download")}
-                </button>
+                <>
+                  <PassphraseControl
+                    passphrase={jsonPassphrase}
+                    onPassphraseChange={(value) =>
+                      dispatch(setJsonPassphrase(value))
+                    }
+                    hint={t("settings.jsonPassphraseHint")}
+                    disabled={downloading}
+                  />
+                  <button
+                    type="button"
+                    onClick={downloadUserSelection}
+                    disabled={downloading}
+                    style={{
+                      marginTop: "20px",
+                      backgroundColor: "var(--modal-accent)",
+                      color: "var(--modal-accent-ink)",
+                      fontWeight: "500",
+                      fontSize: "15px",
+                      padding: "12px",
+                      borderRadius: "8px",
+                      border: "none",
+                      cursor: downloading ? "wait" : "pointer",
+                      opacity: downloading ? 0.6 : 1,
+                      transition: "background-color 0.2s",
+                    }}
+                    onMouseOver={(e) =>
+                      (e.currentTarget.style.backgroundColor = "#06b6d4")
+                    }
+                    onMouseOut={(e) =>
+                      (e.currentTarget.style.backgroundColor =
+                        "var(--modal-accent)")
+                    }
+                    onFocus={(e) =>
+                      (e.currentTarget.style.backgroundColor = "#06b6d4")
+                    }
+                    onBlur={(e) =>
+                      (e.currentTarget.style.backgroundColor =
+                        "var(--modal-accent)")
+                    }
+                  >
+                    {downloading
+                      ? t("settings.preparingDownload")
+                      : addCustomSelection
+                      ? t("settings.selectAnthologies")
+                      : t("settings.download")}
+                  </button>
+                </>
               )}
 
               {mode === "share" && (

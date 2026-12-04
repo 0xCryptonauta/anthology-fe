@@ -23,6 +23,8 @@ export interface ConnectState {
   deviceId: LocalId | null;
   nametag: string;
   qrStreamPassphrase: string;
+  /** Separate from the QR passphrase; used for encrypted JSON downloads. */
+  jsonPassphrase: string;
   qrGif: QrGifMeta | null;
   qrGifEnabled: boolean;
   qrArtSettings: QrArtSettings;
@@ -35,6 +37,7 @@ const initialState: ConnectState = {
   deviceId: null,
   nametag: "",
   qrStreamPassphrase: "",
+  jsonPassphrase: "",
   qrGif: null,
   qrGifEnabled: true,
   qrArtSettings: { ...QR_ART_DEFAULTS },
@@ -60,6 +63,9 @@ export const connectSlice = createSlice({
     },
     setQrStreamPassphrase(state, action: PayloadAction<string>) {
       state.qrStreamPassphrase = action.payload.trim();
+    },
+    setJsonPassphrase(state, action: PayloadAction<string>) {
+      state.jsonPassphrase = action.payload.trim();
     },
     setQrGifMeta(state, action: PayloadAction<QrGifMeta>) {
       state.qrGif = action.payload;
@@ -107,6 +113,7 @@ export const {
   ensureDeviceId,
   setNametag,
   setQrStreamPassphrase,
+  setJsonPassphrase,
   setQrGifMeta,
   clearQrGifMeta,
   setQrGifEnabled,

@@ -1,7 +1,14 @@
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Modal } from "./Modal";
 import { settingsActionButtonStyle } from "./settingsStyles";
 import { loadJsonAsObj } from "@src/utils/loadJsonAsObj";
+import {
+  decryptJson,
+  InvalidEncryptedJsonError,
+  isEncryptedJson,
+  type EncryptedJsonEnvelope,
+  WrongPassphraseError,
+} from "@src/utils/jsonEncryption";
 import {
   LoadedJson,
   validateJsonContentType,
@@ -28,6 +35,9 @@ export const LoadReduxStore = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const localAnthology = useAppSelector((state) => state.localAnthology);
+  const jsonPassphrase = useAppSelector(
+    (state) => state.connect.jsonPassphrase ?? ""
+  );
   const importContext = {
     existingOwn: localAnthology.userContracts?.[LOCAL_USER_ADDR] || [],
     receivedFrom: localAnthology.receivedFrom ?? {},
@@ -37,7 +47,12 @@ export const LoadReduxStore = () => {
   const { addToast } = useToast();
 
   const [show, setShow] = useState(false);
-  const handleClose = () => setShow(false);
+  const handleClose = () => {
+    setShow(false);
+    setEncryptedEnvelope(null);
+    setUnlockPassphrase("");
+    setUnlockError(null);
+  };
 
   const [isValidJson, setIsValidJson] = useState<boolean | undefined>(
     undefined
@@ -53,32 +68,30 @@ export const LoadReduxStore = () => {
   const [loadedJsonState, setLoadedJsonState] = useState<LoadedJson>({});
   const [sharedBy, setSharedBy] = useState<SharedBy | null>(null);
   const [invalidSharedBy, setInvalidSharedBy] = useState(false);
+  const [encryptedEnvelope, setEncryptedEnvelope] =
+    useState<EncryptedJsonEnvelope | null>(null);
+  const [unlockPassphrase, setUnlockPassphrase] = useState("");
+  const [unlockError, setUnlockError] = useState<string | null>(null);
+  const [unlocking, setUnlocking] = useState(false);
+  const unlockId = useId();
+  const unlockErrorId = useId();
+  const unlockInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!encryptedEnvelope) return;
+    const frame = requestAnimationFrame(() => unlockInputRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [encryptedEnvelope]);
 
   const importPlan = planImport(loadedJsonState, importContext);
 
-  const handleJsonLoad = async () => {
-    setIsValidJson(undefined);
-    setHasDiscovery(false);
-    setHasLocal(false);
-    setIsOneAnthology(false);
-    setLoadedJsonState({});
-    setSharedBy(null);
-    setInvalidSharedBy(false);
-    setMergeExisting(false);
-
-    let loadedState: LoadedJson;
-    try {
-      loadedState = await loadJsonAsObj<LoadedJson>();
-    } catch (error) {
-      if (error instanceof Error && error.message === "No file selected") {
-        return;
-      }
-      addToast({
-        title: t("load.fileError"),
-        content: t("load.fileErrorDesc"),
-        variant: "danger",
-        delay: 5000,
-      });
+  const applyLoadedState = (loadedState: LoadedJson) => {
+    if (
+      !loadedState ||
+      typeof loadedState !== "object" ||
+      Array.isArray(loadedState)
+    ) {
+      setIsValidJson(false);
       return;
     }
 
@@ -104,6 +117,88 @@ export const LoadReduxStore = () => {
     } else {
       setIsValidJson(false);
     }
+  };
+
+  const handleJsonLoad = async () => {
+    setIsValidJson(undefined);
+    setHasDiscovery(false);
+    setHasLocal(false);
+    setIsOneAnthology(false);
+    setLoadedJsonState({});
+    setSharedBy(null);
+    setInvalidSharedBy(false);
+    setMergeExisting(false);
+    setEncryptedEnvelope(null);
+    setUnlockError(null);
+
+    let loadedState: unknown;
+    try {
+      loadedState = await loadJsonAsObj<unknown>();
+    } catch (error) {
+      if (error instanceof Error && error.message === "No file selected") {
+        return;
+      }
+      addToast({
+        title: t("load.fileError"),
+        content: t("load.fileErrorDesc"),
+        variant: "danger",
+        delay: 5000,
+      });
+      return;
+    }
+
+    if (isEncryptedJson(loadedState)) {
+      setEncryptedEnvelope(loadedState);
+      setUnlockPassphrase(jsonPassphrase);
+      setUnlockError(null);
+      return;
+    }
+
+    applyLoadedState(loadedState as LoadedJson);
+  };
+
+  const handleUnlock = async () => {
+    if (!encryptedEnvelope || !unlockPassphrase.trim() || unlocking) return;
+
+    setUnlocking(true);
+    setUnlockError(null);
+    try {
+      const decrypted = await decryptJson(
+        encryptedEnvelope,
+        unlockPassphrase.trim()
+      );
+
+      if (
+        !decrypted ||
+        typeof decrypted !== "object" ||
+        Array.isArray(decrypted)
+      ) {
+        setUnlockError(t("load.invalidEncrypted"));
+        return;
+      }
+
+      setEncryptedEnvelope(null);
+      setUnlockPassphrase("");
+      applyLoadedState(decrypted as LoadedJson);
+    } catch (error) {
+      if (error instanceof WrongPassphraseError) {
+        setUnlockError(t("load.wrongPassphrase"));
+      } else if (error instanceof InvalidEncryptedJsonError) {
+        setUnlockError(t("load.invalidEncrypted"));
+      } else {
+        console.error("Encrypted JSON unlock failed:", error);
+        setUnlockError(t("load.invalidEncrypted"));
+      }
+    } finally {
+      setUnlocking(false);
+    }
+  };
+
+  const cancelUnlock = () => {
+    setEncryptedEnvelope(null);
+    setUnlockPassphrase("");
+    setUnlockError(null);
+    setIsValidJson(undefined);
   };
 
   return (
@@ -132,6 +227,110 @@ export const LoadReduxStore = () => {
           width: "100%",
         }}
       >
+        {encryptedEnvelope ? (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleUnlock();
+            }}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "10px",
+              width: "100%",
+              maxWidth: "360px",
+              textAlign: "left",
+            }}
+          >
+            <h3 style={{ margin: 0, textAlign: "center" }}>
+              {t("load.encryptedTitle")}
+            </h3>
+            <p style={{ margin: 0, lineHeight: 1.5 }}>
+              {t("load.encryptedBody")}
+            </p>
+            <label htmlFor={unlockId} style={{ fontSize: "13px" }}>
+              {t("connect.passwordLabel")}
+            </label>
+            <input
+              ref={unlockInputRef}
+              id={unlockId}
+              type="password"
+              value={unlockPassphrase}
+              onChange={(event) => {
+                setUnlockPassphrase(event.target.value);
+                setUnlockError(null);
+              }}
+              placeholder={t("connect.passwordLabel")}
+              autoComplete="off"
+              spellCheck={false}
+              disabled={unlocking}
+              aria-invalid={Boolean(unlockError)}
+              aria-describedby={unlockError ? unlockErrorId : undefined}
+              style={{
+                width: "100%",
+                minHeight: "40px",
+                padding: "8px 10px",
+                borderRadius: "8px",
+                border: "1px solid var(--modal-control-border)",
+                backgroundColor: "var(--modal-control)",
+                color: "var(--modal-text)",
+                fontSize: "14px",
+                boxSizing: "border-box",
+              }}
+            />
+            {unlockError && (
+              <p
+                id={unlockErrorId}
+                role="alert"
+                style={{
+                  margin: 0,
+                  color: "var(--modal-danger)",
+                  fontSize: "13px",
+                }}
+              >
+                {unlockError}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={!unlockPassphrase.trim() || unlocking}
+              style={{
+                minHeight: "40px",
+                padding: "10px 16px",
+                borderRadius: "8px",
+                border: "none",
+                backgroundColor: "var(--modal-accent)",
+                color: "var(--modal-accent-ink)",
+                fontWeight: 600,
+                cursor:
+                  !unlockPassphrase.trim() || unlocking
+                    ? "not-allowed"
+                    : "pointer",
+                opacity: !unlockPassphrase.trim() || unlocking ? 0.6 : 1,
+              }}
+            >
+              {unlocking ? t("connect.unlocking") : t("connect.unlock")}
+            </button>
+            <button
+              type="button"
+              onClick={cancelUnlock}
+              disabled={unlocking}
+              style={{
+                minHeight: "40px",
+                padding: "10px 16px",
+                borderRadius: "8px",
+                border: "1px solid var(--modal-control-border)",
+                backgroundColor: "var(--modal-control)",
+                color: "var(--modal-text)",
+                fontWeight: 600,
+                cursor: unlocking ? "not-allowed" : "pointer",
+              }}
+            >
+              {t("common.cancel")}
+            </button>
+          </form>
+        ) : (
+          <>
         {isValidJson !== undefined && (
           <>
             {isValidJson ? (
@@ -475,6 +674,8 @@ export const LoadReduxStore = () => {
               {t("load.addToMemory")}
             </button>
           </div>
+        )}
+          </>
         )}
       </div>
     </Modal>

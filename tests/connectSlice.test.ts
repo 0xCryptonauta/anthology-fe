@@ -8,6 +8,7 @@ import {
   setQrArtSettings,
   setQrGifEnabled,
   setQrGifMeta,
+  setJsonPassphrase,
   setQrLoadingAnimation,
   setQrLoadingAnimationEnabled,
   setQrScanProgressBarEnabled,
@@ -64,6 +65,23 @@ describe("connectSlice", () => {
 
     state = reducer(state, setQrStreamPassphrase(""));
     expect(state.qrStreamPassphrase).toBe("");
+  });
+
+  test("keeps the JSON and QR passphrases separate", () => {
+    let state = reducer(undefined, init);
+    expect(state.jsonPassphrase).toBe("");
+
+    state = reducer(state, setJsonPassphrase("  json key  "));
+    expect(state.jsonPassphrase).toBe("json key");
+    expect(state.qrStreamPassphrase).toBe("");
+
+    state = reducer(state, setQrStreamPassphrase("qr key"));
+    expect(state.jsonPassphrase).toBe("json key");
+    expect(state.qrStreamPassphrase).toBe("qr key");
+
+    state = reducer(state, setJsonPassphrase(""));
+    expect(state.jsonPassphrase).toBe("");
+    expect(state.qrStreamPassphrase).toBe("qr key");
   });
 
   test("stores the scan progress bar toggle", () => {
@@ -125,10 +143,12 @@ describe("connectSlice", () => {
     state = reducer(state, setQrLoadingAnimationEnabled(false));
     state = reducer(state, setQrScanProgressBarEnabled(false));
     state = reducer(state, setQrStreamPassphrase("hunter2"));
+    state = reducer(state, setJsonPassphrase("json key"));
     state = reducer(state, resetConnectStore());
     expect(state.qrGif).toBeNull();
     expect(state.qrGifEnabled).toBe(true);
     expect(state.qrStreamPassphrase).toBe("");
+    expect(state.jsonPassphrase).toBe("");
     expect(state.qrArtSettings).toEqual(QR_ART_DEFAULTS);
     expect(state.qrLoadingAnimation).toBe(DEFAULT_QR_LOADING_ANIMATION);
     expect(state.qrLoadingAnimationEnabled).toBe(true);

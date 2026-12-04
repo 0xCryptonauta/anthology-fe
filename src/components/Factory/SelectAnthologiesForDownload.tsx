@@ -2,8 +2,11 @@ import { useMemo, useState } from "react";
 import { MemoirContent } from "@src/types/common";
 import { parseContractsCategoriesSorted } from "@src/utils/parseContractsCategories";
 import { Modal } from "@components/Layout/Modal";
+import { PassphraseControl } from "@components/Layout/PassphraseControl";
 import { shortenAddress } from "@utils/shortenAddress";
 import { useTranslation } from "@src/i18n/useTranslation";
+import { useAppDispatch, useAppSelector } from "@src/store/utils/hooks";
+import { setJsonPassphrase } from "@src/store/slices/connectSlice";
 import "./SelectAnthologiesForDownload.css";
 
 interface SelectAnthologiesForDownloadProps {
@@ -27,6 +30,10 @@ export const SelectAnthologiesForDownload: React.FC<SelectAnthologiesForDownload
   transparentList = false,
 }) => {
   const { t } = useTranslation();
+  const dispatch = useAppDispatch();
+  const jsonPassphrase = useAppSelector(
+    (state) => state.connect.jsonPassphrase ?? ""
+  );
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const processedData = useMemo(() => {
@@ -127,6 +134,18 @@ export const SelectAnthologiesForDownload: React.FC<SelectAnthologiesForDownload
           </>
         )}
       </div>
+
+      {onDownload && (
+        <div className="m-3">
+          <PassphraseControl
+            passphrase={jsonPassphrase}
+            onPassphraseChange={(value) =>
+              dispatch(setJsonPassphrase(value))
+            }
+            hint={t("settings.jsonPassphraseHint")}
+          />
+        </div>
+      )}
 
       <div className="sel-footer">
         <span className="sel-count">
