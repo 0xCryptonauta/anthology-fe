@@ -77,8 +77,8 @@ this file.
 | Text on dark | `white` | page copy |
 | Text on light | `#1a1a1a` | memoir cards, outside-modal controls |
 | Secondary text | `#333` / `#555` / `#666` | titles / content / meta |
-| Interactive text hover (dark) | `#e6edf3` | text-only buttons on dark/patterned surfaces |
-| Interactive text hover (light) | `#555` | text-only buttons on light cards |
+| Interactive text hover (dark) | `#cbd5e1` + 25% black backing | text-only buttons on dark/patterned surfaces |
+| Interactive text hover (light) | `#555` + 6% black backing | text-only buttons on light cards |
 | In-card link hover | `#1e4e8c` | search-result anthology links |
 | Input border | `#cbd5e1` | dropdowns, search bars |
 
@@ -130,13 +130,17 @@ category color.
 ### Interactive text
 - Text-only controls use `.text-hover` on dark surfaces, `.text-hover-light`
   on light cards, and `.text-hover-link` for blue in-card links.
-- Dark: white → `#e6edf3`; light: `#333` → `#555`; links: `#2b6cb0` →
-  `#1e4e8c`. 150ms color transition.
+- Dark: white → `#cbd5e1` with a 25% black backing; light: `#333` → `#555`
+  with a 6% black backing; links: `#2b6cb0` → `#1e4e8c`. 150ms color and
+  background transition.
+- The dark backing keeps the hover text ≥4.5:1 on the 60% pattern film; without
+  it `#cbd5e1` would drop below AA.
 - Hover applies only under `@media (hover: hover) and (pointer: fine)` and is
   disabled under `prefers-reduced-motion`.
 - Never apply these classes to primary/danger/icon buttons or selected states;
-  accent cyan remains reserved for selection. `#e6edf3` keeps ≥4.5:1 on the
-  60% pattern film.
+  accent cyan remains reserved for selection.
+- Bootstrap’s `.text-white` uses `!important`; text-hover elements must use
+  `text-zinc-100` (or another non-important class) so the hover color can win.
 
 ### Anthology selector (`src/components/Layout/ContractSelector.tsx`)
 - Panel background: `#cbd5e1` (light variant) / `rgba(255,255,255,0.06)`

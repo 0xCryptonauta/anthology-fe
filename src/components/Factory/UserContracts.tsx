@@ -227,7 +227,7 @@ export const UserContracts: React.FC<UserContractsProps> = ({
                 <li key={address}>
                   <button
                     type="button"
-                    className="text-hover inline-flex flex-wrap items-baseline gap-1 text-lg cursor-pointer text-white bg-transparent border-none p-0 text-left wrap-anywhere min-w-0"
+                    className="text-hover inline-flex flex-wrap items-baseline gap-1 text-lg cursor-pointer text-zinc-100 bg-transparent border-none p-0 text-left wrap-anywhere min-w-0"
                     onClick={() => handleOnClick(`contract/${address}`)}
                   >
                     <span translate="no">&middot; {title}</span>
@@ -249,7 +249,7 @@ export const UserContracts: React.FC<UserContractsProps> = ({
                     <li key={address}>
                       <button
                         type="button"
-                        className="text-hover inline-flex flex-wrap items-baseline gap-1 text-lg cursor-pointer text-white bg-transparent border-none p-0 text-left wrap-anywhere min-w-0"
+                        className="text-hover inline-flex flex-wrap items-baseline gap-1 text-lg cursor-pointer text-zinc-100 bg-transparent border-none p-0 text-left wrap-anywhere min-w-0"
                         onClick={() => handleOnClick(`contract/${address}`)}
                       >
                         <span translate="no">&middot; {title}</span>
@@ -293,7 +293,7 @@ export const UserContracts: React.FC<UserContractsProps> = ({
             <li key={address}>
               <button
                 type="button"
-                className="text-hover inline-flex flex-wrap items-baseline gap-1 text-sm cursor-pointer text-white bg-transparent border-none p-0 text-left wrap-anywhere min-w-0"
+                className="text-hover inline-flex flex-wrap items-baseline gap-1 text-sm cursor-pointer text-zinc-100 bg-transparent border-none p-0 text-left wrap-anywhere min-w-0"
                 onClick={() => handleOnClick(`contract/${address}`)}
               >
                 <span translate="no">

@@ -93,7 +93,7 @@ export const UserConnectedMemory = ({
       <button
         type="button"
         onClick={() => openAnthology(address)}
-        className="text-hover flex w-full flex-wrap items-baseline justify-between gap-2 rounded-md bg-transparent px-1 py-0.5 text-left text-sm text-white transition-colors hover:bg-white/5"
+        className="text-hover flex w-full flex-wrap items-baseline justify-between gap-2 rounded-md bg-transparent px-1 py-0.5 text-left text-sm text-zinc-100 transition-colors hover:bg-white/5"
       >
         <span translate="no">
           {title.trim() ? title : shortenAddress(address, 12, 9)}
