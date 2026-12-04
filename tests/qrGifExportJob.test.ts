@@ -14,7 +14,8 @@ const baseJob = (overrides: Partial<QrGifExportJob> = {}): QrGifExportJob => ({
   data: bytes,
   filename: "memory_share.json",
   preset: "balanced",
-  frameText: 'Shared by "Ana" on "2026/11/30" • Connect at: https://memory.inbytes.xyz ······',
+  frameText:
+    "Shared by Ana on 2026/11/30 • Connect at: https://memory.inbytes.xyz <<<<<<<<<<<<<<<<<<<<<<<<<<<<<",
   fps: 10,
   scale: 2,
   limits: { maxInputBytes: 1024 * 1024 },

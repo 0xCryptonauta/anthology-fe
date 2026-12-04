@@ -2,8 +2,7 @@ import { parseContractTitle } from "./parseContractsCategories";
 import type { LoadedJson } from "./validateJsonContentType";
 
 const FRAME_TEXT_LIMIT_BYTES = 100;
-const FRAME_TEXT_PADDING = "·";
-const FRAME_TEXT_ODD_PADDING = "-";
+const FRAME_TEXT_FILL = "<";
 const SHARE_URL = "https://memory.inbytes.xyz";
 const MAX_FILENAME_TITLE_CODEPOINTS = 80;
 
@@ -36,14 +35,14 @@ const truncateCodePoints = (value: string, limit: number): string => {
 };
 
 const buildLabel = (name: string, date: string): string =>
-  `Shared by "${name}" on "${date}" • Connect at: ${SHARE_URL}`;
+  `Shared by ${name} on ${date} • Connect at: ${SHARE_URL}`;
 
 /**
  * Build the fixed public label carried by every frame. The label must stay
  * within the library's 100 UTF-8 byte cap, so a non-ASCII nametag is shortened
- * until the whole label fits. The remaining space is padded with dots (and a
- * single dash if one byte is left) so a generic scanner shows a visual gap
- * before the binary payload. The URL is never sacrificed.
+ * until the whole label fits. The remaining space is filled with trailing
+ * markers so a generic scanner shows the label and URL first, then a visual
+ * gap before the binary payload. The URL is never sacrificed.
  */
 export const buildFrameText = (
   nametag: string,
@@ -63,8 +62,9 @@ export const buildFrameText = (
   const remaining = FRAME_TEXT_LIMIT_BYTES - utf8Bytes(base);
   if (remaining <= 0) return base;
 
-  const dots = FRAME_TEXT_PADDING.repeat(Math.floor(remaining / 2));
-  return `${base}${dots}${remaining % 2 === 1 ? FRAME_TEXT_ODD_PADDING : ""}`;
+  if (remaining === 1) return `${base}${FRAME_TEXT_FILL}`;
+
+  return `${base} ${FRAME_TEXT_FILL.repeat(remaining - 1)}`;
 };
 
 const displayTitle = (raw: string): string => {
