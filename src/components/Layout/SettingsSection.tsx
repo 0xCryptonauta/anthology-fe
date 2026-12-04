@@ -29,11 +29,9 @@ export const SettingsSection = ({
       }`}
       style={{
         width: "100%",
-        backgroundColor: danger
-          ? "#1f1111"
-          : patterned
-          ? "transparent"
-          : "#161b22",
+        // Pattern classes paint over an opaque base; a transparent base lets
+        // the page background show through the card pattern.
+        backgroundColor: danger ? "#1f1111" : "#161b22",
         border: `1px solid ${danger ? "#7f1d1d" : "#30363d"}`,
         borderRadius: "12px",
         padding: "16px 18px",
