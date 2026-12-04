@@ -2,7 +2,7 @@ import { memo } from "react";
 import { shortenAddress } from "@utils/shortenAddress";
 import { formatUnixTime } from "@utils/formatUnixTime";
 import { Address } from "@src/types/common";
-import { isValidURL } from "@src/utils/isValidURL";
+import { toSafeHref } from "@src/utils/safeHref";
 import { updateCurrentPath } from "@src/store/slices/userSlice";
 import { useAppDispatch, useAppSelector } from "@src/store/utils/hooks";
 import { OrderType } from "@src/components/Layout/OrderSelector";
@@ -46,6 +46,7 @@ const TextMemoirCard = memo(
       currentUser === anthologyOwner ||
       isLocal ||
       currentUser === memoir.sender;
+    const safeHref = toSafeHref(memoir.content);
 
     return (
       <div
@@ -96,12 +97,8 @@ const TextMemoirCard = memo(
             color: "black",
           }}
         >
-          {isValidURL(memoir.content) ? (
-            <a
-              href={memoir.content}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+          {safeHref ? (
+            <a href={safeHref} target="_blank" rel="noopener noreferrer">
               {memoir.content}
             </a>
           ) : (

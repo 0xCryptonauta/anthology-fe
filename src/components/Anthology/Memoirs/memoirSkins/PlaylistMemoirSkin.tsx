@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { MemoirInterface } from "@src/store/slices/anthologySlice";
 import { extractEmbed } from "@src/utils/embeds";
 import { ListMemoirSkin } from "./ListMemoirSkin";
@@ -5,6 +6,11 @@ import { useOrderedMemoirs } from "@src/hooks/useOrderedMemoirs";
 import { OrderType } from "@src/components/Layout/OrderSelector";
 import { Address } from "@src/types/common";
 import { useTranslation } from "@src/i18n/useTranslation";
+import { useAppDispatch, useAppSelector } from "@src/store/utils/hooks";
+import { setSocialEmbedAllowed } from "@src/store/slices/dappSlice";
+import { SocialEmbedConsent } from "../thirdPartyEmbeds/SocialEmbedConsent";
+
+const NO_ALLOWED_PROVIDERS: string[] = [];
 
 export const PlaylistMemoirSkin = ({
   anthologyAddr,
@@ -16,6 +22,11 @@ export const PlaylistMemoirSkin = ({
   search?: string;
 }) => {
   const { t } = useTranslation();
+  const dispatch = useAppDispatch();
+  const allowedProviders = useAppSelector(
+    (state) => state.dapp.allowedSocialEmbeds ?? NO_ALLOWED_PROVIDERS
+  );
+  const [sessionAllowed, setSessionAllowed] = useState(false);
   const { memoirs, orderedMemoirsIndexes } = useOrderedMemoirs(
     anthologyAddr,
     order,
@@ -36,11 +47,43 @@ export const PlaylistMemoirSkin = ({
   const youtubeIds = extractYoutubeIds(orderedMemoirs);
   const nonEmptyYoutubeIds = youtubeIds.filter((str) => str !== "");
 
+  if (nonEmptyYoutubeIds.length === 0) {
+    return (
+      <div style={{ marginTop: "30px" }}>
+        <div style={{ display: "flex", justifyContent: "center", color: "red" }}>
+          {t("memoirs.playlistNotFound")}
+        </div>
+        <ListMemoirSkin anthologyAddr={anthologyAddr} order={order} search={search} />
+      </div>
+    );
+  }
+
+  const isAllowed =
+    sessionAllowed || allowedProviders.includes("youtube");
+
+  if (!isAllowed) {
+    return (
+      <div style={{ width: "90vw", maxWidth: "600px", margin: "10px auto" }}>
+        <SocialEmbedConsent
+          providerId="youtube"
+          sourceUrl={`https://www.youtube.com/watch?v=${nonEmptyYoutubeIds[0]}`}
+          onLoadOnce={() => setSessionAllowed(true)}
+          onAlwaysAllow={() => {
+            dispatch(
+              setSocialEmbedAllowed({ provider: "youtube", allowed: true })
+            );
+            setSessionAllowed(true);
+          }}
+        />
+      </div>
+    );
+  }
+
   const playlistUrl = `https://www.youtube.com/embed/?playlist=${nonEmptyYoutubeIds.join(
     ","
   )}`;
 
-  return nonEmptyYoutubeIds.length > 0 ? (
+  return (
     <div
       style={{
         width: "90vw",
@@ -58,13 +101,6 @@ export const PlaylistMemoirSkin = ({
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowFullScreen
       />
-    </div>
-  ) : (
-    <div style={{ marginTop: "30px" }}>
-      <div style={{ display: "flex", justifyContent: "center", color: "red" }}>
-        {t("memoirs.playlistNotFound")}
-      </div>
-      <ListMemoirSkin anthologyAddr={anthologyAddr} order={order} search={search} />
     </div>
   );
 };

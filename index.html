@@ -2,6 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://platform.twitter.com https://syndication.twitter.com https://cdn.syndication.twimg.com https://abs.twimg.com https://www.instagram.com https://connect.facebook.net https://embed.reddit.com https://www.reddit.com https://www.redditstatic.com; style-src 'self' 'unsafe-inline' https://platform.twitter.com https://abs.twimg.com https://www.instagram.com https://connect.facebook.net https://www.reddit.com https://www.redditstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data: https://abs.twimg.com; connect-src 'self' https: wss: ws:; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://archive.org https://open.spotify.com https://platform.twitter.com https://syndication.twitter.com https://www.reddit.com https://embed.reddit.com https://www.facebook.com https://web.facebook.com https://www.instagram.com https://verify.walletconnect.com https://verify.walletconnect.org; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
     <link rel="icon" type="image/png" sizes="60x59" href="__APP_FAVICON__" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>__APP_TITLE__</title>
@@ -22,15 +26,7 @@
 
     <link rel="apple-touch-icon" sizes="180x180" href="__APP_APPLE_ICON__" />
     <meta name="apple-mobile-web-app-title" content="__APP_SHORT_NAME__" />
-    <script>
-      // Capture the install event before React mounts so the in-app sheet can
-      // replay it later. Without preventDefault Chrome shows its own prompt,
-      // whose frequency the app cannot control.
-      window.addEventListener("beforeinstallprompt", function (event) {
-        event.preventDefault();
-        window.__deferredPwaInstallPrompt = event;
-      });
-    </script>
+    <script src="/pwa-install.js"></script>
   </head>
   <body>
     <div id="root"></div>

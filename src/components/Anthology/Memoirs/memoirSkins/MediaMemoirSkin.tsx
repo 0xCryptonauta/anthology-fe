@@ -2,7 +2,7 @@ import { memo } from "react";
 import { shortenAddress } from "@utils/shortenAddress";
 import { formatUnixTime } from "@utils/formatUnixTime";
 import { Address } from "@src/types/common";
-import { isValidURL } from "@src/utils/isValidURL";
+import { toSafeHref } from "@src/utils/safeHref";
 import { EmbedRenderer } from "../thirdPartyEmbeds";
 import { InfiniteMemoirLoader } from "../InfiniteMemoirLoader";
 import { extractEmbed } from "@src/utils/embeds";
@@ -44,6 +44,7 @@ const MediaMemoirCard = memo(
     const { t } = useTranslation();
     const dispatch = useAppDispatch();
     const extracted = extractEmbed(memoir.content);
+    const safeHref = toSafeHref(memoir.content);
 
     const renderContent = () => {
       if (extracted)
@@ -64,9 +65,9 @@ const MediaMemoirCard = memo(
           </>
         );
 
-      return isValidURL(memoir.content) ? (
+      return safeHref ? (
         <a
-          href={memoir.content}
+          href={safeHref}
           target="_blank"
           rel="noopener noreferrer"
           style={{ color: "#666" }}
