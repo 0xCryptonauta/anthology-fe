@@ -12,6 +12,7 @@ import { NotFound } from "@views/NotFound.tsx";
 import { RootView } from "@views/RootView.tsx";
 import { IndexView } from "@views/IndexView.tsx";
 import { ContextWagmiProvider } from "./components/Layout/ContextWagmiProvider";
+import { ErrorBoundary } from "./components/Layout/ErrorBoundary";
 import { purgeLegacyOpaqueCache } from "@utils/cacheStorage";
 
 const FactoryStateView = lazy(() =>
@@ -101,19 +102,7 @@ createRoot(document.getElementById("root")!).render(
   import.meta.env.VITE_ENV === "development" ? (
     <HelmetProvider>
       <Provider store={store}>
-        <PersistGate loading={null} persistor={persistor}>
-          <ToastProvider>
-            <ContextWagmiProvider>
-              <RouterProvider router={router} />
-            </ContextWagmiProvider>
-          </ToastProvider>
-        </PersistGate>
-      </Provider>
-    </HelmetProvider>
-  ) : (
-    <StrictMode>
-      <HelmetProvider>
-        <Provider store={store}>
+        <ErrorBoundary>
           <PersistGate loading={null} persistor={persistor}>
             <ToastProvider>
               <ContextWagmiProvider>
@@ -121,6 +110,22 @@ createRoot(document.getElementById("root")!).render(
               </ContextWagmiProvider>
             </ToastProvider>
           </PersistGate>
+        </ErrorBoundary>
+      </Provider>
+    </HelmetProvider>
+  ) : (
+    <StrictMode>
+      <HelmetProvider>
+        <Provider store={store}>
+          <ErrorBoundary>
+            <PersistGate loading={null} persistor={persistor}>
+              <ToastProvider>
+                <ContextWagmiProvider>
+                  <RouterProvider router={router} />
+                </ContextWagmiProvider>
+              </ToastProvider>
+            </PersistGate>
+          </ErrorBoundary>
         </Provider>
       </HelmetProvider>
     </StrictMode>

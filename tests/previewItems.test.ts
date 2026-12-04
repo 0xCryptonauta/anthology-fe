@@ -56,4 +56,15 @@ describe("buildPreviewItems", () => {
     expect(buildPreviewItems("group", {})).toEqual([]);
     expect(buildPreviewItems("single", {})).toEqual([]);
   });
+
+  test("falls back to the address when a title is not an own property", () => {
+    const data = JSON.parse(
+      '{"localMemory":{"users":[],"userContracts":{},"contractsTitles":{},"anthologies":{"__proto__":[],"constructor":[]},"defaultSkin":{}}}'
+    ) as unknown as Parameters<typeof buildPreviewItems>[1];
+
+    expect(buildPreviewItems("group", data)).toEqual([
+      { address: "__proto__", title: "__proto__", memoirCount: 0 },
+      { address: "constructor", title: "constructor", memoirCount: 0 },
+    ]);
+  });
 });

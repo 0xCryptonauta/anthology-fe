@@ -64,6 +64,12 @@ export const en = {
   "notFound.quote":
     "“Madness is something rare in individuals — but in groups, parties, peoples, ages it is the rule.”",
 
+  /* ---------------------------------- Error --------------------------------- */
+  "error.title": "Something went wrong",
+  "error.body":
+    "The app hit an unexpected error. Your saved memory is safe — reload to continue.",
+  "error.reload": "Reload",
+
   /* ---------------------------------- About --------------------------------- */
   "about.intro":
     "Anthology is a local-first place to keep what you want to remember — notes, links, videos, ideas — organized into collections. Everything works offline, and publishing to the blockchain is optional.",
@@ -805,6 +811,8 @@ export const en = {
     "{anthologies} anthologies and {memoirs} memoirs added to your memory.",
   "connect.selfShare":
     "That's your own share — the content is already in your memory.",
+  "connect.importFailed":
+    "This share could not be imported. Ask the sender to send it again.",
   "connect.deleteCopyTitle": "Remove this connected anthology?",
   "connect.deleteCopyDesc":
     "This removes your copy only. The sender's anthology is unchanged.",
@@ -889,6 +897,12 @@ export const es: Record<TranslationKey, string> = {
   "notFound.back": "← Volver al inicio",
   "notFound.quote":
     "«La locura es algo raro en los individuos, pero en los grupos, partidos, pueblos y épocas es la regla.»",
+
+  /* ---------------------------------- Error --------------------------------- */
+  "error.title": "Algo salió mal",
+  "error.body":
+    "La app encontró un error inesperado. Tu memoria guardada está a salvo; recarga para continuar.",
+  "error.reload": "Recargar",
 
   /* ---------------------------------- About --------------------------------- */
   "about.intro":
@@ -1644,6 +1658,8 @@ export const es: Record<TranslationKey, string> = {
     "{anthologies} antologías y {memoirs} memoirs añadidos a tu memoria.",
   "connect.selfShare":
     "Es tu propia compartición: el contenido ya está en tu memoria.",
+  "connect.importFailed":
+    "No se pudo importar esta compartición. Pide al remitente que la envíe de nuevo.",
   "connect.deleteCopyTitle": "¿Eliminar esta antología conectada?",
   "connect.deleteCopyDesc":
     "Esto elimina solo tu copia. La antología del remitente no cambia.",
