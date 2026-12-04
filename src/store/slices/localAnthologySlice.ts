@@ -10,6 +10,7 @@ import {
 import { DEFAULT_SKIN, LOCAL_USER_ADDR } from "@src/utils/constants";
 import { MemoirInterface } from "./anthologySlice";
 import { generateLocalContractAddr } from "@src/utils/generateLocalContractAddr";
+import { isSafeObjectKey } from "@src/utils/safeObjectKey";
 import type { LocalId, ReceivedFrom } from "@src/types/connect";
 
 export interface localAnthologyState {
@@ -113,7 +114,9 @@ export const localAnthologySlice = createSlice({
     ) {
       const { contract, memoirs } = action.payload;
 
-      if (!state.anthologies[contract]) {
+      if (!isSafeObjectKey(contract) || !Array.isArray(memoirs)) return;
+
+      if (!Array.isArray(state.anthologies[contract])) {
         state.anthologies[contract] = [];
       }
 
@@ -138,14 +141,18 @@ export const localAnthologySlice = createSlice({
     ) {
       const { anthologies } = action.payload;
 
-      for (const contract in anthologies) {
+      for (const contract of Object.keys(anthologies)) {
+        if (!isSafeObjectKey(contract)) continue;
         const addr = contract as Address;
-        if (!state.anthologies[addr]) {
+        const incoming = anthologies[addr];
+        if (!Array.isArray(incoming)) continue;
+
+        if (!Array.isArray(state.anthologies[addr])) {
           state.anthologies[addr] = [];
         }
 
         const existing = state.anthologies[addr];
-        for (const m of anthologies[addr]) {
+        for (const m of incoming) {
           const isDuplicate = existing.some(
             (e) =>
               e.title === m.title &&
@@ -257,16 +264,19 @@ export const localAnthologySlice = createSlice({
     ) => {
       state.userContracts = Object.keys(action.payload).reduce(
         (acc, key) => {
+          if (!isSafeObjectKey(key)) return acc;
+
           const addressKey = key as Address;
           const newContracts = action.payload[addressKey];
+          if (!Array.isArray(newContracts)) return acc;
 
-          if (acc[addressKey]) {
-            acc[addressKey] = [
-              ...new Set([...acc[addressKey], ...newContracts]),
-            ];
-          } else {
-            acc[addressKey] = [...new Set(newContracts)];
-          }
+          const existing =
+            Object.prototype.hasOwnProperty.call(acc, addressKey) &&
+            Array.isArray(acc[addressKey])
+              ? acc[addressKey]
+              : [];
+
+          acc[addressKey] = [...new Set([...existing, ...newContracts])];
 
           return acc;
         },
@@ -278,7 +288,8 @@ export const localAnthologySlice = createSlice({
       state,
       action: PayloadAction<{ [key: string]: string }>
     ) => {
-      for (const address in action.payload) {
+      for (const address of Object.keys(action.payload)) {
+        if (!isSafeObjectKey(address)) continue;
         // Re-imports must not rename a connected anthology; its title is
         // read-only like its memoirs.
         if (state.receivedFrom?.[address as Address]) continue;
@@ -306,7 +317,8 @@ export const localAnthologySlice = createSlice({
     ) => {
       const newDefaultSkins = action.payload;
 
-      for (const address in newDefaultSkins) {
+      for (const address of Object.keys(newDefaultSkins)) {
+        if (!isSafeObjectKey(address)) continue;
         const typedAddress = address as Address;
         state.defaultSkin[typedAddress] = newDefaultSkins[typedAddress];
       }

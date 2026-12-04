@@ -212,4 +212,60 @@ describe("shareEnvelope", () => {
       reason: "invalid-payload",
     });
   });
+
+  const groupWith = (field: string, json: string) => {
+    const data = JSON.parse(
+      JSON.stringify(group)
+    ) as unknown as LoadedJson;
+    const local = data.localMemory as unknown as Record<string, unknown>;
+    local[field] = JSON.parse(json);
+    return data;
+  };
+
+  for (const [field, json] of [
+    ["userContracts", '{"__proto__":["0x1"]}'],
+    ["contractsTitles", '{"__proto__":"x"}'],
+    ["anthologies", '{"__proto__":[]}'],
+    ["defaultSkin", '{"__proto__":"list"}'],
+  ] as const) {
+    test(`rejects __proto__ keys in ${field}`, () => {
+      const bad = groupWith(field, json);
+      const bytes = new TextEncoder().encode(
+        JSON.stringify(buildShareEnvelope(bad, sender))
+      );
+      expect(decodeSharePayload(bytes)).toEqual({
+        ok: false,
+        reason: "invalid-payload",
+      });
+    });
+  }
+
+  test("rejects constructor and prototype keys in group maps", () => {
+    const withConstructor = groupWith(
+      "contractsTitles",
+      '{"constructor":"x"}'
+    );
+    const withPrototype = groupWith("defaultSkin", '{"prototype":"list"}');
+
+    for (const bad of [withConstructor, withPrototype]) {
+      const bytes = new TextEncoder().encode(
+        JSON.stringify(buildShareEnvelope(bad, sender))
+      );
+      expect(decodeSharePayload(bytes)).toEqual({
+        ok: false,
+        reason: "invalid-payload",
+      });
+    }
+  });
+
+  test("rejects inherited property names as user contract keys", () => {
+    const bad = groupWith("userContracts", '{"toString":["0x1"]}');
+    const bytes = new TextEncoder().encode(
+      JSON.stringify(buildShareEnvelope(bad, sender))
+    );
+    expect(decodeSharePayload(bytes)).toEqual({
+      ok: false,
+      reason: "invalid-payload",
+    });
+  });
 });

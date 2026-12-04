@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+  addAnthologiesToLocalMemory,
   addMemoirToUserLocalAnthology,
   addManyMemoirsToUserLocalAnthology,
   clearMemoirsInUserLocalAnthology,
@@ -7,7 +8,9 @@ import {
   deleteUserLocalAnthology,
   localAnthologySlice,
   markAnthologiesReceived,
+  setManyDefaultSkin,
   updateLocalContractTitles,
+  updateLocalUserContracts,
   updateMemoirInUserLocalAnthology,
   updateUserLocalAnthologyTitle,
 } from "../src/store/slices/localAnthologySlice";
@@ -135,5 +138,87 @@ describe("read-only connected anthologies", () => {
       deleteUserLocalAnthology({ user: LOCAL_USER_ADDR, contract })
     );
     expect(state.receivedFrom[contract]).toBeUndefined();
+  });
+});
+
+describe("import maps with prototype keys", () => {
+  const hasOwn = (value: object, key: string) =>
+    Object.prototype.hasOwnProperty.call(value, key);
+
+  test("updateLocalUserContracts ignores dangerous and non-array entries", () => {
+    let state = base();
+    const payload = JSON.parse(
+      '{"__proto__":["0x1"],"constructor":["0x2"],"toString":["0x3"],"0xaaa":["0xbbb"],"0xccc":"nope"}'
+    );
+
+    expect(() => {
+      state = reducer(state, updateLocalUserContracts(payload));
+    }).not.toThrow();
+
+    expect(state.userContracts["0xaaa"]).toEqual(["0xbbb"]);
+    expect(hasOwn(state.userContracts, "__proto__")).toBe(false);
+    expect(hasOwn(state.userContracts, "constructor")).toBe(false);
+    expect(hasOwn(state.userContracts, "toString")).toBe(false);
+    expect(hasOwn(state.userContracts, "0xccc")).toBe(false);
+  });
+
+  test("updateLocalContractTitles ignores dangerous keys", () => {
+    let state = base();
+    const payload = JSON.parse(
+      '{"__proto__":"x","constructor":"y","0xaaa":"New"}'
+    );
+
+    expect(() => {
+      state = reducer(state, updateLocalContractTitles(payload));
+    }).not.toThrow();
+
+    expect(state.contractsTitles["0xaaa"]).toBe("New");
+    expect(hasOwn(state.contractsTitles, "__proto__")).toBe(false);
+    expect(hasOwn(state.contractsTitles, "constructor")).toBe(false);
+  });
+
+  test("setManyDefaultSkin ignores dangerous keys", () => {
+    let state = base();
+    const payload = JSON.parse(
+      '{"__proto__":"text","constructor":"json","0xaaa":"list"}'
+    );
+
+    expect(() => {
+      state = reducer(state, setManyDefaultSkin(payload));
+    }).not.toThrow();
+
+    expect(state.defaultSkin["0xaaa"]).toBe("list");
+    expect(hasOwn(state.defaultSkin, "__proto__")).toBe(false);
+    expect(hasOwn(state.defaultSkin, "constructor")).toBe(false);
+  });
+
+  test("addManyMemoirsToUserLocalAnthology ignores a prototype contract", () => {
+    let state = base();
+
+    expect(() => {
+      state = reducer(
+        state,
+        addManyMemoirsToUserLocalAnthology({
+          contract: "__proto__" as never,
+          memoirs: [memoir],
+        })
+      );
+    }).not.toThrow();
+
+    expect(hasOwn(state.anthologies, "__proto__")).toBe(false);
+  });
+
+  test("addAnthologiesToLocalMemory ignores prototype keys", () => {
+    let state = base();
+    const anthologies = JSON.parse(
+      '{"__proto__":[{"sender":"0x1","title":"t","content":"c","timestamp":"1"}],"constructor":[],"0xaaa":[]}'
+    );
+
+    expect(() => {
+      state = reducer(state, addAnthologiesToLocalMemory({ anthologies }));
+    }).not.toThrow();
+
+    expect(hasOwn(state.anthologies, "__proto__")).toBe(false);
+    expect(state.anthologies["0xaaa"]).toEqual([]);
   });
 });

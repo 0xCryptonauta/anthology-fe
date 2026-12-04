@@ -33,7 +33,9 @@ export const parseContractTitle = (raw: string): ParsedContractTitle => {
 export const parseContractsCategories = (
   contracts: MemoirContent[]
 ): { categories: Categories; uncategorized: MemoirContent[] } => {
-  const categories: Categories = {};
+  // Null-prototype maps keep names like `__proto__` and `constructor` as
+  // ordinary category keys instead of resolving to Object.prototype members.
+  const categories = Object.create(null) as Categories;
   const uncategorized: MemoirContent[] = [];
 
   contracts?.forEach(({ address, title, originalIndex }) => {
@@ -58,7 +60,12 @@ export const parseContractsCategories = (
 
       if (category) {
         if (!categories[category]) {
-          categories[category] = { items: [], subcategories: {} };
+          categories[category] = {
+            items: [],
+            subcategories: Object.create(
+              null
+            ) as Categories[string]["subcategories"],
+          };
         }
 
         if (subcategory) {
@@ -89,13 +96,15 @@ export const parseContractsCategoriesSorted = (
   const byTitle = (a: MemoirContent, b: MemoirContent) =>
     a.title.localeCompare(b.title);
 
-  const sortedCategories: Categories = {};
+  const sortedCategories = Object.create(null) as Categories;
 
   Object.keys(categories)
     .sort((a, b) => a.localeCompare(b))
     .forEach((catKey) => {
       const cat = categories[catKey];
-      const sortedSubcats: Categories[string]["subcategories"] = {};
+      const sortedSubcats = Object.create(
+        null
+      ) as Categories[string]["subcategories"];
 
       Object.keys(cat.subcategories)
         .sort((a, b) => a.localeCompare(b))

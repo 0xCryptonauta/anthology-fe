@@ -28,9 +28,18 @@ export const buildPreviewItems = (
   const local = data.localMemory;
   if (!local) return [];
 
-  return Object.entries(local.anthologies).map(([address, memoirs]) => ({
-    address: address as Address,
-    title: local.contractsTitles[address as Address] || address,
-    memoirCount: memoirs.length,
-  }));
+  return Object.entries(local.anthologies).map(([address, memoirs]) => {
+    const ownTitle = Object.prototype.hasOwnProperty.call(
+      local.contractsTitles,
+      address
+    )
+      ? local.contractsTitles[address as Address]
+      : undefined;
+
+    return {
+      address: address as Address,
+      title: typeof ownTitle === "string" ? ownTitle : address,
+      memoirCount: memoirs.length,
+    };
+  });
 };

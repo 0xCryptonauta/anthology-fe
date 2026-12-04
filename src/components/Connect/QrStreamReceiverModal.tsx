@@ -429,38 +429,44 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
   const handleAccept = () => {
     if (!parsed) return;
 
-    const addresses =
-      parsed.kind === "single"
-        ? addOneAnthologyToLocal(dispatch, parsed.data, importContext)
-        : addMemoryToMemory(dispatch, parsed.data, importContext);
+    try {
+      const addresses =
+        parsed.kind === "single"
+          ? addOneAnthologyToLocal(dispatch, parsed.data, importContext)
+          : addMemoryToMemory(dispatch, parsed.data, importContext);
 
-    if (parsed.sharedBy.deviceId !== ownDeviceId) {
-      dispatch(
-        markAnthologiesReceived({
-          addresses,
-          deviceId: parsed.sharedBy.deviceId,
-          nametag: parsed.sharedBy.nametag,
-          receivedAt: Date.now(),
-        })
-      );
-      addToast({
-        title: t("connect.imported", { name: parsed.sharedBy.nametag }),
-        content: t("connect.importedDesc", {
-          anthologies: summary.anthologies,
-          memoirs: summary.memoirs,
-        }),
-        variant: "success",
-        delay: 5000,
-      });
-    } else {
-      addToast({
-        title: t("connect.selfShare"),
-        content: "",
-        variant: "info",
-      });
+      if (parsed.sharedBy.deviceId !== ownDeviceId) {
+        dispatch(
+          markAnthologiesReceived({
+            addresses,
+            deviceId: parsed.sharedBy.deviceId,
+            nametag: parsed.sharedBy.nametag,
+            receivedAt: Date.now(),
+          })
+        );
+        addToast({
+          title: t("connect.imported", { name: parsed.sharedBy.nametag }),
+          content: t("connect.importedDesc", {
+            anthologies: summary.anthologies,
+            memoirs: summary.memoirs,
+          }),
+          variant: "success",
+          delay: 5000,
+        });
+      } else {
+        addToast({
+          title: t("connect.selfShare"),
+          content: "",
+          variant: "info",
+        });
+      }
+
+      onClose();
+    } catch (error) {
+      console.error("qr-stream import:", error);
+      setParseError(t("connect.importFailed"));
+      setPhase("error");
     }
-
-    onClose();
   };
 
   return (

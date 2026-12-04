@@ -1,5 +1,6 @@
 import type { SharedBy } from "@src/types/connect";
 import { isLocalId } from "@src/utils/localId";
+import { hasOnlySafeObjectKeys } from "@src/utils/safeObjectKey";
 import type { LoadedJson } from "@src/utils/validateJsonContentType";
 
 export const MAX_NAMETAG_LENGTH = 13;
@@ -81,14 +82,18 @@ const isGroupPayload = (value: unknown): boolean => {
   return (
     isStringArray(value.users) &&
     isRecord(value.userContracts) &&
+    hasOnlySafeObjectKeys(value.userContracts) &&
     Object.values(value.userContracts).every(isStringArray) &&
     isRecord(value.contractsTitles) &&
+    hasOnlySafeObjectKeys(value.contractsTitles) &&
     Object.values(value.contractsTitles).every(
       (title) => typeof title === "string"
     ) &&
     isRecord(value.anthologies) &&
+    hasOnlySafeObjectKeys(value.anthologies) &&
     Object.values(value.anthologies).every(isMemoirArray) &&
     isRecord(value.defaultSkin) &&
+    hasOnlySafeObjectKeys(value.defaultSkin) &&
     Object.values(value.defaultSkin).every(isSkin)
   );
 };
