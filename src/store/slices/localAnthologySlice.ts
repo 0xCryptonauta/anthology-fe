@@ -29,6 +29,30 @@ const isReadOnly = (state: localAnthologyState, contract: Address): boolean =>
 const memoirKey = (memoir: MemoirInterface): string =>
   `${memoir.title}\u0000${memoir.content}\u0000${memoir.timestamp}`;
 
+const removeLocalAnthology = (
+  state: localAnthologyState,
+  user: Address,
+  contract: Address
+) => {
+  if (state.userContracts[user]?.includes(contract)) {
+    state.userContracts[user] = state.userContracts[user].filter(
+      (address) => address !== contract
+    );
+  }
+
+  delete state.contractsTitles[contract];
+  delete state.anthologies[contract];
+  delete state.defaultSkin[contract];
+  if (state.receivedFrom) delete state.receivedFrom[contract];
+};
+
+const removeUserIfEmpty = (state: localAnthologyState, user: Address) => {
+  if (state.userContracts[user] && state.userContracts[user].length === 0) {
+    delete state.userContracts[user];
+    state.users = state.users.filter((address) => address !== user);
+  }
+};
+
 const newLocalAddr = generateLocalContractAddr();
 
 const initialState: localAnthologyState = {
@@ -234,24 +258,25 @@ export const localAnthologySlice = createSlice({
       action: PayloadAction<{ user: Address; contract: Address }>
     ) {
       const { user, contract } = action.payload;
-      if (
-        state.userContracts[user] &&
-        state.userContracts[user].includes(contract)
-      ) {
-        state.userContracts[user] = state.userContracts[user].filter(
-          (c) => c !== contract
-        );
-        if (state.userContracts[user].length === 0) {
-          delete state.userContracts[user];
-          state.users = state.users.filter((u) => u !== user);
-        }
+      removeLocalAnthology(state, user, contract);
+      removeUserIfEmpty(state, user);
+    },
+    deleteConnectionGroup(
+      state,
+      action: PayloadAction<{ deviceId: LocalId }>
+    ) {
+      const { deviceId } = action.payload;
+      const addresses = (
+        Object.keys(state.receivedFrom ?? {}) as Address[]
+      ).filter(
+        (address) => state.receivedFrom[address]?.deviceId === deviceId
+      );
+
+      for (const address of addresses) {
+        removeLocalAnthology(state, LOCAL_USER_ADDR, address);
       }
 
-      // Remove the anthology's data (title, memoirs, skin) with it
-      delete state.contractsTitles[contract];
-      delete state.anthologies[contract];
-      delete state.defaultSkin[contract];
-      if (state.receivedFrom) delete state.receivedFrom[contract];
+      removeUserIfEmpty(state, LOCAL_USER_ADDR);
     },
     updateUserLocalAnthologyTitle(
       state,
@@ -354,6 +379,7 @@ export const localAnthologySlice = createSlice({
 export const {
   addUserLocalAnthology,
   deleteUserLocalAnthology,
+  deleteConnectionGroup,
   addMemoirToUserLocalAnthology,
   addManyMemoirsToUserLocalAnthology,
   addAnthologiesToLocalMemory,
