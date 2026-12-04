@@ -4,6 +4,7 @@ import { Address } from "@src/types/common";
 import { useHistoryState } from "@src/hooks/useHistoryState";
 import { LOCAL_USER_PATH } from "@src/utils/constants";
 import { LocalUserView } from "./factory/LocalUserView";
+import { MissingAnthology } from "@components/Anthology/MissingAnthology";
 import { Seo } from "@components/Layout/Seo";
 
 const CurrentUserView = lazy(() =>
@@ -39,6 +40,9 @@ const ConnectView = lazy(() =>
 
 export const IndexView = () => {
   const { userAddr, currentPath } = useAppSelector((state) => state.user);
+  const localAnthologies = useAppSelector(
+    (state) => state.localAnthology.anthologies
+  );
 
   useHistoryState();
 
@@ -68,7 +72,11 @@ export const IndexView = () => {
             <UserView userAddr={currentPath.split("/")[1] as Address} />
           ) : currentPath.startsWith(`contract/`) ? (
             currentPath.split("/")[1].length === 22 ? (
-              <LocalAnthologyView />
+              localAnthologies[currentPath.split("/")[1] as Address] ? (
+                <LocalAnthologyView />
+              ) : (
+                <MissingAnthology />
+              )
             ) : (
               <AnthologyView />
             )

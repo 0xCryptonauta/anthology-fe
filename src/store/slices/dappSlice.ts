@@ -16,6 +16,8 @@ export interface dappState {
   allowedSocialEmbeds: SocialEmbedProvider[];
   /** Epoch ms of the last install-sheet dismissal (weekly cooldown). */
   pwaInstallPromptDismissedAt: number | null;
+  /** App launches seen; the install sheet waits for the third one. */
+  pwaInstallPromptLaunchCount: number;
 }
 
 const initialState: dappState = {
@@ -26,6 +28,7 @@ const initialState: dappState = {
   locale: "auto",
   allowedSocialEmbeds: [],
   pwaInstallPromptDismissedAt: null,
+  pwaInstallPromptLaunchCount: 0,
 };
 
 export const dappSlice = createSlice({
@@ -72,6 +75,10 @@ export const dappSlice = createSlice({
     dismissPwaInstallPrompt: (state) => {
       state.pwaInstallPromptDismissedAt = Date.now();
     },
+    recordPwaInstallLaunch: (state) => {
+      state.pwaInstallPromptLaunchCount =
+        (state.pwaInstallPromptLaunchCount ?? 0) + 1;
+    },
   },
 });
 
@@ -85,6 +92,7 @@ export const {
   setSocialEmbedAllowed,
   resetSocialEmbedConsent,
   dismissPwaInstallPrompt,
+  recordPwaInstallLaunch,
 } = dappSlice.actions;
 
 export default dappSlice.reducer;

@@ -11,6 +11,8 @@
 export const PWA_INSTALL_PROMPT_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 /** Let the user land before the sheet appears. */
 export const PWA_INSTALL_PROMPT_DELAY_MS = 15_000;
+/** Wait until the third app launch before nudging the user to install. */
+export const PWA_INSTALL_PROMPT_MIN_LAUNCHES = 3;
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -25,6 +27,7 @@ export interface InstallPromptVisibilityInput {
   canInstall: boolean;
   dismissedAt: number | null;
   now: number;
+  launchCount: number;
 }
 
 /** Pure gate so the weekly schedule is testable without a browser. */
@@ -34,8 +37,10 @@ export const shouldShowInstallPrompt = ({
   canInstall,
   dismissedAt,
   now,
+  launchCount,
 }: InstallPromptVisibilityInput): boolean => {
   if (!onHome || installed || !canInstall) return false;
+  if (launchCount < PWA_INSTALL_PROMPT_MIN_LAUNCHES) return false;
   if (dismissedAt === null) return true;
   return now - dismissedAt >= PWA_INSTALL_PROMPT_COOLDOWN_MS;
 };

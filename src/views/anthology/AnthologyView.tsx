@@ -10,7 +10,7 @@ import {
 
 import {
   addAnthology,
-  AnthologyInfoInterface,
+  type AnthologyInfoInterface,
   MemoirInterface,
   updateMemoirs,
   updateWhitelist,
@@ -29,6 +29,7 @@ import { Address, SkinType } from "@src/types/common";
 import { removePadding } from "@src/utils/removePadding";
 import { DEFAULT_SKIN } from "@src/utils/constants";
 import { FormatAnthologyTitle } from "@src/utils/FormatAnthologyTitle";
+import { MissingAnthology } from "@src/components/Anthology/MissingAnthology";
 import "@src/styles/backgrounds.css";
 import { getBgClass } from "@utils/backgrounds";
 import { setAnthologyFooterBgClass } from "@src/store/slices/dappSlice";
@@ -57,10 +58,11 @@ export const AnthologyView = () => {
     contractAddr ? state.anthology[contractAddr] : undefined
   );
 
-  const contractTitle = anthology?.anthologyState.title;
+  const contractTitle = anthology?.anthologyState?.title ?? "";
 
   const initialSkin: SkinType = anthology?.anthologyState?.skin ?? DEFAULT_SKIN;
   const [currentSkin, setCurrentSkin] = useState<SkinType>(initialSkin);
+  const [missing, setMissing] = useState(false);
 
   const [currentOrder, setCurrentOrder] = useState<OrderType>("Newer");
 
@@ -171,8 +173,12 @@ export const AnthologyView = () => {
           console.log("New anthology added");
           const anthologyInfo = await fetchAnthologyInfo(contractAddr);
           console.log("RAW:", anthologyInfo?.skin);
-          if (anthologyInfo?.skin) {
-            setCurrentSkin(removePadding(anthologyInfo?.skin) as SkinType);
+          if (!anthologyInfo) {
+            setMissing(true);
+            return;
+          }
+          if (anthologyInfo.skin) {
+            setCurrentSkin(removePadding(anthologyInfo.skin) as SkinType);
           }
           dispatch(
             addAnthology({
@@ -202,7 +208,10 @@ export const AnthologyView = () => {
     };
 
     //Validate if contract already exist before making rpc call
-    setupAnthology();
+    void setupAnthology().catch((error) => {
+      console.error("Error loading anthology:", error);
+      setMissing(true);
+    });
   }, []);
 
   useEffect(() => {
@@ -213,6 +222,8 @@ export const AnthologyView = () => {
       dispatch(setAnthologyFooterBgClass(""));
     };
   }, [categoryBackgroundsEnabled, contractAddr, dispatch]);
+
+  if (missing) return <MissingAnthology />;
 
   return (
     <div

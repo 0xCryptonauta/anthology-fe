@@ -44,6 +44,19 @@ describe("parseContractTitle", () => {
       title: "  ",
     });
   });
+
+  test("treats a missing title as empty", () => {
+    expect(parseContractTitle(undefined)).toEqual({
+      category: null,
+      subcategory: null,
+      title: "",
+    });
+    expect(parseContractTitle(null)).toEqual({
+      category: null,
+      subcategory: null,
+      title: "",
+    });
+  });
 });
 
 describe("parseContractsCategories prototype-key categories", () => {

@@ -9,6 +9,7 @@ import { PersistGate } from "redux-persist/integration/react";
 import { HelmetProvider } from "react-helmet-async";
 import { ToastProvider } from "@components/Layout/Toast.tsx";
 import { NotFound } from "@views/NotFound.tsx";
+import { RouteError } from "@views/RouteError.tsx";
 import { RootView } from "@views/RootView.tsx";
 import { IndexView } from "@views/IndexView.tsx";
 import { ContextWagmiProvider } from "./components/Layout/ContextWagmiProvider";
@@ -45,7 +46,7 @@ const router = createBrowserRouter([
   {
     path: "/",
     element: <RootView />,
-    errorElement: <NotFound />,
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <IndexView /> },
       {
