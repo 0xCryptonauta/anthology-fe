@@ -22,6 +22,7 @@ import { QrStreamPasswordControl } from "./QrStreamPasswordControl";
 import { buildShareEnvelope } from "@src/utils/shareEnvelope";
 import type { LoadedJson } from "@src/utils/validateJsonContentType";
 import { buildFrameText, buildMemoryGifFilename } from "@src/utils/qrStreamShare";
+import { SHARE_INPUT_LIMIT } from "@src/utils/qrStreamLimits";
 import { serializeGifArt } from "@src/utils/qrGifArtSerialization";
 import type {
   QrGifExportJob,
@@ -43,9 +44,6 @@ interface QrStreamSharePanelProps {
 
 // 10 fps is the mobile-safe default; the slider can raise it live.
 const DEFAULT_STREAM_FPS = 10;
-// Keep the 0.2 transfer budget while piloting 1.0. The wire cap is still 1 MiB
-// compressed, and this panel has no separate compressed-size estimate.
-const SHARE_INPUT_LIMIT = 1024 * 1024;
 
 const GIF_ERROR_KEYS = {
   "too-large": "connect.gifErrorTooLarge",

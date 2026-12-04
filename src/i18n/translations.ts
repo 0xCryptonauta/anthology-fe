@@ -342,6 +342,9 @@ export const en = {
     "Ask the sender to check their nametag, or import it as a backup at your own risk.",
   "load.fileError": "Could not read the file",
   "load.fileErrorDesc": "Use a valid JSON file under 10 MB.",
+  "storage.quotaTitle": "Storage is full",
+  "storage.quotaBody":
+    "Your latest changes could not be saved locally. Export a backup and free some space.",
   "load.discoverPart": "Discover",
   "load.memoryPart": "Private Memory",
   "load.addedToMemory": "Added to your memory",
@@ -806,6 +809,8 @@ export const en = {
   "connect.reviewTitle": "Review connection",
   "connect.wantsToConnect": "wants to connect",
   "connect.previewCounts": "{anthologies} anthologies · {memoirs} memoirs",
+  "connect.previewTruncated":
+    "Showing the first {shown} of {total} anthologies.",
   "connect.addToMemory": "Add to memory",
   "connect.scanAgain": "Scan again",
   "connect.imported": "Connected with {name}",
@@ -1189,6 +1194,9 @@ export const es: Record<TranslationKey, string> = {
     "Pide al remitente que revise su apodo o impórtalo como copia de seguridad bajo tu responsabilidad.",
   "load.fileError": "No se pudo leer el archivo",
   "load.fileErrorDesc": "Usa un archivo JSON válido de menos de 10 MB.",
+  "storage.quotaTitle": "El almacenamiento está lleno",
+  "storage.quotaBody":
+    "Los últimos cambios no se pudieron guardar localmente. Exporta una copia y libera espacio.",
   "load.discoverPart": "Explorar",
   "load.memoryPart": "Memoria privada",
   "load.addedToMemory": "Añadido a tu memoria",
@@ -1663,6 +1671,8 @@ export const es: Record<TranslationKey, string> = {
   "connect.reviewTitle": "Revisar conexión",
   "connect.wantsToConnect": "quiere conectar",
   "connect.previewCounts": "{anthologies} antologías · {memoirs} memoirs",
+  "connect.previewTruncated":
+    "Mostrando las primeras {shown} de {total} antologías.",
   "connect.addToMemory": "Añadir a la memoria",
   "connect.scanAgain": "Escanear de nuevo",
   "connect.imported": "Conectado con {name}",

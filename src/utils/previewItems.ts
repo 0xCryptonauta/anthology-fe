@@ -7,6 +7,22 @@ export interface PreviewAnthology {
   memoirCount: number;
 }
 
+export const MAX_PREVIEW_ITEMS = 200;
+
+export interface PreviewWindow {
+  visible: PreviewAnthology[];
+  hidden: number;
+}
+
+/** Bound the preview DOM without changing the reported counts. */
+export const previewWindow = (
+  items: PreviewAnthology[],
+  max = MAX_PREVIEW_ITEMS
+): PreviewWindow => {
+  const visible = items.slice(0, max);
+  return { visible, hidden: items.length - visible.length };
+};
+
 /**
  * Flatten either share payload into the anthology rows the scan preview shows.
  * A single share has one row; a memory has one row per anthology.

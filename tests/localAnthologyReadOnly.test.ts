@@ -114,6 +114,19 @@ describe("read-only connected anthologies", () => {
     expect(state.anthologies[contract]).toHaveLength(2);
   });
 
+  test("deduplicates memoirs by title, content, and timestamp", () => {
+    let state = base();
+    state = reducer(
+      state,
+      addManyMemoirsToUserLocalAnthology({
+        contract: other,
+        memoirs: [memoir, { ...memoir, title: "new" }, memoir],
+      })
+    );
+
+    expect(state.anthologies[other]).toHaveLength(2);
+  });
+
   test("bulk imports respect the read-only confirmation", () => {
     let state = base();
     state = reducer(

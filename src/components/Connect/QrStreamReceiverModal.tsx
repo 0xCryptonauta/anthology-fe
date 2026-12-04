@@ -41,6 +41,7 @@ import {
 import { QrLoadingOverlay } from "./QrLoadingOverlay";
 import { QrStreamReceiverPassphrase } from "./QrStreamReceiverPassphrase";
 import { setQrLoadingAnimationEnabled } from "@src/store/slices/connectSlice";
+import { SHARE_INPUT_LIMIT } from "@src/utils/qrStreamLimits";
 import {
   qrLoadingAnimationLabelKey,
   resolveQrLoadingAnimation,
@@ -122,6 +123,7 @@ const ScannerView = ({
     add,
   } = useQrStreamReader({
     passphrase: unlockPassword.trim() || undefined,
+    limits: { maxDecodedBytes: SHARE_INPUT_LIMIT },
   });
   const {
     videoRef,
