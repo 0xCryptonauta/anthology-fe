@@ -25,6 +25,10 @@ export interface localAnthologyState {
 const isReadOnly = (state: localAnthologyState, contract: Address): boolean =>
   Boolean(state.receivedFrom?.[contract]);
 
+/** Same identity the import dedupe has always used: title + content + time. */
+const memoirKey = (memoir: MemoirInterface): string =>
+  `${memoir.title}\u0000${memoir.content}\u0000${memoir.timestamp}`;
+
 const newLocalAddr = generateLocalContractAddr();
 
 const initialState: localAnthologyState = {
@@ -123,16 +127,12 @@ export const localAnthologySlice = createSlice({
       }
 
       const existing = state.anthologies[contract];
+      const seen = new Set(existing.map(memoirKey));
       for (const m of memoirs) {
-        const isDuplicate = existing.some(
-          (e) =>
-            e.title === m.title &&
-            e.content === m.content &&
-            e.timestamp === m.timestamp
-        );
-        if (!isDuplicate) {
-          existing.push(m);
-        }
+        const key = memoirKey(m);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        existing.push(m);
       }
     },
     addAnthologiesToLocalMemory(
@@ -161,16 +161,12 @@ export const localAnthologySlice = createSlice({
         }
 
         const existing = state.anthologies[addr];
+        const seen = new Set(existing.map(memoirKey));
         for (const m of incoming) {
-          const isDuplicate = existing.some(
-            (e) =>
-              e.title === m.title &&
-              e.content === m.content &&
-              e.timestamp === m.timestamp
-          );
-          if (!isDuplicate) {
-            existing.push(m);
-          }
+          const key = memoirKey(m);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          existing.push(m);
         }
       }
     },

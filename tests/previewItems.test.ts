@@ -1,6 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import type { MemoirInterface } from "../src/store/slices/anthologySlice";
-import { buildPreviewItems } from "../src/utils/previewItems";
+import {
+  buildPreviewItems,
+  MAX_PREVIEW_ITEMS,
+  previewWindow,
+} from "../src/utils/previewItems";
 
 const a = "0x11111111111111111111" as const;
 const b = "0x22222222222222222222" as const;
@@ -66,5 +70,27 @@ describe("buildPreviewItems", () => {
       { address: "__proto__", title: "__proto__", memoirCount: 0 },
       { address: "constructor", title: "constructor", memoirCount: 0 },
     ]);
+  });
+});
+
+describe("previewWindow", () => {
+  test("caps the rows and reports how many are hidden", () => {
+    const items = Array.from({ length: MAX_PREVIEW_ITEMS + 50 }, (_, i) => ({
+      address: `0x${i.toString(16).padStart(4, "0")}` as `0x${string}`,
+      title: `Anthology ${i}`,
+      memoirCount: 1,
+    }));
+
+    const { visible, hidden } = previewWindow(items);
+
+    expect(visible).toHaveLength(MAX_PREVIEW_ITEMS);
+    expect(hidden).toBe(50);
+    expect(visible[0]).toBe(items[0]);
+  });
+
+  test("keeps short lists untouched", () => {
+    const items = [{ address: a, title: "One", memoirCount: 1 }];
+
+    expect(previewWindow(items)).toEqual({ visible: items, hidden: 0 });
   });
 });

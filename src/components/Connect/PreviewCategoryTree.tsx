@@ -1,7 +1,10 @@
 import { useId, useMemo, useState, type CSSProperties } from "react";
 import type { Address, MemoirContent } from "@src/types/common";
 import { parseContractsCategoriesSorted } from "@src/utils/parseContractsCategories";
-import type { PreviewAnthology } from "@src/utils/previewItems";
+import {
+  previewWindow,
+  type PreviewAnthology,
+} from "@src/utils/previewItems";
 import { useTranslation } from "@src/i18n/useTranslation";
 
 const headerButtonStyle: CSSProperties = {
@@ -65,14 +68,16 @@ export const PreviewCategoryTree = ({
     Record<string, boolean>
   >({});
 
+  const { visible, hidden } = useMemo(() => previewWindow(items), [items]);
+
   const memoirContents = useMemo<MemoirContent[]>(
     () =>
-      items.map((item, index) => ({
+      visible.map((item, index) => ({
         address: item.address,
         title: item.title,
         originalIndex: index,
       })),
-    [items]
+    [visible]
   );
 
   const counts = useMemo(
@@ -92,6 +97,24 @@ export const PreviewCategoryTree = ({
     count === 1
       ? t("connect.memoirCountOne")
       : t("connect.memoirCount", { count });
+
+  const truncatedNote =
+    hidden > 0 ? (
+      <p
+        role="status"
+        style={{
+          margin: "4px 0 0",
+          color: "var(--modal-text-muted)",
+          fontSize: "12px",
+          textAlign: "center",
+        }}
+      >
+        {t("connect.previewTruncated", {
+          shown: visible.length,
+          total: items.length,
+        })}
+      </p>
+    ) : null;
 
   const renderItem = (item: MemoirContent) => (
     <li
@@ -121,7 +144,7 @@ export const PreviewCategoryTree = ({
   );
 
   if (single) {
-    const only = items[0];
+    const only = visible[0];
     if (!only) return null;
 
     const categoryEntry = Object.entries(categories)[0];
@@ -183,17 +206,20 @@ export const PreviewCategoryTree = ({
   // No bracketed titles: keep the flat list the preview had before.
   if (Object.keys(categories).length === 0) {
     return (
-      <ul
-        style={{
-          ...listStyle,
-          textAlign: "left",
-          width: "330px",
-          maxWidth: "100%",
-          margin: "0 auto",
-        }}
-      >
-        {uncategorized.map(renderItem)}
-      </ul>
+      <>
+        <ul
+          style={{
+            ...listStyle,
+            textAlign: "left",
+            width: "330px",
+            maxWidth: "100%",
+            margin: "0 auto",
+          }}
+        >
+          {uncategorized.map(renderItem)}
+        </ul>
+        {truncatedNote}
+      </>
     );
   }
 
@@ -361,6 +387,8 @@ export const PreviewCategoryTree = ({
           </div>
         </section>
       )}
+
+      {truncatedNote}
     </div>
   );
 };

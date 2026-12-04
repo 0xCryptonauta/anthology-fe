@@ -6,8 +6,11 @@ import dappReducer from "./slices/dappSlice";
 import localAnthologyReducer from "./slices/localAnthologySlice";
 import connectReducer from "./slices/connectSlice";
 import discoveredMemoriesReducer from "./slices/discoveredMemoriesSlice";
-import storage from "redux-persist/lib/storage";
 import { migratePersistedState } from "./persistMigration";
+import {
+  createSafePersistStorage,
+  PERSIST_QUOTA_EVENT,
+} from "@src/utils/persistStorage";
 
 import {
   persistStore,
@@ -20,6 +23,27 @@ import {
   REGISTER,
 } from "redux-persist";
 
+const browserStorage = (() => {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage;
+  } catch (error) {
+    console.error("localStorage is unavailable:", error);
+    return null;
+  }
+})();
+
+const storage = browserStorage
+  ? createSafePersistStorage(browserStorage, (error) => {
+      console.error("redux-persist storage error:", error);
+      window.dispatchEvent(new CustomEvent(PERSIST_QUOTA_EVENT));
+    })
+  : {
+      getItem: async () => null,
+      setItem: async () => {},
+      removeItem: async () => {},
+    };
+
 const persistConfig = {
   key: "root",
   version: 1,
@@ -27,7 +51,7 @@ const persistConfig = {
     state: Parameters<typeof migratePersistedState>[0],
     version: number
   ) => Promise.resolve(migratePersistedState(state, version)),
-  storage, // sessionStorage
+  storage,
   //whitelist: ["anthology", "factory", "user"], // slices gestionados por redux-persist
 };
 

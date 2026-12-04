@@ -1,12 +1,15 @@
 // ToastContext.tsx
 import React, {
   createContext,
+  useCallback,
   useContext,
   useState,
   useRef,
   useEffect,
 } from "react";
 import { Toast as BootstrapToast, ToastContainer } from "react-bootstrap";
+import { useTranslation } from "@src/i18n/useTranslation";
+import { PERSIST_QUOTA_EVENT } from "@src/utils/persistStorage";
 
 export type ToastVariantType =
   | "primary"
@@ -41,34 +44,39 @@ export const useToast = () => {
 const generateId = () =>
   `${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 9)}`;
 
+const DEFAULT_DELAY = 3000;
+
 export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
+  const { t } = useTranslation();
   const [toasts, setToasts] = useState<ToastProps[]>([]);
   const timeouts = useRef<Map<string, NodeJS.Timeout>>(new Map());
-  const defaultDelay = 3000;
 
-  const removeToast = (id: string) => {
+  const removeToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
     const timeout = timeouts.current.get(id);
     if (timeout) clearTimeout(timeout);
     timeouts.current.delete(id);
-  };
+  }, []);
 
-  const addToast = (toast: Omit<ToastProps, "id">) => {
-    const id = generateId();
-    const newToast: ToastProps = {
-      ...toast,
-      id,
-      delay: toast.delay ?? defaultDelay,
-    };
-    setToasts((prev) => [...prev, newToast]);
+  const addToast = useCallback(
+    (toast: Omit<ToastProps, "id">) => {
+      const id = generateId();
+      const newToast: ToastProps = {
+        ...toast,
+        id,
+        delay: toast.delay ?? DEFAULT_DELAY,
+      };
+      setToasts((prev) => [...prev, newToast]);
 
-    const timeout = setTimeout(() => {
-      removeToast(id);
-    }, newToast.delay);
-    timeouts.current.set(id, timeout);
-  };
+      const timeout = setTimeout(() => {
+        removeToast(id);
+      }, newToast.delay);
+      timeouts.current.set(id, timeout);
+    },
+    [removeToast]
+  );
 
   // Cleanup on unmount
   useEffect(() => {
@@ -79,6 +87,20 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({
       );
     };
   }, []);
+
+  useEffect(() => {
+    const handleQuota = () => {
+      addToast({
+        title: t("storage.quotaTitle"),
+        content: t("storage.quotaBody"),
+        variant: "danger",
+        delay: 8000,
+      });
+    };
+
+    window.addEventListener(PERSIST_QUOTA_EVENT, handleQuota);
+    return () => window.removeEventListener(PERSIST_QUOTA_EVENT, handleQuota);
+  }, [addToast, t]);
 
   return (
     <ToastContext.Provider value={{ addToast }}>
