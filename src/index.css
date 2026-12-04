@@ -32,7 +32,7 @@
   --modal-danger-fill: #b91c1c;
   --modal-success: #3fb950;
   --modal-warning: #f0b72f;
-  --text-hover: #e6edf3;
+  --text-hover: #cbd5e1;
   --text-hover-light: #555;
 }
 
@@ -193,11 +193,11 @@ html {
 /* Interactive text: a quiet gray on hover, never on primary/danger/icon
    controls. #e6edf3 keeps ≥4.5:1 on the 60% pattern film. */
 .text-hover {
-  transition: color 150ms ease;
+  transition: color 150ms ease, background-color 150ms ease;
 }
 .text-hover-light {
   color: #333;
-  transition: color 150ms ease;
+  transition: color 150ms ease, background-color 150ms ease;
 }
 .text-hover-link {
   color: #2b6cb0;
@@ -207,9 +207,13 @@ html {
 @media (hover: hover) and (pointer: fine) {
   .text-hover:hover {
     color: var(--text-hover);
+    background-color: rgba(0, 0, 0, 0.25);
+    border-radius: 4px;
   }
   .text-hover-light:hover {
     color: var(--text-hover-light);
+    background-color: rgba(0, 0, 0, 0.06);
+    border-radius: 4px;
   }
   .text-hover-link:hover {
     color: #1e4e8c;
