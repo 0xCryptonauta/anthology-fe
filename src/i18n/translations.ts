@@ -329,6 +329,8 @@ export const en = {
   "load.found": "Found:",
   "load.discoveries": "Discoveries",
   "load.localMemory": "Local Memory",
+  "load.mergeExisting": "Merge into {count} existing anthologies",
+  "load.alreadyInMemory": "Already in your memory",
   "load.invalid": "⚠️ JSON file is not valid.",
   "load.upload": "Upload a .json file",
   "load.button": "Load JSON",
@@ -813,6 +815,14 @@ export const en = {
     "That's your own share — the content is already in your memory.",
   "connect.importFailed":
     "This share could not be imported. Ask the sender to send it again.",
+  "connect.mergeNotice":
+    "{count} already in your memory — you'll confirm the merge next.",
+  "connect.mergeTitle": "Merge with existing memory?",
+  "connect.mergeBody":
+    "These anthologies are already in your memory. Merging adds the shared memoirs and updates their title and default view.",
+  "connect.mergeConfirm": "Merge and add",
+  "connect.mergeNewOnly": "Add new only",
+  "connect.mergeBack": "Back",
   "connect.deleteCopyTitle": "Remove this connected anthology?",
   "connect.deleteCopyDesc":
     "This removes your copy only. The sender's anthology is unchanged.",
@@ -1165,6 +1175,8 @@ export const es: Record<TranslationKey, string> = {
   "load.found": "Encontrado:",
   "load.discoveries": "Descubrimientos",
   "load.localMemory": "Memoria local",
+  "load.mergeExisting": "Fusionar con {count} antologías existentes",
+  "load.alreadyInMemory": "Ya está en tu memoria",
   "load.invalid": "⚠️ El archivo JSON no es válido.",
   "load.upload": "Sube un archivo .json",
   "load.button": "Cargar JSON",
@@ -1660,6 +1672,14 @@ export const es: Record<TranslationKey, string> = {
     "Es tu propia compartición: el contenido ya está en tu memoria.",
   "connect.importFailed":
     "No se pudo importar esta compartición. Pide al remitente que la envíe de nuevo.",
+  "connect.mergeNotice":
+    "Ya tienes {count} en tu memoria; confirmarás la fusión a continuación.",
+  "connect.mergeTitle": "¿Fusionar con tu memoria existente?",
+  "connect.mergeBody":
+    "Estas antologías ya están en tu memoria. Fusionarlas añade los memoirs compartidos y actualiza su título y su vista predeterminada.",
+  "connect.mergeConfirm": "Fusionar y añadir",
+  "connect.mergeNewOnly": "Añadir solo las nuevas",
+  "connect.mergeBack": "Volver",
   "connect.deleteCopyTitle": "¿Eliminar esta antología conectada?",
   "connect.deleteCopyDesc":
     "Esto elimina solo tu copia. La antología del remitente no cambia.",

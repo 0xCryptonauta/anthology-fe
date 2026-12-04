@@ -18,7 +18,10 @@ import { LOCAL_USER_ADDR } from "@src/utils/constants";
 import {
   addMemoryToMemory,
   addOneAnthologyToLocal,
+  planImport,
+  type ImportPlan,
 } from "@src/utils/applyLoadedJson";
+import type { Address } from "@src/types/common";
 import {
   decodeSharePayload,
   type SharePayloadKind,
@@ -52,7 +55,17 @@ const DECODE_ERROR_KEYS = {
   "invalid-sender": "connect.decode.invalid-sender",
 } as const;
 
-type Phase = "scanning" | "preview" | "error";
+type Phase = "scanning" | "preview" | "merge" | "error";
+
+const primaryButtonStyle: CSSProperties = {
+  padding: "10px 16px",
+  borderRadius: "8px",
+  border: "none",
+  backgroundColor: "var(--modal-accent)",
+  color: "var(--modal-accent-ink)",
+  fontWeight: 600,
+  cursor: "pointer",
+};
 
 const secondaryButtonStyle: CSSProperties = {
   padding: "8px 14px",
@@ -380,10 +393,14 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
   const { addToast } = useToast();
   const ownDeviceId = useAppSelector((state) => state.connect.deviceId);
   const localAnthology = useAppSelector((state) => state.localAnthology);
-  const importContext = {
-    existingOwn: localAnthology.userContracts?.[LOCAL_USER_ADDR] || [],
-    receivedFrom: localAnthology.receivedFrom ?? {},
-  };
+  const importContext = useMemo(
+    () => ({
+      existingOwn: localAnthology.userContracts?.[LOCAL_USER_ADDR] || [],
+      receivedFrom: localAnthology.receivedFrom ?? {},
+      existingLocal: Object.keys(localAnthology.anthologies) as Address[],
+    }),
+    [localAnthology]
+  );
 
   const [phase, setPhase] = useState<Phase>("scanning");
   const [parsed, setParsed] = useState<ParsedShare | null>(null);
@@ -426,16 +443,36 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
     };
   }, [parsed]);
 
-  const handleAccept = () => {
+  const importPlan = useMemo<ImportPlan>(
+    () =>
+      parsed
+        ? planImport(parsed.data, importContext)
+        : { newAddresses: [], existingAddresses: [] },
+    [parsed, importContext]
+  );
+
+  const existingItems = useMemo(
+    () =>
+      summary.items.filter((item) =>
+        importPlan.existingAddresses.includes(item.address)
+      ),
+    [summary.items, importPlan]
+  );
+
+  const performImport = (confirmed: ReadonlySet<Address>) => {
     if (!parsed) return;
 
     try {
+      const context = { ...importContext, confirmed };
       const addresses =
         parsed.kind === "single"
-          ? addOneAnthologyToLocal(dispatch, parsed.data, importContext)
-          : addMemoryToMemory(dispatch, parsed.data, importContext);
+          ? addOneAnthologyToLocal(dispatch, parsed.data, context)
+          : addMemoryToMemory(dispatch, parsed.data, context);
 
-      if (parsed.sharedBy.deviceId !== ownDeviceId) {
+      // Always record provenance for newly imported addresses. The device id
+      // is self-asserted, so it must not decide whether a share becomes
+      // read-only.
+      if (addresses.length > 0) {
         dispatch(
           markAnthologiesReceived({
             addresses,
@@ -444,20 +481,31 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
             receivedAt: Date.now(),
           })
         );
-        addToast({
-          title: t("connect.imported", { name: parsed.sharedBy.nametag }),
-          content: t("connect.importedDesc", {
-            anthologies: summary.anthologies,
-            memoirs: summary.memoirs,
-          }),
-          variant: "success",
-          delay: 5000,
-        });
-      } else {
+      }
+
+      if (parsed.sharedBy.deviceId === ownDeviceId) {
         addToast({
           title: t("connect.selfShare"),
           content: "",
           variant: "info",
+        });
+      } else {
+        const importedItems = summary.items.filter(
+          (item) =>
+            importPlan.newAddresses.includes(item.address) ||
+            confirmed.has(item.address)
+        );
+        addToast({
+          title: t("connect.imported", { name: parsed.sharedBy.nametag }),
+          content: t("connect.importedDesc", {
+            anthologies: importedItems.length,
+            memoirs: importedItems.reduce(
+              (sum, item) => sum + item.memoirCount,
+              0
+            ),
+          }),
+          variant: "success",
+          delay: 5000,
         });
       }
 
@@ -467,6 +515,17 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
       setParseError(t("connect.importFailed"));
       setPhase("error");
     }
+  };
+
+  const handleAccept = () => {
+    if (!parsed) return;
+
+    if (importPlan.existingAddresses.length > 0) {
+      setPhase("merge");
+      return;
+    }
+
+    performImport(new Set());
   };
 
   return (
@@ -503,6 +562,76 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
             style={secondaryButtonStyle}
           >
             {t("connect.scanAgain")}
+          </button>
+          <button type="button" onClick={onClose} style={ghostButtonStyle}>
+            {t("common.cancel")}
+          </button>
+        </div>
+      ) : phase === "merge" && parsed ? (
+        <div
+          data-merge-phase
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: "10px",
+            width: "100%",
+            maxWidth: "100%",
+            boxSizing: "border-box",
+            color: "var(--modal-text)",
+            textAlign: "center",
+          }}
+        >
+          <h3 style={{ margin: 0 }}>{t("connect.mergeTitle")}</h3>
+          <p style={{ margin: 0, lineHeight: 1.4 }}>
+            {t("connect.mergeBody")}
+          </p>
+          <ul
+            style={{
+              margin: 0,
+              paddingLeft: "18px",
+              textAlign: "left",
+              width: "100%",
+              maxWidth: "320px",
+              maxHeight: "min(30dvh, 240px)",
+              overflowY: "auto",
+              boxSizing: "border-box",
+            }}
+          >
+            {existingItems.map((item) => (
+              <li
+                key={item.address}
+                translate="no"
+                style={{ overflowWrap: "anywhere", lineHeight: 1.4 }}
+              >
+                {item.title}
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            onClick={() =>
+              performImport(new Set(importPlan.existingAddresses))
+            }
+            style={primaryButtonStyle}
+          >
+            {t("connect.mergeConfirm")}
+          </button>
+          {importPlan.newAddresses.length > 0 && (
+            <button
+              type="button"
+              onClick={() => performImport(new Set())}
+              style={secondaryButtonStyle}
+            >
+              {t("connect.mergeNewOnly")}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setPhase("preview")}
+            style={ghostButtonStyle}
+          >
+            {t("connect.mergeBack")}
           </button>
           <button type="button" onClick={onClose} style={ghostButtonStyle}>
             {t("common.cancel")}
@@ -546,6 +675,21 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
               memoirs: summary.memoirs,
             })}
           </p>
+          {importPlan.existingAddresses.length > 0 && (
+            <p
+              role="status"
+              style={{
+                margin: 0,
+                color: "var(--modal-text-muted)",
+                fontSize: "13px",
+                lineHeight: 1.4,
+              }}
+            >
+              {t("connect.mergeNotice", {
+                count: importPlan.existingAddresses.length,
+              })}
+            </p>
+          )}
           {summary.items.length > 0 && (
             <div
               data-preview-scroll

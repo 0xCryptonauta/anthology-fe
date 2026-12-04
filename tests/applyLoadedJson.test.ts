@@ -3,8 +3,14 @@ import {
   addMemoryToMemory,
   addOneAnthologyToLocal,
   addressesToMark,
+  planImport,
 } from "../src/utils/applyLoadedJson";
 import { LOCAL_USER_ADDR } from "../src/utils/constants";
+import {
+  addAnthologiesToLocalMemory,
+  addManyMemoirsToUserLocalAnthology,
+  mergeLocalContractTitles,
+} from "../src/store/slices/localAnthologySlice";
 import type { AppDispatch } from "../src/store/redux";
 import type { LoadedJson } from "../src/utils/validateJsonContentType";
 
@@ -19,6 +25,15 @@ const memoir = {
 };
 
 const dispatch = ((action: unknown) => action) as unknown as AppDispatch;
+
+const recordingDispatch = () => {
+  const actions: Array<{ type: string; payload?: unknown }> = [];
+  const recording = ((action: { type: string; payload?: unknown }) => {
+    actions.push(action);
+    return action;
+  }) as unknown as AppDispatch;
+  return { actions, dispatch: recording };
+};
 
 const single = {
   anthology: {
@@ -54,10 +69,10 @@ describe("addressesToMark", () => {
     expect(addressesToMark([contract], [], {})).toEqual([contract]);
   });
 
-  test("includes already received anthologies for a provenance update", () => {
+  test("excludes already received anthologies", () => {
     expect(
       addressesToMark([contract], [contract], { [contract]: received })
-    ).toEqual([contract]);
+    ).toEqual([]);
   });
 
   test("keeps own and new distinct in one batch", () => {
@@ -88,7 +103,15 @@ describe("import helpers return only addresses to mark", () => {
         existingOwn: [contract],
         receivedFrom: { [contract]: received },
       })
-    ).toEqual([contract]);
+    ).toEqual([]);
+
+    expect(
+      addOneAnthologyToLocal(dispatch, single, {
+        existingOwn: [contract],
+        receivedFrom: { [contract]: received },
+        confirmed: new Set([contract]),
+      })
+    ).toEqual([]);
   });
 
   test("group: own addresses are excluded and new ones are returned", () => {
@@ -130,5 +153,114 @@ describe("import helpers return only addresses to mark", () => {
         receivedFrom: {},
       })
     ).toEqual([]);
+  });
+});
+
+describe("planImport", () => {
+  test("splits a single share into new and existing", () => {
+    expect(planImport(single, { existingOwn: [], receivedFrom: {} })).toEqual({
+      newAddresses: [contract],
+      existingAddresses: [],
+    });
+
+    expect(
+      planImport(single, { existingOwn: [contract], receivedFrom: {} })
+    ).toEqual({
+      newAddresses: [],
+      existingAddresses: [contract],
+    });
+  });
+
+  test("splits a group share and includes orphaned local addresses", () => {
+    expect(
+      planImport(group, { existingOwn: [other], receivedFrom: {} })
+    ).toEqual({
+      newAddresses: [contract],
+      existingAddresses: [other],
+    });
+
+    expect(
+      planImport(group, {
+        existingOwn: [],
+        receivedFrom: {},
+        existingLocal: [contract],
+      })
+    ).toEqual({
+      newAddresses: [other],
+      existingAddresses: [contract],
+    });
+  });
+});
+
+describe("explicit merge confirmation", () => {
+  test("an unconfirmed existing single dispatches nothing", () => {
+    const { actions, dispatch } = recordingDispatch();
+
+    const result = addOneAnthologyToLocal(dispatch, single, {
+      existingOwn: [contract],
+      receivedFrom: {},
+    });
+
+    expect(result).toEqual([]);
+    expect(actions).toEqual([]);
+  });
+
+  test("a confirmed existing single appends memoirs and updates the title", () => {
+    const { actions, dispatch } = recordingDispatch();
+
+    addOneAnthologyToLocal(dispatch, single, {
+      existingOwn: [contract],
+      receivedFrom: {},
+      confirmed: new Set([contract]),
+    });
+
+    expect(
+      actions.some(
+        (action) => action.type === addManyMemoirsToUserLocalAnthology.type
+      )
+    ).toBe(true);
+    expect(
+      actions.some((action) => action.type === mergeLocalContractTitles.type)
+    ).toBe(true);
+  });
+
+  test("a group imports only new addresses unless existing ones are confirmed", () => {
+    const unconfirmed = recordingDispatch();
+    const unconfirmedResult = addMemoryToMemory(unconfirmed.dispatch, group, {
+      existingOwn: [],
+      receivedFrom: { [contract]: received },
+    });
+    const unconfirmedAdd = unconfirmed.actions.find(
+      (action) => action.type === addAnthologiesToLocalMemory.type
+    );
+
+    expect(unconfirmedResult).toEqual([other]);
+    expect(
+      Object.keys(
+        (unconfirmedAdd?.payload as { anthologies: Record<string, unknown> })
+          .anthologies
+      )
+    ).toEqual([other]);
+
+    const confirmed = recordingDispatch();
+    const confirmedResult = addMemoryToMemory(confirmed.dispatch, group, {
+      existingOwn: [],
+      receivedFrom: { [contract]: received },
+      confirmed: new Set([contract]),
+    });
+    const confirmedAdd = confirmed.actions.find(
+      (action) => action.type === addAnthologiesToLocalMemory.type
+    );
+
+    expect(confirmedResult).toEqual([other]);
+    expect(
+      Object.keys(
+        (confirmedAdd?.payload as { anthologies: Record<string, unknown> })
+          .anthologies
+      )
+    ).toEqual([contract, other]);
+    expect(
+      (confirmedAdd?.payload as { allowReadOnly?: string[] }).allowReadOnly
+    ).toEqual([contract]);
   });
 });
