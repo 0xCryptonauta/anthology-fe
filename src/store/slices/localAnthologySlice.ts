@@ -110,11 +110,13 @@ export const localAnthologySlice = createSlice({
       action: PayloadAction<{
         contract: Address;
         memoirs: MemoirInterface[];
+        allowReadOnly?: boolean;
       }>
     ) {
       const { contract, memoirs } = action.payload;
 
       if (!isSafeObjectKey(contract) || !Array.isArray(memoirs)) return;
+      if (isReadOnly(state, contract) && !action.payload.allowReadOnly) return;
 
       if (!Array.isArray(state.anthologies[contract])) {
         state.anthologies[contract] = [];
@@ -137,6 +139,7 @@ export const localAnthologySlice = createSlice({
       state,
       action: PayloadAction<{
         anthologies: { [key: Address]: MemoirInterface[] };
+        allowReadOnly?: Address[];
       }>
     ) {
       const { anthologies } = action.payload;
@@ -144,6 +147,12 @@ export const localAnthologySlice = createSlice({
       for (const contract of Object.keys(anthologies)) {
         if (!isSafeObjectKey(contract)) continue;
         const addr = contract as Address;
+        if (
+          isReadOnly(state, addr) &&
+          !action.payload.allowReadOnly?.includes(addr)
+        ) {
+          continue;
+        }
         const incoming = anthologies[addr];
         if (!Array.isArray(incoming)) continue;
 
@@ -180,6 +189,9 @@ export const localAnthologySlice = createSlice({
       const { addresses, deviceId, nametag, receivedAt } = action.payload;
       for (const address of addresses) {
         if (!state.anthologies?.[address]) continue;
+        // First provenance wins: a later share cannot rewrite who an
+        // anthology came from by claiming the same address.
+        if (state.receivedFrom[address]) continue;
         state.receivedFrom[address] = { deviceId, nametag, receivedAt };
       }
     },
@@ -301,15 +313,29 @@ export const localAnthologySlice = createSlice({
       action: PayloadAction<{
         contract: Address;
         newDefaultSkin: SkinType;
+        allowReadOnly?: boolean;
       }>
     ) => {
       const { contract, newDefaultSkin } = action.payload;
+
+      if (isReadOnly(state, contract) && !action.payload.allowReadOnly) return;
 
       if (!state.defaultSkin) {
         state.defaultSkin = {};
       }
 
       state.defaultSkin[contract] = newDefaultSkin;
+    },
+    mergeLocalContractTitles: (
+      state,
+      action: PayloadAction<{ [key: string]: string }>
+    ) => {
+      // Only the confirmed-merge import path calls this. It bypasses the
+      // read-only title guard because the user explicitly approved the merge.
+      for (const address of Object.keys(action.payload)) {
+        if (!isSafeObjectKey(address)) continue;
+        state.contractsTitles[address as Address] = action.payload[address];
+      }
     },
     setManyDefaultSkin: (
       state,
@@ -343,6 +369,7 @@ export const {
   setDefaultSkin,
   updateLocalUserContracts,
   updateLocalContractTitles,
+  mergeLocalContractTitles,
   setManyDefaultSkin,
   resetLocalAnthologyStore,
 } = localAnthologySlice.actions;

@@ -8,6 +8,8 @@ import {
   deleteUserLocalAnthology,
   localAnthologySlice,
   markAnthologiesReceived,
+  mergeLocalContractTitles,
+  setDefaultSkin,
   setManyDefaultSkin,
   updateLocalContractTitles,
   updateLocalUserContracts,
@@ -87,7 +89,7 @@ describe("read-only connected anthologies", () => {
     expect(state.anthologies[other]).toHaveLength(2);
   });
 
-  test("still allows imports to append", () => {
+  test("blocks unconfirmed imports into a read-only anthology", () => {
     let state = base();
     state = reducer(
       state,
@@ -96,7 +98,83 @@ describe("read-only connected anthologies", () => {
         memoirs: [{ ...memoir, title: "new" }],
       })
     );
+    expect(state.anthologies[contract]).toHaveLength(1);
+  });
+
+  test("allows a confirmed merge into a read-only anthology", () => {
+    let state = base();
+    state = reducer(
+      state,
+      addManyMemoirsToUserLocalAnthology({
+        contract,
+        memoirs: [{ ...memoir, title: "new" }],
+        allowReadOnly: true,
+      })
+    );
     expect(state.anthologies[contract]).toHaveLength(2);
+  });
+
+  test("bulk imports respect the read-only confirmation", () => {
+    let state = base();
+    state = reducer(
+      state,
+      addAnthologiesToLocalMemory({
+        anthologies: { [contract]: [{ ...memoir, title: "new" }] },
+      })
+    );
+    expect(state.anthologies[contract]).toHaveLength(1);
+
+    state = reducer(
+      state,
+      addAnthologiesToLocalMemory({
+        anthologies: { [contract]: [{ ...memoir, title: "newer" }] },
+        allowReadOnly: [contract],
+      })
+    );
+    expect(state.anthologies[contract]).toHaveLength(2);
+  });
+
+  test("skin changes on a read-only anthology need confirmation", () => {
+    let state = base();
+    state = reducer(
+      state,
+      setDefaultSkin({ contract, newDefaultSkin: "text" })
+    );
+    expect(state.defaultSkin[contract]).toBeUndefined();
+
+    state = reducer(
+      state,
+      setDefaultSkin({
+        contract,
+        newDefaultSkin: "text",
+        allowReadOnly: true,
+      })
+    );
+    expect(state.defaultSkin[contract]).toBe("text");
+  });
+
+  test("mergeLocalContractTitles can rename a connected anthology", () => {
+    let state = base();
+    state = reducer(
+      state,
+      mergeLocalContractTitles({ [contract]: "Merged" })
+    );
+    expect(state.contractsTitles[contract]).toBe("Merged");
+  });
+
+  test("markAnthologiesReceived preserves the first provenance", () => {
+    let state = base();
+    state = reducer(
+      state,
+      markAnthologiesReceived({
+        addresses: [contract],
+        deviceId: "1x99999999999999999999",
+        nametag: "Mallory",
+        receivedAt: 99,
+      })
+    );
+    expect(state.receivedFrom[contract]?.nametag).toBe("Ana");
+    expect(state.receivedFrom[contract]?.deviceId).toBe(sender.deviceId);
   });
 
   test("markAnthologiesReceived only marks existing anthologies", () => {

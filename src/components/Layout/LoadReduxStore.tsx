@@ -17,6 +17,7 @@ import {
   addDiscoveriesToMemory,
   addMemoryToMemory,
   addOneAnthologyToLocal,
+  planImport,
 } from "@src/utils/applyLoadedJson";
 import { classifySharedBy } from "@src/utils/shareEnvelope";
 import { useToast } from "./Toast";
@@ -26,11 +27,11 @@ export const LoadReduxStore = () => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const ownDeviceId = useAppSelector((state) => state.connect.deviceId);
   const localAnthology = useAppSelector((state) => state.localAnthology);
   const importContext = {
     existingOwn: localAnthology.userContracts?.[LOCAL_USER_ADDR] || [],
     receivedFrom: localAnthology.receivedFrom ?? {},
+    existingLocal: Object.keys(localAnthology.anthologies) as Address[],
   };
 
   const { addToast } = useToast();
@@ -47,10 +48,13 @@ export const LoadReduxStore = () => {
 
   const [loadDiscoveries, setLoadDiscoveries] = useState(false);
   const [loadLocalMemory, setLoadLocalMemory] = useState(false);
+  const [mergeExisting, setMergeExisting] = useState(false);
 
   const [loadedJsonState, setLoadedJsonState] = useState<LoadedJson>({});
   const [sharedBy, setSharedBy] = useState<SharedBy | null>(null);
   const [invalidSharedBy, setInvalidSharedBy] = useState(false);
+
+  const importPlan = planImport(loadedJsonState, importContext);
 
   const handleJsonLoad = async () => {
     setIsValidJson(undefined);
@@ -60,6 +64,7 @@ export const LoadReduxStore = () => {
     setLoadedJsonState({});
     setSharedBy(null);
     setInvalidSharedBy(false);
+    setMergeExisting(false);
 
     let loadedState: LoadedJson;
     try {
@@ -201,6 +206,32 @@ export const LoadReduxStore = () => {
                   </div>
                 )}
 
+                {importPlan.existingAddresses.length > 0 && (
+                  <label
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      marginTop: "8px",
+                      marginBottom: "8px",
+                      fontSize: "14px",
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      name="mergeExisting"
+                      checked={mergeExisting}
+                      onChange={() => setMergeExisting(!mergeExisting)}
+                      style={{ transform: "scale(1.2)" }}
+                    />
+                    <span>
+                      {t("load.mergeExisting", {
+                        count: importPlan.existingAddresses.length,
+                      })}
+                    </span>
+                  </label>
+                )}
+
                 {sharedBy && (
                   <div
                     style={{
@@ -323,15 +354,32 @@ export const LoadReduxStore = () => {
                 }
 
                 let importedAddresses: Address[] = [];
+                const confirmed = mergeExisting
+                  ? new Set(importPlan.existingAddresses)
+                  : undefined;
+                const context = { ...importContext, confirmed };
 
                 if (isOneAnthology) {
+                  if (
+                    importPlan.existingAddresses.length > 0 &&
+                    !mergeExisting
+                  ) {
+                    addToast({
+                      title: t("load.alreadyInMemory"),
+                      content: "",
+                      variant: "info",
+                      delay: 3000,
+                    });
+                    return;
+                  }
+
                   importedAddresses = addOneAnthologyToLocal(
                     dispatch,
                     loadedJsonState,
-                    importContext
+                    context
                   );
 
-                  if (sharedBy && sharedBy.deviceId !== ownDeviceId) {
+                  if (sharedBy && importedAddresses.length > 0) {
                     dispatch(
                       markAnthologiesReceived({
                         addresses: importedAddresses,
@@ -359,11 +407,24 @@ export const LoadReduxStore = () => {
                   hasDiscovery && (!hasLocal || loadDiscoveries);
                 const shouldLoadLocal =
                   hasLocal && (!hasDiscovery || loadLocalMemory);
+                const willImportLocal =
+                  shouldLoadLocal &&
+                  (importPlan.newAddresses.length > 0 || mergeExisting);
 
                 if (!shouldLoadDiscovery && !shouldLoadLocal) {
                   addToast({
                     title: t("load.noOptions"),
                     content: t("load.selectOne"),
+                    variant: "info",
+                    delay: 3000,
+                  });
+                  return;
+                }
+
+                if (!shouldLoadDiscovery && !willImportLocal) {
+                  addToast({
+                    title: t("load.alreadyInMemory"),
+                    content: "",
                     variant: "info",
                     delay: 3000,
                   });
@@ -377,20 +438,16 @@ export const LoadReduxStore = () => {
                   newPath = "discover";
                 }
 
-                if (shouldLoadLocal) {
+                if (willImportLocal) {
                   importedAddresses = addMemoryToMemory(
                     dispatch,
                     loadedJsonState,
-                    importContext
+                    context
                   );
                   newPath = LOCAL_USER_PATH;
                 }
 
-                if (
-                  sharedBy &&
-                  importedAddresses.length > 0 &&
-                  sharedBy.deviceId !== ownDeviceId
-                ) {
+                if (sharedBy && importedAddresses.length > 0) {
                   dispatch(
                     markAnthologiesReceived({
                       addresses: importedAddresses,
@@ -404,8 +461,8 @@ export const LoadReduxStore = () => {
                 addToast({
                   title:
                     (shouldLoadDiscovery ? t("load.discoverPart") : "") +
-                    (shouldLoadDiscovery && shouldLoadLocal ? " & " : "") +
-                    (shouldLoadLocal ? t("load.memoryPart") : ""),
+                    (shouldLoadDiscovery && willImportLocal ? " & " : "") +
+                    (willImportLocal ? t("load.memoryPart") : ""),
                   content: t("load.addedToMemory"),
                   variant: "success",
                   delay: 3000,
