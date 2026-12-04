@@ -195,6 +195,62 @@ export const localAnthologySlice = createSlice({
       }
     },
 
+    replaceAnthologySnapshots(
+      state,
+      action: PayloadAction<{
+        anthologies: { [key: Address]: MemoirInterface[] };
+        titles: { [key: Address]: string };
+        skins: { [key: Address]: SkinType };
+        sharedAt?: number;
+        senderDeviceId?: LocalId;
+        allowReadOnly?: boolean;
+      }>
+    ) {
+      const { anthologies, titles, skins, sharedAt, senderDeviceId } =
+        action.payload;
+
+      if (!state.users) state.users = [LOCAL_USER_ADDR];
+      if (!state.userContracts) state.userContracts = {};
+      if (!state.contractsTitles) state.contractsTitles = {};
+      if (!state.anthologies) state.anthologies = {};
+      if (!state.defaultSkin) state.defaultSkin = {};
+      if (!state.receivedFrom) state.receivedFrom = {};
+
+      if (!state.users.includes(LOCAL_USER_ADDR)) {
+        state.users.push(LOCAL_USER_ADDR);
+      }
+      if (!Array.isArray(state.userContracts[LOCAL_USER_ADDR])) {
+        state.userContracts[LOCAL_USER_ADDR] = [];
+      }
+
+      for (const contract of Object.keys(anthologies) as Address[]) {
+        if (!isSafeObjectKey(contract)) continue;
+
+        const memoirs = anthologies[contract];
+        if (!Array.isArray(memoirs)) continue;
+        if (isReadOnly(state, contract) && !action.payload.allowReadOnly) {
+          continue;
+        }
+
+        state.anthologies[contract] = memoirs;
+        state.contractsTitles[contract] = titles[contract] ?? "";
+        state.defaultSkin[contract] = skins[contract] ?? DEFAULT_SKIN;
+
+        if (!state.userContracts[LOCAL_USER_ADDR].includes(contract)) {
+          state.userContracts[LOCAL_USER_ADDR].push(contract);
+        }
+
+        const provenance = state.receivedFrom[contract];
+        if (
+          provenance &&
+          typeof sharedAt === "number" &&
+          (!senderDeviceId || provenance.deviceId === senderDeviceId)
+        ) {
+          provenance.sharedAt = sharedAt;
+        }
+      }
+    },
+
     markAnthologiesReceived(
       state,
       action: PayloadAction<{
@@ -202,17 +258,24 @@ export const localAnthologySlice = createSlice({
         deviceId: LocalId;
         nametag: string;
         receivedAt: number;
+        sharedAt?: number;
       }>
     ) {
       if (!state.receivedFrom) state.receivedFrom = {};
 
-      const { addresses, deviceId, nametag, receivedAt } = action.payload;
+      const { addresses, deviceId, nametag, receivedAt, sharedAt } =
+        action.payload;
       for (const address of addresses) {
         if (!state.anthologies?.[address]) continue;
         // First provenance wins: a later share cannot rewrite who an
         // anthology came from by claiming the same address.
         if (state.receivedFrom[address]) continue;
-        state.receivedFrom[address] = { deviceId, nametag, receivedAt };
+        state.receivedFrom[address] = {
+          deviceId,
+          nametag,
+          receivedAt,
+          ...(typeof sharedAt === "number" ? { sharedAt } : {}),
+        };
       }
     },
 
@@ -383,6 +446,7 @@ export const {
   addMemoirToUserLocalAnthology,
   addManyMemoirsToUserLocalAnthology,
   addAnthologiesToLocalMemory,
+  replaceAnthologySnapshots,
   markAnthologiesReceived,
   deleteMemoirAtIndexFromUserLocalAnthology,
   clearMemoirsInUserLocalAnthology,

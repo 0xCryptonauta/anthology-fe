@@ -14,18 +14,20 @@ import { PreviewCategoryTree } from "./PreviewCategoryTree";
 import { useToast } from "../Layout/Toast";
 import { useAppDispatch, useAppSelector } from "@src/store/utils/hooks";
 import { markAnthologiesReceived } from "@src/store/slices/localAnthologySlice";
-import { LOCAL_USER_ADDR } from "@src/utils/constants";
 import {
-  addMemoryToMemory,
-  addOneAnthologyToLocal,
-  planImport,
-  type ImportPlan,
+  applySnapshotImport,
+  planSnapshotImport,
+  type SnapshotEntry,
+  type SnapshotImportContext,
+  type SnapshotPlan,
+  type SnapshotRelation,
 } from "@src/utils/applyLoadedJson";
-import type { Address } from "@src/types/common";
 import {
   decodeSharePayload,
   type SharePayloadKind,
 } from "@src/utils/shareEnvelope";
+import { parseContractTitle } from "@src/utils/parseContractsCategories";
+import { formatScanDate } from "@src/utils/qrStreamShare";
 import type { SharedBy } from "@src/types/connect";
 import type { LoadedJson } from "@src/utils/validateJsonContentType";
 import {
@@ -56,7 +58,23 @@ const DECODE_ERROR_KEYS = {
   "invalid-sender": "connect.decode.invalid-sender",
 } as const;
 
-type Phase = "scanning" | "preview" | "merge" | "error";
+type Phase = "scanning" | "preview" | "confirm" | "error";
+
+const buttonRowStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: "10px",
+  flexWrap: "wrap",
+};
+
+const EMPTY_SNAPSHOT_PLAN: SnapshotPlan = {
+  entries: [],
+  newAddresses: [],
+  ownAddresses: [],
+  updates: [],
+  unchanged: [],
+};
 
 const primaryButtonStyle: CSSProperties = {
   padding: "10px 16px",
@@ -88,6 +106,7 @@ interface ParsedShare {
   kind: SharePayloadKind;
   data: LoadedJson;
   sharedBy: SharedBy;
+  sharedAt?: number;
 }
 
 const ScannerView = ({
@@ -390,19 +409,11 @@ const ScannerView = ({
 };
 
 export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const dispatch = useAppDispatch();
   const { addToast } = useToast();
   const ownDeviceId = useAppSelector((state) => state.connect.deviceId);
   const localAnthology = useAppSelector((state) => state.localAnthology);
-  const importContext = useMemo(
-    () => ({
-      existingOwn: localAnthology.userContracts?.[LOCAL_USER_ADDR] || [],
-      receivedFrom: localAnthology.receivedFrom ?? {},
-      existingLocal: Object.keys(localAnthology.anthologies) as Address[],
-    }),
-    [localAnthology]
-  );
 
   const [phase, setPhase] = useState<Phase>("scanning");
   const [parsed, setParsed] = useState<ParsedShare | null>(null);
@@ -420,6 +431,7 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
         kind: decoded.kind,
         data: decoded.data,
         sharedBy: decoded.sharedBy,
+        sharedAt: decoded.sharedAt,
       });
       setPhase("preview");
     },
@@ -445,42 +457,122 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
     };
   }, [parsed]);
 
-  const importPlan = useMemo<ImportPlan>(
-    () =>
-      parsed
-        ? planImport(parsed.data, importContext)
-        : { newAddresses: [], existingAddresses: [] },
-    [parsed, importContext]
-  );
+  const scanDate =
+    parsed?.sharedAt !== undefined
+      ? formatScanDate(parsed.sharedAt, locale)
+      : "";
+  const anthologyLabel =
+    summary.anthologies === 1
+      ? t("connect.anthologyCountOne")
+      : t("connect.anthologyCount", { count: summary.anthologies });
+  const memoirLabel =
+    summary.memoirs === 1
+      ? t("connect.memoirCountOne")
+      : t("connect.memoirCount", { count: summary.memoirs });
+  const meta = [anthologyLabel, memoirLabel, scanDate]
+    .filter(Boolean)
+    .join(" · ");
 
-  const existingItems = useMemo(
-    () =>
-      summary.items.filter((item) =>
-        importPlan.existingAddresses.includes(item.address)
-      ),
-    [summary.items, importPlan]
-  );
+  const snapshotContext = useMemo<SnapshotImportContext | null>(() => {
+    if (!parsed) return null;
+    return {
+      local: localAnthology,
+      senderDeviceId: parsed.sharedBy.deviceId,
+      sharedAt: parsed.sharedAt,
+    };
+  }, [parsed, localAnthology]);
 
-  const performImport = (confirmed: ReadonlySet<Address>) => {
+  const snapshotPlan = useMemo<SnapshotPlan>(
+    () =>
+      parsed && snapshotContext
+        ? planSnapshotImport(parsed.data, snapshotContext)
+        : EMPTY_SNAPSHOT_PLAN,
+    [parsed, snapshotContext]
+  );
+  const updates = snapshotPlan.updates;
+  const hasChanges =
+    updates.length > 0 || snapshotPlan.newAddresses.length > 0;
+  const singleUpdate = updates.length === 1 ? updates[0] : null;
+
+  const confirmTitle = singleUpdate
+    ? singleUpdate.relation === "older"
+      ? t("connect.olderTitle")
+      : singleUpdate.relation === "newer"
+      ? t("connect.updateTitle")
+      : t("connect.unknownTitle")
+    : t("connect.updateManyTitle", { count: updates.length });
+
+  const confirmAction = singleUpdate
+    ? singleUpdate.relation === "older"
+      ? t("connect.restoreAction")
+      : singleUpdate.relation === "newer"
+      ? t("connect.updateAction")
+      : t("connect.replaceAction")
+    : t("connect.updateAllAction");
+
+  const formatTitle = (title: string): string => {
+    const parsedTitle = parseContractTitle(title).title.trim();
+    return parsedTitle || title || t("common.untitled");
+  };
+
+  const relationLabel = (relation: SnapshotRelation): string => {
+    if (relation === "older") return t("connect.relationOlder");
+    if (relation === "unknown") return t("connect.relationUnknown");
+    return t("connect.relationNewer");
+  };
+
+  const memoirDelta = (entry: SnapshotEntry): string => {
+    const parts: string[] = [];
+
+    if (entry.addedMemoirs > 0) {
+      parts.push(
+        entry.addedMemoirs === 1
+          ? t("connect.memoirAddedOne")
+          : t("connect.memoirsAdded", { count: entry.addedMemoirs })
+      );
+    }
+    if (entry.removedMemoirs > 0) {
+      parts.push(
+        entry.removedMemoirs === 1
+          ? t("connect.memoirRemovedOne")
+          : t("connect.memoirsRemoved", { count: entry.removedMemoirs })
+      );
+    }
+
+    return parts.join(" · ");
+  };
+
+  const singleDelta = singleUpdate ? memoirDelta(singleUpdate) : "";
+  const singleLoss =
+    singleUpdate &&
+    singleUpdate.relation === "older" &&
+    singleUpdate.removedMemoirs > 0
+      ? singleUpdate.removedMemoirs === 1
+        ? t("connect.olderLossOne")
+        : t("connect.olderLoss", { count: singleUpdate.removedMemoirs })
+      : "";
+
+  const performSnapshotImport = (confirmed: boolean) => {
     if (!parsed) return;
 
     try {
-      const context = { ...importContext, confirmed };
-      const addresses =
-        parsed.kind === "single"
-          ? addOneAnthologyToLocal(dispatch, parsed.data, context)
-          : addMemoryToMemory(dispatch, parsed.data, context);
+      const result = applySnapshotImport(dispatch, parsed.data, {
+        local: localAnthology,
+        senderDeviceId: parsed.sharedBy.deviceId,
+        sharedAt: parsed.sharedAt,
+        confirmed,
+      });
 
-      // Always record provenance for newly imported addresses. The device id
-      // is self-asserted, so it must not decide whether a share becomes
-      // read-only.
-      if (addresses.length > 0) {
+      // New and orphaned copies still need a connection entry. Replaced
+      // received copies are updated by the snapshot reducer.
+      if (result.toMark.length > 0) {
         dispatch(
           markAnthologiesReceived({
-            addresses,
+            addresses: result.toMark,
             deviceId: parsed.sharedBy.deviceId,
             nametag: parsed.sharedBy.nametag,
             receivedAt: Date.now(),
+            sharedAt: parsed.sharedAt,
           })
         );
       }
@@ -492,19 +584,13 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
           variant: "info",
         });
       } else {
-        const importedItems = summary.items.filter(
-          (item) =>
-            importPlan.newAddresses.includes(item.address) ||
-            confirmed.has(item.address)
-        );
         addToast({
-          title: t("connect.imported", { name: parsed.sharedBy.nametag }),
-          content: t("connect.importedDesc", {
-            anthologies: importedItems.length,
-            memoirs: importedItems.reduce(
-              (sum, item) => sum + item.memoirCount,
-              0
-            ),
+          title: t("connect.snapshotApplied", {
+            name: parsed.sharedBy.nametag,
+          }),
+          content: t("connect.snapshotAppliedDesc", {
+            added: result.added,
+            replaced: result.replaced,
           }),
           variant: "success",
           delay: 5000,
@@ -522,12 +608,25 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
   const handleAccept = () => {
     if (!parsed) return;
 
-    if (importPlan.existingAddresses.length > 0) {
-      setPhase("merge");
+    if (updates.length > 0) {
+      setPhase("confirm");
       return;
     }
 
-    performImport(new Set());
+    if (snapshotPlan.newAddresses.length > 0) {
+      performSnapshotImport(false);
+      return;
+    }
+
+    addToast({
+      title:
+        parsed.sharedBy.deviceId === ownDeviceId
+          ? t("connect.selfShare")
+          : t("connect.upToDate"),
+      content: "",
+      variant: "info",
+    });
+    onClose();
   };
 
   return (
@@ -569,9 +668,9 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
             {t("common.cancel")}
           </button>
         </div>
-      ) : phase === "merge" && parsed ? (
+      ) : phase === "confirm" && parsed ? (
         <div
-          data-merge-phase
+          data-confirm-phase
           style={{
             display: "flex",
             flexDirection: "column",
@@ -584,60 +683,137 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
             textAlign: "center",
           }}
         >
-          <h3 style={{ margin: 0 }}>{t("connect.mergeTitle")}</h3>
-          <p style={{ margin: 0, lineHeight: 1.4 }}>
-            {t("connect.mergeBody")}
-          </p>
-          <ul
-            style={{
-              margin: 0,
-              paddingLeft: "18px",
-              textAlign: "left",
-              width: "100%",
-              maxWidth: "320px",
-              maxHeight: "min(30dvh, 240px)",
-              overflowY: "auto",
-              boxSizing: "border-box",
-            }}
-          >
-            {existingItems.map((item) => (
-              <li
-                key={item.address}
-                translate="no"
-                style={{ overflowWrap: "anywhere", lineHeight: 1.4 }}
-              >
-                {item.title}
-              </li>
-            ))}
-          </ul>
-          <button
-            type="button"
-            onClick={() =>
-              performImport(new Set(importPlan.existingAddresses))
-            }
-            style={primaryButtonStyle}
-          >
-            {t("connect.mergeConfirm")}
-          </button>
-          {importPlan.newAddresses.length > 0 && (
+          <h3 style={{ margin: 0 }}>{confirmTitle}</h3>
+          {singleUpdate && (
+            <p
+              translate="no"
+              style={{
+                margin: 0,
+                fontWeight: 700,
+                overflowWrap: "anywhere",
+              }}
+            >
+              {formatTitle(singleUpdate.title)}
+            </p>
+          )}
+          {scanDate && (
+            <p
+              style={{
+                margin: 0,
+                color: "var(--modal-text-muted)",
+                fontSize: "12px",
+              }}
+            >
+              {scanDate}
+            </p>
+          )}
+          {singleLoss ? (
+            <p
+              role="alert"
+              style={{
+                margin: 0,
+                color: "var(--modal-danger)",
+                fontWeight: 600,
+              }}
+            >
+              {singleLoss}
+            </p>
+          ) : singleDelta ? (
+            <p
+              style={{
+                margin: 0,
+                color:
+                  singleUpdate && singleUpdate.removedMemoirs > 0
+                    ? "var(--modal-danger)"
+                    : "var(--modal-text-muted)",
+                fontWeight: 600,
+              }}
+            >
+              {singleDelta}
+            </p>
+          ) : null}
+          {!singleUpdate && (
+            <ul
+              style={{
+                margin: 0,
+                paddingLeft: "18px",
+                textAlign: "left",
+                width: "100%",
+                maxWidth: "320px",
+                maxHeight: "min(30dvh, 240px)",
+                overflowY: "auto",
+                boxSizing: "border-box",
+              }}
+            >
+              {updates.map((item) => (
+                <li
+                  key={item.address}
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "minmax(0, 1fr) auto auto",
+                    alignItems: "baseline",
+                    gap: "8px",
+                    lineHeight: 1.4,
+                  }}
+                >
+                  <span
+                    translate="no"
+                    style={{ overflowWrap: "anywhere" }}
+                  >
+                    {formatTitle(item.title)}
+                  </span>
+                  <span
+                    style={{
+                      color: "var(--modal-text-muted)",
+                      fontSize: "12px",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {relationLabel(item.relation)}
+                  </span>
+                  <span
+                    style={{
+                      color:
+                        item.removedMemoirs > 0
+                          ? "var(--modal-danger)"
+                          : "var(--modal-text-muted)",
+                      fontSize: "12px",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {memoirDelta(item)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {snapshotPlan.newAddresses.length > 0 && (
+            <p
+              style={{
+                margin: 0,
+                color: "var(--modal-text-muted)",
+                fontSize: "13px",
+              }}
+            >
+              {snapshotPlan.newAddresses.length === 1
+                ? t("connect.newCountOne")
+                : t("connect.newCount", {
+                    count: snapshotPlan.newAddresses.length,
+                  })}
+            </p>
+          )}
+          <div style={buttonRowStyle}>
             <button
               type="button"
-              onClick={() => performImport(new Set())}
-              style={secondaryButtonStyle}
+              onClick={() => performSnapshotImport(true)}
+              style={primaryButtonStyle}
             >
-              {t("connect.mergeNewOnly")}
+              {confirmAction}
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setPhase("preview")}
-            style={ghostButtonStyle}
-          >
-            {t("connect.mergeBack")}
-          </button>
-          <button type="button" onClick={onClose} style={ghostButtonStyle}>
-            {t("common.cancel")}
-          </button>
+            <button type="button" onClick={onClose} style={ghostButtonStyle}>
+              {t("common.cancel")}
+            </button>
+          </div>
         </div>
       ) : parsed ? (
         <div
@@ -654,13 +830,10 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
             textAlign: "center",
           }}
         >
-          <h3 style={{ margin: 0 }}>{t("connect.reviewTitle")}</h3>
-          <p style={{ margin: 0, lineHeight: 1.3 }}>
+          <h3 style={{ margin: 0 }}>
             <span
               translate="no"
               style={{
-                fontWeight: 700,
-                fontSize: "20px",
                 color: "var(--modal-success)",
                 textDecoration: "underline",
                 textUnderlineOffset: "2px",
@@ -669,15 +842,18 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
             >
               {parsed.sharedBy.nametag}
             </span>{" "}
-            {t("connect.wantsToConnect")}
+            {t("connect.sentThis")}
+          </h3>
+          <p
+            style={{
+              margin: 0,
+              color: "var(--modal-text-muted)",
+              fontSize: "13px",
+            }}
+          >
+            {meta}
           </p>
-          <p style={{ margin: 0 }}>
-            {t("connect.previewCounts", {
-              anthologies: summary.anthologies,
-              memoirs: summary.memoirs,
-            })}
-          </p>
-          {importPlan.existingAddresses.length > 0 && (
+          {updates.length > 0 && (
             <p
               role="status"
               style={{
@@ -687,9 +863,39 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
                 lineHeight: 1.4,
               }}
             >
-              {t("connect.mergeNotice", {
-                count: importPlan.existingAddresses.length,
-              })}
+              {updates.length === 1
+                ? t("connect.updateCountOne")
+                : t("connect.updateCount", { count: updates.length })}
+            </p>
+          )}
+          {snapshotPlan.ownAddresses.length > 0 && (
+            <p
+              role="status"
+              style={{
+                margin: 0,
+                color: "var(--modal-text-muted)",
+                fontSize: "13px",
+                lineHeight: 1.4,
+              }}
+            >
+              {snapshotPlan.ownAddresses.length === 1
+                ? t("connect.ownCountOne")
+                : t("connect.ownCount", {
+                    count: snapshotPlan.ownAddresses.length,
+                  })}
+            </p>
+          )}
+          {!hasChanges && (
+            <p
+              role="status"
+              style={{
+                margin: 0,
+                color: "var(--modal-text-muted)",
+                fontSize: "13px",
+                lineHeight: 1.4,
+              }}
+            >
+              {t("connect.upToDate")}
             </p>
           )}
           {summary.items.length > 0 && (
@@ -711,31 +917,44 @@ export const QrStreamReceiverModal = ({ onClose }: { onClose: () => void }) => {
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={handleAccept}
-            style={{
-              padding: "10px 16px",
-              borderRadius: "8px",
-              border: "none",
-              backgroundColor: "var(--modal-accent)",
-              color: "var(--modal-accent-ink)",
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
-          >
-            {t("connect.addToMemory")}
-          </button>
-          <button
-            type="button"
-            onClick={resetToScanning}
-            style={secondaryButtonStyle}
-          >
-            {t("connect.scanAgain")}
-          </button>
-          <button type="button" onClick={onClose} style={ghostButtonStyle}>
-            {t("common.cancel")}
-          </button>
+          {hasChanges ? (
+            <>
+              <button
+                type="button"
+                onClick={handleAccept}
+                style={primaryButtonStyle}
+              >
+                {updates.length > 0
+                  ? t("connect.continue")
+                  : t("connect.addToMemory")}
+              </button>
+              <div style={buttonRowStyle}>
+                <button
+                  type="button"
+                  onClick={resetToScanning}
+                  style={secondaryButtonStyle}
+                >
+                  {t("connect.scanAgain")}
+                </button>
+                <button type="button" onClick={onClose} style={ghostButtonStyle}>
+                  {t("common.cancel")}
+                </button>
+              </div>
+            </>
+          ) : (
+            <div style={buttonRowStyle}>
+              <button
+                type="button"
+                onClick={resetToScanning}
+                style={primaryButtonStyle}
+              >
+                {t("connect.scanAgain")}
+              </button>
+              <button type="button" onClick={onClose} style={ghostButtonStyle}>
+                {t("common.cancel")}
+              </button>
+            </div>
+          )}
         </div>
       ) : null}
     </Modal>
