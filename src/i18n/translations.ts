@@ -767,6 +767,12 @@ export const en = {
   "connect.tooLarge":
     "This share is {size} KB. QR streaming is limited to 1 MB. Download it as JSON from Settings.",
   "connect.downloadMemoryGif": "Download memory GIF",
+  "connect.gifConfirmTitle": "Download GIF?",
+  "connect.gifConfirmPublic":
+    "Anyone with this GIF can open the memory. Add a passphrase if it's private.",
+  "connect.gifConfirmLocked":
+    "Locked with your passphrase. Share it separately.",
+  "connect.gifConfirmAction": "Download",
   "connect.gifExporting": "Encoding GIF… {percent}%",
   "connect.gifExportError": "Could not create the GIF. Try again.",
   "connect.cancelGif": "Cancel GIF",
@@ -1659,6 +1665,12 @@ export const es: Record<TranslationKey, string> = {
   "connect.tooLarge":
     "Esta compartición ocupa {size} KB. La transmisión QR está limitada a 1 MB. Descárgala como JSON desde Ajustes.",
   "connect.downloadMemoryGif": "Descargar memoria en GIF",
+  "connect.gifConfirmTitle": "¿Descargar GIF?",
+  "connect.gifConfirmPublic":
+    "Cualquiera con este GIF puede abrir la memoria. Añade una contraseña si es privada.",
+  "connect.gifConfirmLocked":
+    "Protegido con tu contraseña. Compártela por separado.",
+  "connect.gifConfirmAction": "Descargar",
   "connect.gifExporting": "Codificando GIF… {percent}%",
   "connect.gifExportError": "No se pudo crear el GIF. Inténtalo de nuevo.",
   "connect.cancelGif": "Cancelar GIF",

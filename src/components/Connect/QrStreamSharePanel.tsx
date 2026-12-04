@@ -75,6 +75,7 @@ export const QrStreamSharePanel = ({
   );
 
   const [view, setView] = useState<"share" | "nametag">("share");
+  const [confirmingGif, setConfirmingGif] = useState(false);
   const [fps, setFps] = useState(DEFAULT_STREAM_FPS);
   const [sharedAt] = useState(() => Date.now());
   const [gifExporting, setGifExporting] = useState(false);
@@ -84,6 +85,11 @@ export const QrStreamSharePanel = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const liveControllerRef = useRef<RenderController | null>(null);
   const gifWorkerRef = useRef<Worker | null>(null);
+  const downloadGifButtonRef = useRef<HTMLButtonElement>(null);
+  const cancelGifDownloadRef = useRef<HTMLButtonElement>(null);
+  const cancelGifProgressRef = useRef<HTMLButtonElement>(null);
+  const wasConfirmingGifRef = useRef(false);
+  const wasExportingGifRef = useRef(false);
   const fpsRef = useRef(fps);
 
   useEffect(() => {
@@ -92,6 +98,7 @@ export const QrStreamSharePanel = ({
 
   // Legacy nametags (up to 32 chars) still share; only the editor caps at 13.
   const hasNametag = nametag.trim().length > 0;
+  const hasPassphrase = passphrase.trim().length > 0;
 
   const sharedBy = useMemo(
     () =>
@@ -184,6 +191,29 @@ export const QrStreamSharePanel = ({
     },
     []
   );
+
+  // Keep keyboard focus inside the inline confirmation, then hand it back.
+  useEffect(() => {
+    if (confirmingGif) {
+      wasConfirmingGifRef.current = true;
+      cancelGifDownloadRef.current?.focus();
+      return;
+    }
+    if (!wasConfirmingGifRef.current) return;
+
+    wasConfirmingGifRef.current = false;
+    const target = gifExporting
+      ? cancelGifProgressRef.current
+      : downloadGifButtonRef.current;
+    target?.focus();
+  }, [confirmingGif, gifExporting]);
+
+  useEffect(() => {
+    if (wasExportingGifRef.current && !gifExporting) {
+      downloadGifButtonRef.current?.focus();
+    }
+    wasExportingGifRef.current = gifExporting;
+  }, [gifExporting]);
 
   const effectiveFps = quantizeFps(fps);
   const artRequested = qrGif !== null && qrGifEnabled;
@@ -326,6 +356,12 @@ export const QrStreamSharePanel = ({
     }
   };
 
+  const handleConfirmGifDownload = () => {
+    if (!canExportGif) return;
+    setConfirmingGif(false);
+    handleDownloadMemoryGif();
+  };
+
   return (
     <div
       style={{
@@ -358,12 +394,21 @@ export const QrStreamSharePanel = ({
 
       <h3 style={{ margin: 0, textAlign: "center" }}>{title}</h3>
 
-      {view === "nametag" ? (
-        <NametagForm
-          onSaved={() => setView("share")}
-          onCancel={() => setView("share")}
-        />
-      ) : (
+      <div
+        style={{
+          display: confirmingGif ? "none" : "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: "8px",
+          width: "100%",
+        }}
+      >
+        {view === "nametag" ? (
+          <NametagForm
+            onSaved={() => setView("share")}
+            onCancel={() => setView("share")}
+          />
+        ) : (
         <>
           <div
             style={{
@@ -547,10 +592,10 @@ export const QrStreamSharePanel = ({
           {!overBudget && !writerError && (
             <>
               <button
+                ref={downloadGifButtonRef}
                 type="button"
-                onClick={handleDownloadMemoryGif}
+                onClick={() => setConfirmingGif(true)}
                 disabled={!canExportGif}
-                aria-busy={gifExporting}
                 style={{
                   background: "none",
                   border: "none",
@@ -581,6 +626,7 @@ export const QrStreamSharePanel = ({
                     {t("connect.gifExporting", { percent: gifProgress })}
                   </span>
                   <button
+                    ref={cancelGifProgressRef}
                     type="button"
                     onClick={handleCancelGif}
                     style={{
@@ -630,6 +676,94 @@ export const QrStreamSharePanel = ({
             {t("connect.streamHint")}
           </p>
         </>
+      )}
+      </div>
+
+      {confirmingGif && (
+        <div
+          data-gif-confirm
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: "10px",
+            width: "100%",
+            maxWidth: "300px",
+            padding: "14px",
+            borderRadius: "10px",
+            border: "1px solid var(--modal-control-border)",
+            boxSizing: "border-box",
+            color: "var(--modal-text)",
+            textAlign: "center",
+          }}
+        >
+          <h4 style={{ margin: 0 }}>{t("connect.gifConfirmTitle")}</h4>
+          <p
+            role="alert"
+            style={{
+              margin: 0,
+              fontSize: "13px",
+              lineHeight: 1.4,
+              color: hasPassphrase
+                ? "var(--modal-text-muted)"
+                : "var(--modal-warning)",
+            }}
+          >
+            {hasPassphrase
+              ? t("connect.gifConfirmLocked")
+              : t("connect.gifConfirmPublic")}
+          </p>
+          <PassphraseControl
+            passphrase={passphrase}
+            onPassphraseChange={(value) =>
+              dispatch(setQrStreamPassphrase(value))
+            }
+            disabled={gifExporting}
+          />
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "10px",
+              flexWrap: "wrap",
+            }}
+          >
+            <button
+              ref={cancelGifDownloadRef}
+              type="button"
+              onClick={() => setConfirmingGif(false)}
+              style={{
+                backgroundColor: "transparent",
+                color: "var(--modal-text)",
+                padding: "8px 14px",
+                borderRadius: "8px",
+                border: "1px solid var(--modal-control-border)",
+                fontWeight: 500,
+                cursor: "pointer",
+              }}
+            >
+              {t("common.cancel")}
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmGifDownload}
+              disabled={!canExportGif}
+              style={{
+                backgroundColor: "var(--modal-accent)",
+                color: "var(--modal-accent-ink)",
+                padding: "8px 14px",
+                borderRadius: "8px",
+                border: "none",
+                fontWeight: 600,
+                cursor: canExportGif ? "pointer" : "not-allowed",
+                opacity: canExportGif ? 1 : 0.6,
+              }}
+            >
+              {t("connect.gifConfirmAction")}
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
