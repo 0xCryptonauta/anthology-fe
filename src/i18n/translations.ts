@@ -204,6 +204,12 @@ export const en = {
   "settings.fileNameRequired": "File name required",
   "settings.fileNameRequiredDesc":
     "Please enter a file name for the download.",
+  "settings.jsonPassphraseHint":
+    "Optional. JSON downloads are encrypted with this passphrase; loading them will ask for it.",
+  "settings.preparingDownload": "Preparing…",
+  "settings.downloadFailed": "Could not prepare the download",
+  "settings.downloadFailedDesc":
+    "Try again. If it keeps failing, remove the passphrase or free some space.",
   "settings.noOptionsSelected": "No options selected",
   "settings.selectOneDownload":
     "Please select at least one option to download.",
@@ -331,6 +337,10 @@ export const en = {
   "load.localMemory": "Local Memory",
   "load.mergeExisting": "Merge into {count} existing anthologies",
   "load.alreadyInMemory": "Already in your memory",
+  "load.encryptedTitle": "This file is encrypted",
+  "load.encryptedBody": "Enter its passphrase to unlock it.",
+  "load.wrongPassphrase": "That passphrase doesn't match. Try again.",
+  "load.invalidEncrypted": "This encrypted file is invalid or unsupported.",
   "load.invalid": "⚠️ JSON file is not valid.",
   "load.upload": "Upload a .json file",
   "load.button": "Load JSON",
@@ -341,7 +351,7 @@ export const en = {
   "load.invalidSharedByDesc":
     "Ask the sender to check their nametag, or import it as a backup at your own risk.",
   "load.fileError": "Could not read the file",
-  "load.fileErrorDesc": "Use a valid JSON file under 10 MB.",
+  "load.fileErrorDesc": "Use a valid JSON file under 15 MB.",
   "storage.quotaTitle": "Storage is full",
   "storage.quotaBody":
     "Your latest changes could not be saved locally. Export a backup and free some space.",
@@ -1066,6 +1076,12 @@ export const es: Record<TranslationKey, string> = {
   "settings.fileNameRequired": "Nombre de archivo requerido",
   "settings.fileNameRequiredDesc":
     "Escribe un nombre para el archivo que vas a descargar.",
+  "settings.jsonPassphraseHint":
+    "Opcional. Las descargas JSON se cifran con esta contraseña; al cargarlas se pedirá.",
+  "settings.preparingDownload": "Preparando…",
+  "settings.downloadFailed": "No se pudo preparar la descarga",
+  "settings.downloadFailedDesc":
+    "Inténtalo de nuevo. Si sigue fallando, quita la contraseña o libera espacio.",
   "settings.noOptionsSelected": "No hay opciones seleccionadas",
   "settings.selectOneDownload":
     "Selecciona al menos una opción para descargar.",
@@ -1194,6 +1210,10 @@ export const es: Record<TranslationKey, string> = {
   "load.localMemory": "Memoria local",
   "load.mergeExisting": "Fusionar con {count} antologías existentes",
   "load.alreadyInMemory": "Ya está en tu memoria",
+  "load.encryptedTitle": "Este archivo está cifrado",
+  "load.encryptedBody": "Introduce su contraseña para desbloquearlo.",
+  "load.wrongPassphrase": "Esa contraseña no coincide. Inténtalo de nuevo.",
+  "load.invalidEncrypted": "Este archivo cifrado no es válido o no es compatible.",
   "load.invalid": "⚠️ El archivo JSON no es válido.",
   "load.upload": "Sube un archivo .json",
   "load.button": "Cargar JSON",
@@ -1205,7 +1225,7 @@ export const es: Record<TranslationKey, string> = {
   "load.invalidSharedByDesc":
     "Pide al remitente que revise su apodo o impórtalo como copia de seguridad bajo tu responsabilidad.",
   "load.fileError": "No se pudo leer el archivo",
-  "load.fileErrorDesc": "Usa un archivo JSON válido de menos de 10 MB.",
+  "load.fileErrorDesc": "Usa un archivo JSON válido de menos de 15 MB.",
   "storage.quotaTitle": "El almacenamiento está lleno",
   "storage.quotaBody":
     "Los últimos cambios no se pudieron guardar localmente. Exporta una copia y libera espacio.",

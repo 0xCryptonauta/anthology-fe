@@ -22,6 +22,8 @@ import { useReceivedFrom } from "@src/hooks/useIsReadOnlyAnthology";
 import { QrStreamShareModal } from "../Connect/QrStreamShareModal";
 import type { LoadedJson } from "@src/utils/validateJsonContentType";
 import { parseContractTitle } from "@src/utils/parseContractsCategories";
+import { PassphraseControl } from "@src/components/Layout/PassphraseControl";
+import { setJsonPassphrase } from "@src/store/slices/connectSlice";
 
 interface LocalAnthologyStateProps {
   contractAddr: Address;
@@ -81,11 +83,15 @@ export const LocalAnthologyState: React.FC<LocalAnthologyStateProps> = ({
   const defaultSkin = useAppSelector(
     (state) => state.localAnthology.defaultSkin[contractAddr]
   );
+  const jsonPassphrase = useAppSelector(
+    (state) => state.connect.jsonPassphrase ?? ""
+  );
 
   const dispatch = useAppDispatch();
   const { addToast } = useToast();
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
+  const [downloading, setDownloading] = useState(false);
 
   const displayTitle =
     parseContractTitle(currentTitle || "").title || t("common.untitled");
@@ -107,8 +113,27 @@ export const LocalAnthologyState: React.FC<LocalAnthologyStateProps> = ({
     "_"
   )}_anthology.json`;
 
-  const downloadLocalAnthology = () => {
-    downloadObjAsJson(sharePayload, anthologyFilename);
+  const downloadLocalAnthology = async () => {
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      await downloadObjAsJson(
+        sharePayload,
+        anthologyFilename,
+        jsonPassphrase.trim() || undefined
+      );
+      setShowDownloadModal(false);
+    } catch (error) {
+      console.error("JSON download failed:", error);
+      addToast({
+        title: t("settings.downloadFailed"),
+        content: t("settings.downloadFailedDesc"),
+        variant: "danger",
+        delay: 5000,
+      });
+    } finally {
+      setDownloading(false);
+    }
   };
 
   const handleDownloadClick = () => {
@@ -292,7 +317,9 @@ export const LocalAnthologyState: React.FC<LocalAnthologyStateProps> = ({
   const downloadModal = (
     <Modal
       show={showDownloadModal}
-      onHide={() => setShowDownloadModal(false)}
+      onHide={() => {
+        if (!downloading) setShowDownloadModal(false);
+      }}
     >
       <div
         style={{
@@ -316,16 +343,29 @@ export const LocalAnthologyState: React.FC<LocalAnthologyStateProps> = ({
             : t("localState.downloadConfirmDesc", { title: displayTitle })}
         </span>
 
+        <div style={{ width: "100%", marginTop: "4px" }}>
+          <PassphraseControl
+            passphrase={jsonPassphrase}
+            onPassphraseChange={(value) =>
+              dispatch(setJsonPassphrase(value))
+            }
+            hint={t("settings.jsonPassphraseHint")}
+            disabled={downloading}
+          />
+        </div>
+
         <div style={{ display: "flex", gap: "10px", marginTop: "10px" }}>
           <button
             type="button"
+            disabled={downloading}
             style={{
               backgroundColor: "var(--modal-control)",
               color: "var(--modal-text)",
               padding: "10px 20px",
               borderRadius: "5px",
               border: "1px solid var(--modal-control-border)",
-              cursor: "pointer",
+              cursor: downloading ? "not-allowed" : "pointer",
+              opacity: downloading ? 0.6 : 1,
             }}
             onClick={() => setShowDownloadModal(false)}
           >
@@ -333,20 +373,21 @@ export const LocalAnthologyState: React.FC<LocalAnthologyStateProps> = ({
           </button>
           <button
             type="button"
+            disabled={downloading}
             style={{
               backgroundColor: "var(--modal-accent)",
               color: "var(--modal-accent-ink)",
               padding: "10px 20px",
               borderRadius: "5px",
               border: "none",
-              cursor: "pointer",
+              cursor: downloading ? "wait" : "pointer",
+              opacity: downloading ? 0.6 : 1,
             }}
-            onClick={() => {
-              downloadLocalAnthology();
-              setShowDownloadModal(false);
-            }}
+            onClick={() => void downloadLocalAnthology()}
           >
-            {receivedFrom
+            {downloading
+              ? t("settings.preparingDownload")
+              : receivedFrom
               ? t("connect.downloadConnectedConfirm")
               : t("localState.downloadConfirm")}
           </button>

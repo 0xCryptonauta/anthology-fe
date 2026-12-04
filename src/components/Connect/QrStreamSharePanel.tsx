@@ -18,7 +18,7 @@ import {
   toArtRasterOptions,
 } from "@src/utils/qrArt";
 import { QrGifArtControls } from "./QrGifArtControls";
-import { QrStreamPasswordControl } from "./QrStreamPasswordControl";
+import { PassphraseControl } from "@components/Layout/PassphraseControl";
 import { buildShareEnvelope } from "@src/utils/shareEnvelope";
 import type { LoadedJson } from "@src/utils/validateJsonContentType";
 import { buildFrameText, buildMemoryGifFilename } from "@src/utils/qrStreamShare";
@@ -457,7 +457,7 @@ export const QrStreamSharePanel = ({
                 : t("connect.unsupported")}
             </span>
           ) : (
-            <QrStreamPasswordControl
+            <PassphraseControl
               passphrase={passphrase}
               onPassphraseChange={(value) =>
                 dispatch(setQrStreamPassphrase(value))
