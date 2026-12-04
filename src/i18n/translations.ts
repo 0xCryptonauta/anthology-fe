@@ -830,14 +830,41 @@ export const en = {
     "That's your own share — the content is already in your memory.",
   "connect.importFailed":
     "This share could not be imported. Ask the sender to send it again.",
-  "connect.mergeNotice":
-    "{count} already in your memory — you'll confirm the merge next.",
-  "connect.mergeTitle": "Merge with existing memory?",
-  "connect.mergeBody":
-    "These anthologies are already in your memory. Merging adds the shared memoirs and updates their title and default view.",
-  "connect.mergeConfirm": "Merge and add",
-  "connect.mergeNewOnly": "Add new only",
-  "connect.mergeBack": "Back",
+  "connect.snapshotNotice":
+    "{count} existing anthologies will be replaced by this scan.",
+  "connect.snapshotNoticeOne":
+    "This anthology will be replaced by this scan.",
+  "connect.ownSkipped":
+    "{count} anthologies are yours and will be left untouched.",
+  "connect.ownSkippedOne":
+    "One anthology is yours and will be left untouched.",
+  "connect.upToDate": "Already up to date.",
+  "connect.reviewUpdate": "Review update",
+  "connect.replaceTitle": "Update this anthology?",
+  "connect.replaceOlderTitle": "Restore this older checkpoint?",
+  "connect.replaceUnknownTitle": "Replace this anthology?",
+  "connect.replaceNewerBody":
+    "This QR has a newer copy. Replacing your copy updates its memoirs, title, and skin.",
+  "connect.replaceOlderBody":
+    "Your copy is newer than this QR. Restoring this checkpoint removes memoirs that were added after it.",
+  "connect.replaceUnknownBody":
+    "This scan replaces your current copy with the QR snapshot.",
+  "connect.replaceManyTitle": "Replace existing anthologies?",
+  "connect.replaceManyBody":
+    "This scan replaces {count} existing anthologies with its snapshot.",
+  "connect.replaceManyOlderBody":
+    "{count} of them are older than your copy, so memoirs added after those checkpoints will be removed.",
+  "connect.replaceAddsNew": "{count} new anthologies will be added too.",
+  "connect.replaceAddsNewOne": "1 new anthology will be added too.",
+  "connect.replaceConfirm": "Replace copies",
+  "connect.snapshotApplied": "Memory refreshed from {name}",
+  "connect.snapshotAppliedDesc": "{added} added · {replaced} replaced",
+  "connect.relationNew": "New",
+  "connect.relationOwn": "Yours",
+  "connect.relationNewer": "Newer",
+  "connect.relationOlder": "Older",
+  "connect.relationSame": "Up to date",
+  "connect.relationUnknown": "Unknown version",
   "connect.deleteCopyTitle": "Remove this connected anthology?",
   "connect.deleteCopyDesc":
     "This removes your copy only. The sender's anthology is unchanged.",
@@ -1714,14 +1741,44 @@ export const es: Record<TranslationKey, string> = {
     "Es tu propia compartición: el contenido ya está en tu memoria.",
   "connect.importFailed":
     "No se pudo importar esta compartición. Pide al remitente que la envíe de nuevo.",
-  "connect.mergeNotice":
-    "Ya tienes {count} en tu memoria; confirmarás la fusión a continuación.",
-  "connect.mergeTitle": "¿Fusionar con tu memoria existente?",
-  "connect.mergeBody":
-    "Estas antologías ya están en tu memoria. Fusionarlas añade los memoirs compartidos y actualiza su título y su vista predeterminada.",
-  "connect.mergeConfirm": "Fusionar y añadir",
-  "connect.mergeNewOnly": "Añadir solo las nuevas",
-  "connect.mergeBack": "Volver",
+  "connect.snapshotNotice":
+    "Esta exploración reemplazará {count} antologías existentes.",
+  "connect.snapshotNoticeOne":
+    "Esta exploración reemplazará esta antología.",
+  "connect.ownSkipped":
+    "{count} antologías son tuyas y no se modificarán.",
+  "connect.ownSkippedOne":
+    "Una antología es tuya y no se modificará.",
+  "connect.upToDate": "Ya está actualizado.",
+  "connect.reviewUpdate": "Revisar actualización",
+  "connect.replaceTitle": "¿Actualizar esta antología?",
+  "connect.replaceOlderTitle":
+    "¿Restaurar este punto de control anterior?",
+  "connect.replaceUnknownTitle": "¿Reemplazar esta antología?",
+  "connect.replaceNewerBody":
+    "Este QR tiene una copia más reciente. Reemplazar tu copia actualiza sus memoirs, título y vista.",
+  "connect.replaceOlderBody":
+    "Tu copia es más reciente que este QR. Restaurar este punto de control elimina los memoirs añadidos después.",
+  "connect.replaceUnknownBody":
+    "Esta exploración reemplaza tu copia actual con la instantánea del QR.",
+  "connect.replaceManyTitle": "¿Reemplazar las antologías existentes?",
+  "connect.replaceManyBody":
+    "Esta exploración reemplaza {count} antologías existentes con su instantánea.",
+  "connect.replaceManyOlderBody":
+    "{count} de ellas son anteriores a tu copia, así que se eliminarán los memoirs añadidos después de esos puntos de control.",
+  "connect.replaceAddsNew":
+    "También se añadirán {count} antologías nuevas.",
+  "connect.replaceAddsNewOne": "También se añadirá 1 antología nueva.",
+  "connect.replaceConfirm": "Reemplazar copias",
+  "connect.snapshotApplied": "Memoria actualizada desde {name}",
+  "connect.snapshotAppliedDesc":
+    "{added} añadidas · {replaced} reemplazadas",
+  "connect.relationNew": "Nueva",
+  "connect.relationOwn": "Tuya",
+  "connect.relationNewer": "Más reciente",
+  "connect.relationOlder": "Anterior",
+  "connect.relationSame": "Actualizada",
+  "connect.relationUnknown": "Versión desconocida",
   "connect.deleteCopyTitle": "¿Eliminar esta antología conectada?",
   "connect.deleteCopyDesc":
     "Esto elimina solo tu copia. La antología del remitente no cambia.",

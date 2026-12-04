@@ -9,4 +9,6 @@ export interface ReceivedFrom {
   deviceId: LocalId;
   nametag: string;
   receivedAt: number;
+  /** Sender checkpoint time of the last applied scan. */
+  sharedAt?: number;
 }

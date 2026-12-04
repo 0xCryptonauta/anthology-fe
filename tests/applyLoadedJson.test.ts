@@ -209,8 +209,8 @@ describe("explicit merge confirmation", () => {
     const { actions, dispatch } = recordingDispatch();
 
     addOneAnthologyToLocal(dispatch, single, {
-      existingOwn: [contract],
-      receivedFrom: {},
+      existingOwn: [],
+      receivedFrom: { [contract]: received },
       confirmed: new Set([contract]),
     });
 
@@ -222,6 +222,19 @@ describe("explicit merge confirmation", () => {
     expect(
       actions.some((action) => action.type === mergeLocalContractTitles.type)
     ).toBe(true);
+  });
+
+  test("never rewrites an own anthology, even with merge confirmation", () => {
+    const { actions, dispatch } = recordingDispatch();
+
+    const result = addOneAnthologyToLocal(dispatch, single, {
+      existingOwn: [contract],
+      receivedFrom: {},
+      confirmed: new Set([contract]),
+    });
+
+    expect(result).toEqual([]);
+    expect(actions).toEqual([]);
   });
 
   test("a group imports only new addresses unless existing ones are confirmed", () => {

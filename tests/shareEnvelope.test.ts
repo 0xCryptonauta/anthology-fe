@@ -65,7 +65,39 @@ describe("shareEnvelope", () => {
     );
     const out = decodeSharePayload(bytes);
     expect(out.ok).toBe(true);
-    if (out.ok) expect(out.sharedBy.nametag).toBe("Ana");
+    if (out.ok) {
+      expect(out.sharedBy.nametag).toBe("Ana");
+      expect(out.sharedAt).toBeGreaterThan(0);
+    }
+  });
+
+  test("surfaces the checkpoint time from a share", () => {
+    const bytes = new TextEncoder().encode(
+      JSON.stringify(buildShareEnvelope(single, sender, 1234))
+    );
+    const out = decodeSharePayload(bytes);
+    expect(out.ok).toBe(true);
+    if (out.ok) expect(out.sharedAt).toBe(1234);
+  });
+
+  test("accepts a legacy share without a checkpoint time", () => {
+    const legacy = { ...buildShareEnvelope(single, sender, 1234) };
+    delete legacy.sharedAt;
+    const bytes = new TextEncoder().encode(JSON.stringify(legacy));
+    const out = decodeSharePayload(bytes);
+    expect(out.ok).toBe(true);
+    if (out.ok) expect(out.sharedAt).toBeUndefined();
+  });
+
+  test("ignores an invalid checkpoint time", () => {
+    const invalid = {
+      ...buildShareEnvelope(single, sender, 1234),
+      sharedAt: "soon",
+    };
+    const bytes = new TextEncoder().encode(JSON.stringify(invalid));
+    const out = decodeSharePayload(bytes);
+    expect(out.ok).toBe(true);
+    if (out.ok) expect(out.sharedAt).toBeUndefined();
   });
 
   test("decodes a group share", () => {

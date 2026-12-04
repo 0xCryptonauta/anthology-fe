@@ -26,6 +26,8 @@ export type DecodeShareResult =
       kind: SharePayloadKind;
       data: LoadedJson;
       sharedBy: SharedBy;
+      /** When the QR checkpoint was created; absent on legacy shares. */
+      sharedAt?: number;
     }
   | {
       ok: false;
@@ -197,5 +199,10 @@ export const decodeSharePayload = (bytes: Uint8Array): DecodeShareResult => {
     return { ok: false, reason: "invalid-sender" };
   }
 
-  return { ok: true, kind, data, sharedBy: sender.sharedBy };
+  const sharedAt =
+    typeof data.sharedAt === "number" && Number.isFinite(data.sharedAt)
+      ? data.sharedAt
+      : undefined;
+
+  return { ok: true, kind, data, sharedBy: sender.sharedBy, sharedAt };
 };

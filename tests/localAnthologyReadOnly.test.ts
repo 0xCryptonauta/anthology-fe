@@ -10,6 +10,7 @@ import {
   localAnthologySlice,
   markAnthologiesReceived,
   mergeLocalContractTitles,
+  replaceAnthologySnapshots,
   setDefaultSkin,
   setManyDefaultSkin,
   updateLocalContractTitles,
@@ -211,6 +212,83 @@ describe("read-only connected anthologies", () => {
     expect(
       state.receivedFrom["0xdeadbeefdeadbeefdead" as const]
     ).toBeUndefined();
+  });
+
+  test("markAnthologiesReceived records the checkpoint time", () => {
+    const added = "0x99999999999999999999" as const;
+    let state = base();
+    state = {
+      ...state,
+      anthologies: { ...state.anthologies, [added]: [memoir] },
+    };
+    state = reducer(
+      state,
+      markAnthologiesReceived({
+        addresses: [added],
+        deviceId: sender.deviceId,
+        nametag: "Ana",
+        receivedAt: 20,
+        sharedAt: 1234,
+      })
+    );
+    expect(state.receivedFrom[added]?.sharedAt).toBe(1234);
+  });
+
+  test("snapshot replacement needs confirmation on a read-only anthology", () => {
+    let state = base();
+    state = reducer(
+      state,
+      replaceAnthologySnapshots({
+        anthologies: { [contract]: [{ ...memoir, title: "new" }] },
+        titles: { [contract]: "New" },
+        skins: { [contract]: "text" },
+        sharedAt: 20,
+        senderDeviceId: sender.deviceId,
+      })
+    );
+    expect(state.anthologies[contract]).toEqual([memoir]);
+    expect(state.contractsTitles[contract]).toBe("Shared");
+    expect(state.defaultSkin[contract]).toBeUndefined();
+    expect(state.receivedFrom[contract]?.sharedAt).toBeUndefined();
+  });
+
+  test("a confirmed snapshot replaces the copy and records the checkpoint", () => {
+    let state = base();
+    state = reducer(
+      state,
+      replaceAnthologySnapshots({
+        anthologies: { [contract]: [{ ...memoir, title: "new" }] },
+        titles: { [contract]: "New" },
+        skins: { [contract]: "text" },
+        sharedAt: 20,
+        senderDeviceId: sender.deviceId,
+        allowReadOnly: true,
+      })
+    );
+    expect(state.anthologies[contract]).toEqual([{ ...memoir, title: "new" }]);
+    expect(state.contractsTitles[contract]).toBe("New");
+    expect(state.defaultSkin[contract]).toBe("text");
+    expect(state.receivedFrom[contract]).toEqual({
+      ...sender,
+      sharedAt: 20,
+    });
+  });
+
+  test("snapshot replacement adds new addresses to the local user", () => {
+    const added = "0x99999999999999999999" as const;
+    let state = base();
+    state = reducer(
+      state,
+      replaceAnthologySnapshots({
+        anthologies: { [added]: [memoir] },
+        titles: { [added]: "New" },
+        skins: { [added]: "list" },
+        sharedAt: 20,
+        senderDeviceId: sender.deviceId,
+      })
+    );
+    expect(state.userContracts[LOCAL_USER_ADDR]).toContain(added);
+    expect(state.anthologies[added]).toEqual([memoir]);
   });
 
   test("updateLocalContractTitles skips connected titles", () => {
