@@ -299,6 +299,8 @@ export interface SnapshotEntry {
   address: Address;
   title: string;
   memoirCount: number;
+  addedMemoirs: number;
+  removedMemoirs: number;
   relation: SnapshotRelation;
 }
 
@@ -410,6 +412,27 @@ const sameMemoirs = (
   left.length === right.length &&
   left.every((memoir, index) => sameMemoir(memoir, right[index]));
 
+/** Same identity the import dedupe uses: title + content + time. */
+const memoirKey = (memoir: MemoirInterface): string =>
+  `${memoir.title}\u0000${memoir.content}\u0000${memoir.timestamp}`;
+
+const countMemoirChanges = (
+  incoming: MemoirInterface[],
+  local: MemoirInterface[]
+): { addedMemoirs: number; removedMemoirs: number } => {
+  const incomingKeys = new Set(incoming.map(memoirKey));
+  const localKeys = new Set(local.map(memoirKey));
+
+  return {
+    addedMemoirs: incoming.filter(
+      (memoir) => !localKeys.has(memoirKey(memoir))
+    ).length,
+    removedMemoirs: local.filter(
+      (memoir) => !incomingKeys.has(memoirKey(memoir))
+    ).length,
+  };
+};
+
 /** Own means editable: received addresses also live under the local user. */
 const ownAddressSet = (local: localAnthologyState): Set<Address> =>
   new Set(
@@ -443,17 +466,29 @@ export const planSnapshotImport = (
 
   const entries: SnapshotEntry[] = snapshots.map((snapshot) => {
     let relation: SnapshotRelation;
+    let addedMemoirs = 0;
+    let removedMemoirs = 0;
 
     if (own.has(snapshot.address)) {
       relation = "own";
     } else if (!existing.has(snapshot.address)) {
       relation = "new";
+      addedMemoirs = snapshot.memoirs.length;
     } else {
       const localMemoirs = context.local.anthologies?.[snapshot.address];
       const localTitle =
         context.local.contractsTitles?.[snapshot.address] ?? "";
       const localSkin =
         context.local.defaultSkin?.[snapshot.address] ?? DEFAULT_SKIN;
+
+      if (Array.isArray(localMemoirs)) {
+        const changes = countMemoirChanges(snapshot.memoirs, localMemoirs);
+        addedMemoirs = changes.addedMemoirs;
+        removedMemoirs = changes.removedMemoirs;
+      } else {
+        addedMemoirs = snapshot.memoirs.length;
+      }
+
       const unchanged =
         Array.isArray(localMemoirs) &&
         snapshot.title === localTitle &&
@@ -478,6 +513,8 @@ export const planSnapshotImport = (
       address: snapshot.address,
       title: snapshot.title,
       memoirCount: snapshot.memoirs.length,
+      addedMemoirs,
+      removedMemoirs,
       relation,
     };
   });

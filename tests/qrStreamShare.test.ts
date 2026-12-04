@@ -3,6 +3,7 @@ import {
   buildFrameText,
   buildMemoryGifFilename,
   formatFilenameDate,
+  formatScanDate,
   formatShareDate,
 } from "../src/utils/qrStreamShare";
 import type { LoadedJson } from "../src/utils/validateJsonContentType";
@@ -49,6 +50,18 @@ describe("shared date formatting", () => {
 
   test("uses the local calendar date with dashes for filenames", () => {
     expect(formatFilenameDate(NOV_30_2026)).toBe("2026-11-30");
+  });
+
+  test("formats the scan date day-first in English", () => {
+    expect(formatScanDate(NOV_30_2026, "en")).toBe("30 Nov 2026");
+  });
+
+  test("formats the scan date day-first in Spanish", () => {
+    expect(formatScanDate(NOV_30_2026, "es")).toBe("30 nov 2026");
+  });
+
+  test("omits an invalid scan date", () => {
+    expect(formatScanDate(Number.NaN, "en")).toBe("");
   });
 });
 

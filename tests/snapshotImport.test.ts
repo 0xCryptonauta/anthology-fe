@@ -110,6 +110,8 @@ describe("planSnapshotImport", () => {
     const plan = planSnapshotImport(single(), context(local));
 
     expect(plan.entries[0].relation).toBe("new");
+    expect(plan.entries[0].addedMemoirs).toBe(1);
+    expect(plan.entries[0].removedMemoirs).toBe(0);
     expect(plan.newAddresses).toEqual([contract]);
     expect(plan.updates).toEqual([]);
   });
@@ -118,6 +120,8 @@ describe("planSnapshotImport", () => {
     const plan = planSnapshotImport(single(), context(localState(), 5000));
 
     expect(plan.entries[0].relation).toBe("same");
+    expect(plan.entries[0].addedMemoirs).toBe(0);
+    expect(plan.entries[0].removedMemoirs).toBe(0);
     expect(plan.unchanged).toHaveLength(1);
     expect(plan.updates).toEqual([]);
   });
@@ -129,6 +133,8 @@ describe("planSnapshotImport", () => {
     );
 
     expect(plan.entries[0].relation).toBe("newer");
+    expect(plan.entries[0].addedMemoirs).toBe(1);
+    expect(plan.entries[0].removedMemoirs).toBe(0);
     expect(plan.updates.map((entry) => entry.address)).toEqual([contract]);
   });
 
@@ -139,6 +145,24 @@ describe("planSnapshotImport", () => {
     );
 
     expect(plan.entries[0].relation).toBe("older");
+  });
+
+  test("counts memoirs removed by an older checkpoint", () => {
+    const plan = planSnapshotImport(single([]), context(localState(), 500));
+
+    expect(plan.entries[0].relation).toBe("older");
+    expect(plan.entries[0].addedMemoirs).toBe(0);
+    expect(plan.entries[0].removedMemoirs).toBe(1);
+  });
+
+  test("counts an edited memoir as added and removed", () => {
+    const plan = planSnapshotImport(
+      single([{ ...memoir, content: "edited" }]),
+      context(localState(), 2000)
+    );
+
+    expect(plan.entries[0].addedMemoirs).toBe(1);
+    expect(plan.entries[0].removedMemoirs).toBe(1);
   });
 
   test("classifies a legacy receipt without a checkpoint as unknown", () => {

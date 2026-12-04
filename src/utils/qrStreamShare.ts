@@ -25,6 +25,20 @@ export const formatFilenameDate = (timestamp: number): string => {
   )}`;
 };
 
+/** Compact UI date for a scanned checkpoint: `15 Oct 2026` / `15 oct 2026`. */
+export const formatScanDate = (
+  timestamp: number,
+  locale: "en" | "es"
+): string => {
+  if (!Number.isFinite(timestamp)) return "";
+
+  return new Intl.DateTimeFormat(locale === "es" ? "es" : "en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(timestamp));
+};
+
 const utf8Bytes = (value: string): number =>
   new TextEncoder().encode(value).length;
 
