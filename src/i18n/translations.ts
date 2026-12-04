@@ -831,6 +831,18 @@ export const en = {
   "connect.deleteCopyTitle": "Remove this connected anthology?",
   "connect.deleteCopyDesc":
     "This removes your copy only. The sender's anthology is unchanged.",
+  "connect.deleteConnection": "Delete this connection",
+  "connect.deleteConnectionTitle": "Delete this connection?",
+  "connect.deleteConnectionDesc":
+    "All {count} anthologies from {name} will be removed from this device. The sender's copies are unchanged. This cannot be undone.",
+  "connect.deleteConnectionDescOne":
+    "The anthology from {name} will be removed from this device. The sender's copy is unchanged. This cannot be undone.",
+  "connect.deleteConnectionConfirm": "Delete all",
+  "connect.connectionDeleted": "Connection deleted",
+  "connect.connectionDeletedDesc":
+    "{count} anthologies removed from this device.",
+  "connect.connectionDeletedDescOne":
+    "1 anthology removed from this device.",
   "connect.downloadConnectedTitleOne": "Download a connected anthology",
   "connect.downloadConnectedDescOne":
     "The downloaded JSON can be edited on another device. Continue?",
@@ -1693,6 +1705,18 @@ export const es: Record<TranslationKey, string> = {
   "connect.deleteCopyTitle": "¿Eliminar esta antología conectada?",
   "connect.deleteCopyDesc":
     "Esto elimina solo tu copia. La antología del remitente no cambia.",
+  "connect.deleteConnection": "Eliminar esta conexión",
+  "connect.deleteConnectionTitle": "¿Eliminar esta conexión?",
+  "connect.deleteConnectionDesc":
+    "Se eliminarán las {count} antologías de {name} de este dispositivo. Las copias del remitente no cambian. Esta acción no se puede deshacer.",
+  "connect.deleteConnectionDescOne":
+    "La antología de {name} se eliminará de este dispositivo. La copia del remitente no cambia. Esta acción no se puede deshacer.",
+  "connect.deleteConnectionConfirm": "Eliminar todo",
+  "connect.connectionDeleted": "Conexión eliminada",
+  "connect.connectionDeletedDesc":
+    "{count} antologías eliminadas de este dispositivo.",
+  "connect.connectionDeletedDescOne":
+    "1 antología eliminada de este dispositivo.",
   "connect.downloadConnectedTitleOne":
     "Descargar una antología conectada",
   "connect.downloadConnectedDescOne":

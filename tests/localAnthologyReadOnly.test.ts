@@ -4,6 +4,7 @@ import {
   addMemoirToUserLocalAnthology,
   addManyMemoirsToUserLocalAnthology,
   clearMemoirsInUserLocalAnthology,
+  deleteConnectionGroup,
   deleteMemoirAtIndexFromUserLocalAnthology,
   deleteUserLocalAnthology,
   localAnthologySlice,
@@ -311,5 +312,82 @@ describe("import maps with prototype keys", () => {
 
     expect(hasOwn(state.anthologies, "__proto__")).toBe(false);
     expect(state.anthologies["0xaaa"]).toEqual([]);
+  });
+});
+
+describe("deleteConnectionGroup", () => {
+  const second = "0x99999999999999999999" as const;
+  const otherDeviceAnthology = "0x88888888888888888888" as const;
+  const otherDevice = "1x99999999999999999999" as const;
+
+  test("removes every anthology from the device and keeps other groups", () => {
+    let state = base();
+    state = {
+      ...state,
+      anthologies: {
+        ...state.anthologies,
+        [second]: [memoir],
+        [otherDeviceAnthology]: [memoir],
+      },
+      contractsTitles: {
+        ...state.contractsTitles,
+        [second]: "Second",
+        [otherDeviceAnthology]: "Other device",
+      },
+      defaultSkin: {
+        ...state.defaultSkin,
+        [second]: "text",
+        [otherDeviceAnthology]: "list",
+      },
+      userContracts: {
+        [LOCAL_USER_ADDR]: [contract, second, other, otherDeviceAnthology],
+      },
+      receivedFrom: {
+        [contract]: sender,
+        [second]: sender,
+        [otherDeviceAnthology]: { ...sender, deviceId: otherDevice },
+      },
+    };
+
+    state = reducer(
+      state,
+      deleteConnectionGroup({ deviceId: sender.deviceId })
+    );
+
+    expect(state.anthologies[contract]).toBeUndefined();
+    expect(state.anthologies[second]).toBeUndefined();
+    expect(state.anthologies[other]).toHaveLength(1);
+    expect(state.anthologies[otherDeviceAnthology]).toHaveLength(1);
+
+    expect(state.receivedFrom[contract]).toBeUndefined();
+    expect(state.receivedFrom[second]).toBeUndefined();
+    expect(state.receivedFrom[otherDeviceAnthology]?.deviceId).toBe(
+      otherDevice
+    );
+
+    expect(state.userContracts[LOCAL_USER_ADDR]).toEqual([
+      other,
+      otherDeviceAnthology,
+    ]);
+  });
+
+  test("removes the local user when no contracts remain", () => {
+    let state = base();
+    state = {
+      ...state,
+      anthologies: { [contract]: [memoir] },
+      contractsTitles: { [contract]: "Shared" },
+      defaultSkin: { [contract]: "list" },
+      userContracts: { [LOCAL_USER_ADDR]: [contract] },
+      receivedFrom: { [contract]: sender },
+    };
+
+    state = reducer(
+      state,
+      deleteConnectionGroup({ deviceId: sender.deviceId })
+    );
+
+    expect(state.userContracts[LOCAL_USER_ADDR]).toBeUndefined();
+    expect(state.users).not.toContain(LOCAL_USER_ADDR);
   });
 });
