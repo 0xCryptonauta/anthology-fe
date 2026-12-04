@@ -72,11 +72,11 @@ const ListMemoirCard = memo(
         <button
           type="button"
           translate="no"
+          className={extracted ? "text-hover-light" : "text-[#333]"}
           aria-expanded={extracted ? isExpanded : undefined}
           style={{
             fontWeight: "600",
             fontSize: "1rem",
-            color: "#333",
             display: "block",
             marginBottom: "0.25rem",
             // anywhere (not just break-word) removes the URL from the card's

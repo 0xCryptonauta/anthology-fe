@@ -21,7 +21,6 @@ const headerButtonStyle: CSSProperties = {
   background: "none",
   border: "none",
   padding: 0,
-  color: "inherit",
   cursor: "pointer",
   textAlign: "left",
   font: "inherit",
@@ -94,7 +93,7 @@ export const UserConnectedMemory = ({
       <button
         type="button"
         onClick={() => openAnthology(address)}
-        className="flex w-full flex-wrap items-baseline justify-between gap-2 rounded-md bg-transparent px-1 py-0.5 text-left text-sm text-white transition-colors hover:bg-white/5"
+        className="text-hover flex w-full flex-wrap items-baseline justify-between gap-2 rounded-md bg-transparent px-1 py-0.5 text-left text-sm text-white transition-colors hover:bg-white/5"
       >
         <span translate="no">
           {title.trim() ? title : shortenAddress(address, 12, 9)}
@@ -128,6 +127,7 @@ export const UserConnectedMemory = ({
             >
               <button
                 type="button"
+                className="text-hover"
                 aria-expanded={isExpanded}
                 aria-controls={contentId}
                 onClick={() =>
@@ -162,6 +162,7 @@ export const UserConnectedMemory = ({
                     <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-zinc-300">
                       <button
                         type="button"
+                        className="text-hover"
                         aria-expanded={subExpanded}
                         aria-controls={subContentId}
                         onClick={() =>
@@ -203,6 +204,7 @@ export const UserConnectedMemory = ({
           <h3 className="m-0 text-lg font-bold text-white">
             <button
               type="button"
+              className="text-hover"
               aria-expanded={expandedCategories.__other__ ?? false}
               aria-controls={`${baseId}-other`}
               onClick={() =>

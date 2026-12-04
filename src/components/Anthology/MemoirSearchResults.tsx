@@ -143,10 +143,10 @@ export const MemoirSearchResults = ({ term }: { term: string }) => {
               </span>
               <button
                 type="button"
+                className="text-hover-link"
                 style={{
                   display: "block",
                   fontSize: "12px",
-                  color: "#2b6cb0",
                   cursor: "pointer",
                   marginBottom: "6px",
                   background: "none",

@@ -227,6 +227,7 @@ export const ConnectView = () => {
                   <button
                     key={result.address}
                     type="button"
+                    className="text-hover"
                     onClick={() => openAnthology(result.address)}
                     style={{
                       display: "flex",
@@ -238,7 +239,6 @@ export const ConnectView = () => {
                       borderRadius: "10px",
                       border: "1px solid #334155",
                       backgroundColor: "#161b22",
-                      color: "white",
                       textAlign: "left",
                       cursor: "pointer",
                     }}

@@ -32,6 +32,8 @@
   --modal-danger-fill: #b91c1c;
   --modal-success: #3fb950;
   --modal-warning: #f0b72f;
+  --text-hover: #e6edf3;
+  --text-hover-light: #555;
 }
 
 /* .offcanvas {
@@ -186,6 +188,40 @@ html {
 .icon-button[aria-disabled="true"] {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Interactive text: a quiet gray on hover, never on primary/danger/icon
+   controls. #e6edf3 keeps ≥4.5:1 on the 60% pattern film. */
+.text-hover {
+  transition: color 150ms ease;
+}
+.text-hover-light {
+  color: #333;
+  transition: color 150ms ease;
+}
+.text-hover-link {
+  color: #2b6cb0;
+  transition: color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .text-hover:hover {
+    color: var(--text-hover);
+  }
+  .text-hover-light:hover {
+    color: var(--text-hover-light);
+  }
+  .text-hover-link:hover {
+    color: #1e4e8c;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-hover,
+  .text-hover-light,
+  .text-hover-link {
+    transition: none;
+  }
 }
 
 /* Settings rows: two columns normally, stacked on very narrow phones. */
