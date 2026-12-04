@@ -145,7 +145,7 @@ export const QrStreamReceiverPassphrase = ({
             type="password"
             value={value}
             onChange={(event) => onChange(event.target.value)}
-            placeholder={t("connect.passwordPlaceholder")}
+            placeholder={t("connect.passwordLabel")}
             autoComplete="off"
             spellCheck={false}
             aria-invalid={prompt === "wrong"}

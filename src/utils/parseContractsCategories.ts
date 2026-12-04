@@ -7,17 +7,20 @@ export interface ParsedContractTitle {
 }
 
 /** Split a `[Category][Subcategory]Title` anthology title for display. */
-export const parseContractTitle = (raw: string): ParsedContractTitle => {
-  if (!raw.trim()) {
-    return { category: null, subcategory: null, title: raw };
+export const parseContractTitle = (
+  raw?: string | null
+): ParsedContractTitle => {
+  const value = raw ?? "";
+  if (!value.trim()) {
+    return { category: null, subcategory: null, title: value };
   }
 
   const match =
-    raw.match(/\[(.*?)\](?:\[(.*?)\])?\s*(.*)$/) ||
-    raw.match(/^([^[]+)$/);
+    value.match(/\[(.*?)\](?:\[(.*?)\])?\s*(.*)$/) ||
+    value.match(/^([^[]+)$/);
 
   if (!match) {
-    return { category: null, subcategory: null, title: raw };
+    return { category: null, subcategory: null, title: value };
   }
 
   const [, category, subcategory, item] =
@@ -26,7 +29,7 @@ export const parseContractTitle = (raw: string): ParsedContractTitle => {
   return {
     category: category || null,
     subcategory: subcategory || null,
-    title: item?.trim() || raw,
+    title: item?.trim() || value,
   };
 };
 

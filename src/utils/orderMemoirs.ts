@@ -5,9 +5,11 @@ export const orderMemoirIndexes = ({
   memoirs,
   order,
 }: {
-  memoirs: MemoirInterface[];
+  memoirs?: MemoirInterface[] | null;
   order: OrderType;
 }): number[] => {
+  if (!Array.isArray(memoirs)) return [];
+
   try {
     const indexes = memoirs.map((_, i) => i);
 
