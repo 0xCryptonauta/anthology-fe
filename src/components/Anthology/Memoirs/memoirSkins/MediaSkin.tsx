@@ -1,4 +1,4 @@
-import { isValidURL } from "@src/utils/isValidURL";
+import { toSafeHref } from "@src/utils/safeHref";
 import { extractEmbed } from "@src/utils/embeds";
 import { EmbedRenderer } from "../thirdPartyEmbeds";
 import { MemoirInterface } from "@src/store/slices/anthologySlice";
@@ -9,6 +9,7 @@ interface MediaSkinProps {
 
 export const Mediaskin: React.FC<MediaSkinProps> = ({ memoir }) => {
   const extracted = extractEmbed(memoir.content);
+  const safeHref = toSafeHref(memoir.content);
 
   const renderContent = () => {
     if (extracted)
@@ -23,9 +24,9 @@ export const Mediaskin: React.FC<MediaSkinProps> = ({ memoir }) => {
         </>
       );
 
-    return isValidURL(memoir.content) ? (
+    return safeHref ? (
       <a
-        href={memoir.content}
+        href={safeHref}
         target="_blank"
         rel="noopener noreferrer"
         style={{ color: "#666" }}

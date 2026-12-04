@@ -20,10 +20,8 @@ export const ExternalLinkGuard = () => {
   useEffect(() => {
     const handleClick = (event: MouseEvent) => {
       if (event.defaultPrevented) return;
-      if (event.button !== 0) return;
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-        return;
-      }
+      if (event.type === "click" && event.button !== 0) return;
+      if (event.type === "auxclick" && event.button !== 1) return;
 
       const clicked = event.target;
       if (!(clicked instanceof Element)) return;
@@ -40,11 +38,24 @@ export const ExternalLinkGuard = () => {
       if (!external) return;
 
       event.preventDefault();
-      setPending(external);
+      setPending({
+        ...external,
+        newTab:
+          external.newTab ||
+          event.button === 1 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey,
+      });
     };
 
     document.addEventListener("click", handleClick, true);
-    return () => document.removeEventListener("click", handleClick, true);
+    document.addEventListener("auxclick", handleClick, true);
+    return () => {
+      document.removeEventListener("click", handleClick, true);
+      document.removeEventListener("auxclick", handleClick, true);
+    };
   }, []);
 
   const handleStay = () => setPending(null);
