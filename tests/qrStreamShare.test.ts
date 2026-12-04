@@ -53,51 +53,58 @@ describe("shared date formatting", () => {
 });
 
 const label = (name: string) =>
-  `Shared by "${name}" on "2026/11/30" • Connect at: ${SHARE_URL}`;
-const padded = (name: string, dots: number, dash = false) =>
-  `${label(name)}${"·".repeat(dots)}${dash ? "-" : ""}`;
+  `Shared by ${name} on 2026/11/30 • Connect at: ${SHARE_URL}`;
+const filled = (name: string, marks: number) =>
+  `${label(name)} ${"<".repeat(marks)}`;
 
 describe("buildFrameText", () => {
-  test("builds the quoted public label and pads it with dots", () => {
-    expect(buildFrameText("Ana", NOV_30_2026)).toBe(padded("Ana", 13));
+  test("builds the unquoted label and fills only the tail with markers", () => {
+    expect(buildFrameText("Ana", NOV_30_2026)).toBe(filled("Ana", 29));
     expect(bytes(buildFrameText("Ana", NOV_30_2026))).toBe(100);
   });
 
   test("trims whitespace from the nametag", () => {
-    expect(buildFrameText("  Ana  ", NOV_30_2026)).toBe(padded("Ana", 13));
+    expect(buildFrameText("  Ana  ", NOV_30_2026)).toBe(filled("Ana", 29));
   });
 
   test("pads a 13-character ASCII nametag to exactly 100 bytes", () => {
     expect(buildFrameText("a".repeat(13), NOV_30_2026)).toBe(
-      padded("a".repeat(13), 8)
+      filled("a".repeat(13), 19)
     );
   });
 
-  test("uses a single dash when the dot padding leaves one byte", () => {
-    expect(buildFrameText("Alex", NOV_30_2026)).toBe(
-      padded("Alex", 12, true)
+  test("adds one trailing marker when two bytes remain", () => {
+    expect(buildFrameText("a".repeat(31), NOV_30_2026)).toBe(
+      filled("a".repeat(31), 1)
     );
   });
 
-  test("trims a legacy 32-character nametag to fit the byte cap", () => {
+  test("keeps a legacy 32-character nametag and uses the last byte", () => {
     const text = buildFrameText("a".repeat(32), NOV_30_2026);
 
     expect(bytes(text)).toBe(100);
-    expect(text).toBe(label("a".repeat(29)));
+    expect(text).toBe(`${label("a".repeat(32))}<`);
+  });
+
+  test("trims a legacy 34-character nametag to fit the byte cap", () => {
+    const text = buildFrameText("a".repeat(34), NOV_30_2026);
+
+    expect(bytes(text)).toBe(100);
+    expect(text).toBe(label("a".repeat(33)));
   });
 
   test("trims non-ASCII nametags and keeps the URL", () => {
     const text = buildFrameText("記".repeat(13), NOV_30_2026);
 
     expect(bytes(text)).toBe(100);
-    expect(text).toBe(`${label("記".repeat(9))}·`);
+    expect(text).toBe(label("記".repeat(11)));
   });
 
   test("never splits an emoji in half while trimming", () => {
     const text = buildFrameText("😀".repeat(13), NOV_30_2026);
 
     expect(bytes(text)).toBe(100);
-    expect(text).toBe(`${label("😀".repeat(7))}-`);
+    expect(text).toBe(`${label("😀".repeat(8))}<`);
     expect(text).not.toContain("\uFFFD");
   });
 });
