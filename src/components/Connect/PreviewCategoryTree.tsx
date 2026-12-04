@@ -16,7 +16,6 @@ const headerButtonStyle: CSSProperties = {
   background: "none",
   border: "none",
   padding: 0,
-  color: "inherit",
   cursor: "pointer",
   textAlign: "left",
   font: "inherit",
@@ -251,6 +250,7 @@ export const PreviewCategoryTree = ({
             <h4 style={{ margin: 0, fontSize: "15px", fontWeight: 600 }}>
               <button
                 type="button"
+                className="text-hover"
                 aria-expanded={isExpanded}
                 aria-controls={contentId}
                 onClick={() =>
@@ -309,6 +309,7 @@ export const PreviewCategoryTree = ({
                       >
                         <button
                           type="button"
+                          className="text-hover"
                           aria-expanded={subExpanded}
                           aria-controls={subContentId}
                           onClick={() =>
@@ -352,6 +353,7 @@ export const PreviewCategoryTree = ({
           <h4 style={{ margin: 0, fontSize: "15px", fontWeight: 600 }}>
             <button
               type="button"
+              className="text-hover"
               aria-expanded={otherExpanded}
               aria-controls={`${baseId}-other`}
               onClick={() =>

@@ -33,6 +33,7 @@ export const DiscoveredOwnerSection = ({
       <h2 className="m-0 text-xl font-semibold">
         <button
           type="button"
+          className="text-hover"
           aria-expanded={expanded}
           aria-controls={contentId}
           onClick={() => setExpanded((value) => !value)}
@@ -40,7 +41,6 @@ export const DiscoveredOwnerSection = ({
             background: "none",
             border: "none",
             padding: 0,
-            color: "inherit",
             cursor: "pointer",
             font: "inherit",
             textAlign: "left",
